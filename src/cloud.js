@@ -17,7 +17,7 @@ var CLOUD = (() => {
     const back = `<a class="mzl-back" href="/">Back to the website</a>`;
     const forms = {
       off: `<h2>Staff area locked</h2><p class="mut">Staff sign-in isn't switched on for this site yet. Ask the site owner to connect the database.</p>`,
-      signin: `<h2>Staff sign in</h2><p class="mut" id="mzlMsg">${note || 'For Snavvo staff only. Sign in to open the booth, orders and franchise dashboard.'}</p>
+      signin: `<h2>Operator sign in</h2><p class="mut" id="mzlMsg">${note || 'For Snavvo operators only. Customers can sign in from the website.'}</p>
         <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
         <label class="fld">Password<input id="mzlPass" type="password" autocomplete="current-password" required></label>
         <button class="btn p">Sign in</button><button type="button" class="btn ghost" id="mzlForgot">Forgot password?</button></form>`,
@@ -29,19 +29,26 @@ var CLOUD = (() => {
         <label class="fld">Type it again<input id="mzlPass2" type="password" autocomplete="new-password" minlength="8" required></label>
         <button class="btn p">Save password</button></form>`,
     };
-    d.innerHTML = `<div class="mzl-card">${head}${forms[mode]}${back}</div>`;
+    d.innerHTML = `<div class="mzl-card">${head}${forms[mode]}${back}<p class="pby">Powered by Custominations</p></div>`;
     d.classList.add('on'); document.body.classList.add('locked');
     if (typeof hideSite === 'function') hideSite();
     return d;
   }
-  C.showLogin = mode => { card(C.on ? (mode || (C.authFlow ? 'setpw' : 'signin')) : 'off'); if (C.on) wire(); const f = $('#mzLogin input'); if (f) setTimeout(() => f.focus(), 50) };
+  C.showLogin = mode => { const m = C.on ? (mode || (C.authFlow ? 'setpw' : 'signin')) : 'off'; card(m, m === 'signin' && C.user && !C.me ? `You're signed in as ${C.user.email}, which is a customer account. This page is for Snavvo operators.` : undefined); if (C.on) wire(); const f = $('#mzLogin input'); if (f) setTimeout(() => f.focus(), 50) };
   C.hideLogin = () => { const d = $('#mzLogin'); if (d) d.classList.remove('on') };
   let wire = () => {};
+  // ---------- plans: tier lives on profiles.tier; can('feature') checks PLAN_FEATURES
+  C.profile = null;
+  C.tier = () => (C.profile && C.profile.tier) || 'free';
+  C.can = feature => TIER_RANK[C.tier()] >= TIER_RANK[PLAN_FEATURES[feature] || 'free'];
+  C.isOperator = () => !!C.me || !!(C.profile && C.profile.role === 'operator');
+  const authEvent = () => { try { window.dispatchEvent(new Event('snv-auth')) } catch (e) {} };
   if (!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient)) return C;
 
   // Invite and password-reset emails land here with a token in the address.
   const authHash = /access_token=|error_description=/.test(location.hash) ? Object.fromEntries(new URLSearchParams(location.hash.slice(1))) : null;
   if (authHash && /^(invite|recovery)$/.test(authHash.type || '')) C.authFlow = authHash.type;
+  if (authHash && /^(signup|email|magiclink)$/.test(authHash.type || '')) C.verified = true;
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   C.on = true; C.sb = sb;
 
@@ -206,6 +213,11 @@ var CLOUD = (() => {
   function setSync(msg) { const el = $('#syncMsg'); if (el) { el.textContent = msg; el.hidden = !msg } }
 
   // ---------- staff: load everything for the outlets this login can see
+  async function loadProfile() {
+    C.profile = null; if (!C.user) return;
+    const { data } = await sb.from('profiles').select('*').eq('id', C.user.id).maybeSingle();
+    C.profile = data || { id: C.user.id, email: C.user.email, role: 'customer', tier: 'free' };
+  }
   async function loadMe() {
     C.me = null; if (!C.user) return;
     let { data } = await sb.from('staff').select('*').eq('user_id', C.user.id).maybeSingle();
@@ -271,7 +283,7 @@ var CLOUD = (() => {
   // ---------- sign in, password reset, invite acceptance
   const openDashboard = async () => {
     C.user = (await sb.auth.getUser()).data.user; await loadMe();
-    if (!C.me) { await sb.auth.signOut(); C.user = null; card('signin', 'This account does not have staff access. Ask your HQ admin to add you.'); wire(); return }
+    if (!C.me) { await loadProfile(); authEvent(); card('signin', 'This is the Snavvo operator portal. Your account is a customer account. You can find your orders under My account on the website.'); wire(); return }
     await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push();
     subscribe(); updFoot(); C.hideLogin(); C.lockUI();
     if (!/^#?(staff)?$/.test(location.hash)) location.hash = 'staff'; else route();
@@ -293,6 +305,8 @@ var CLOUD = (() => {
         const { error } = await sb.auth.updateUser({ password: p1 });
         if (error) { busy(false, 'Save password'); return msg(error.message) }
         C.authFlow = null; msg('Password saved.');
+        C.user = (await sb.auth.getUser()).data.user; await loadMe(); await loadProfile(); authEvent();
+        if (!C.me) { C.hideLogin(); C.lockUI(); location.hash = 'account'; return }
         return openDashboard().catch(err => msg('Could not load your data: ' + err.message));
       }
       const email = $('#mzlEmail').value.trim();
@@ -309,6 +323,64 @@ var CLOUD = (() => {
     };
   };
   C.signOut = async () => { await sb.auth.signOut(); location.href = '/' };
+
+  // ---------- customer accounts (website Login / My account)
+  const authMsg = e => {
+    const m = String((e && e.message) || e || '');
+    if (/not confirmed/i.test(m)) return 'NOT_CONFIRMED';
+    if (/invalid login/i.test(m)) return 'Wrong email or password.';
+    if (/already registered|already been registered/i.test(m)) return 'An account with this email already exists. Sign in instead.';
+    if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Use a password with at least 8 characters.';
+    if (/signups not allowed|signup is disabled/i.test(m)) return 'New accounts are not open yet. Please try again later.';
+    if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a minute and try again.';
+    return m || 'Something went wrong. Please try again.';
+  };
+  C.customer = {
+    async signUp(name, email, password) {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: location.origin + '/' } });
+      if (error) throw new Error(authMsg(error));
+      if (data.session) { C.user = data.user; await loadMe(); await loadProfile(); authEvent(); return 'signed-in' }
+      return 'check-email';
+    },
+    async signIn(email, password) {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw new Error(authMsg(error));
+      C.user = data.user; await loadMe(); await loadProfile();
+      if (C.me) { await loadStaff(); subscribe(); updFoot(); C.lockUI() }
+      authEvent(); return true;
+    },
+    async resend(email) { const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + '/' } }); if (error) throw new Error(authMsg(error)) },
+    async reset(email) { await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' }) },
+    async save(fields) {
+      const { error } = await sb.from('profiles').update({ full_name: fields.full_name, phone: fields.phone }).eq('id', C.user.id);
+      if (error) throw new Error(authMsg(error)); await loadProfile(); authEvent();
+    },
+    async orders() {
+      if (!C.user) return [];
+      const { data, error } = await sb.from('orders').select('id,ref,status,data,created_at').eq('user_id', C.user.id).order('created_at', { ascending: false }).limit(100);
+      if (error) throw error; return data;
+    },
+    async photo(path) { await getImg(path); return C.img[path] },
+    async planInterest(plan) {
+      const { error } = await sb.from('enquiries').insert({ data: { kind: 'plan', plan, email: C.user ? C.user.email : '', name: (C.profile && C.profile.full_name) || '', t: Date.now() } });
+      if (error) throw error;
+    },
+  };
+
+  // ---------- customers and plans (operator portal)
+  C.renderCustomers = async () => {
+    const p = $('#custPanel'); if (!p) return;
+    p.hidden = !C.me; if (p.hidden) return;
+    const { data, error } = await sb.from('profiles').select('id,email,full_name,role,tier,created_at').order('created_at', { ascending: false }).limit(500);
+    if (error) { $('#custt').innerHTML = `<tr><td colspan="4">${esc(error.message)}</td></tr>`; return }
+    const hq = C.me.role === 'hq';
+    $('#custt').innerHTML = data.length ? data.map(u => `<tr><td><b>${esc(u.full_name || '—')}</b><div class="mut">${esc(u.email || '')}</div></td><td>${new Date(u.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${u.role === 'operator' ? 'Operator' : 'Customer'}</td>
+      <td>${hq ? `<select data-tier="${esc(u.id)}">${['free', 'basic', 'pro'].map(t => `<option value="${t}"${u.tier === t ? ' selected' : ''}>${{ free: 'Free', basic: 'Basic', pro: 'Pro' }[t]}</option>`).join('')}</select>` : `<span class="tierb ${esc(u.tier)}">${esc(u.tier)}</span>`}</td></tr>`).join('') : '<tr><td colspan="4" class="mut">No customer accounts yet.</td></tr>';
+    $$('[data-tier]').forEach(sel => sel.onchange = async () => {
+      const { error } = await sb.from('profiles').update({ tier: sel.value }).eq('id', sel.dataset.tier);
+      toast(error ? error.message : 'Plan updated.', error ? 'x' : 'check');
+    });
+  };
   function updFoot() {
     const f = $('#sideFoot'); if (!f) return;
     if (!C.me) { f.textContent = 'Live. Sign in to see orders.'; return }
@@ -355,19 +427,21 @@ var CLOUD = (() => {
       ]);
       C.user = session && session.user;
       if (authHash) {
-        history.replaceState(null, '', location.pathname + (C.authFlow ? '#staff' : location.search));
+        history.replaceState(null, '', location.pathname + (C.authFlow ? '#staff' : C.verified ? '#account' : location.search));
         if (authHash.error_description) { C.authFlow = null; C.authError = authHash.error_description.replace(/\+/g, ' ') }
         if (C.authFlow && !C.user) { C.authFlow = null; C.authError = 'This link has expired. Ask your HQ admin to send a new invite, or use “Forgot password?”.' }
       }
-      if (C.user && !C.authFlow) await loadMe();
+      if (C.user && !C.authFlow) { await loadMe(); await loadProfile() }
       if (cfgRow && cfgRow.data) { applyPub(cfgRow.data); sig.pub = JSON.stringify(cfgRow.data) }
       else { const mine = new Set(MINE.get()), keep = S.orders.filter(o => mine.has(o.id)); C.cleanStart(); S.orders = keep }
       if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push() }
     } catch (e) { console.error('cloud boot', e); toast('Could not reach the server. Check your connection.', 'x') }
     subscribe(); updFoot(); C.lockUI();
     if (C.authError) { location.hash = 'staff'; setTimeout(() => { card('signin', C.authError); wire() }, 0) }
+    if (C.verified && C.user) { history.replaceState(null, '', location.pathname + '#account'); setTimeout(() => toast('Email verified. Welcome to Snavvo!', 'check'), 300) }
+    authEvent();
     setInterval(() => pollGuest().catch(() => {}), 4000); pollGuest().catch(() => {});
-    sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && C.me) location.reload() });
+    sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && C.me) location.reload(); if (ev === 'SIGNED_OUT') { C.user = null; C.profile = null; authEvent() } });
   };
   return C;
 })();

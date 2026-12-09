@@ -19,8 +19,14 @@ const ART={
  gallery:()=>`<svg viewBox="0 0 320 190"><rect x="2" y="2" width="316" height="186" rx="18" fill="#e9eff0"/><rect x="2" y="2" width="316" height="186" rx="18" fill="none" stroke="#d6dfe0"/>${[['sq',0,18,18,70,-5],['rd',1,96,12,66,4],['sq',3,170,20,64,6],['rd',4,240,16,62,-6],['rd',2,30,104,66,6],['sq',5,108,98,72,-3],['sq',1,192,102,62,4],['rd',3,252,100,58,-4]].map(([s,i,x,y,w,r])=>`<g transform="rotate(${r} ${x+w/2} ${y+w/2})" filter="drop-shadow(0 4px 4px rgba(0,0,0,.18))">${ph(i,s,x,y,w)}</g>`).join('')}</svg>`,
  nfc:()=>`<svg viewBox="0 0 460 330"><rect x="210" y="10" width="180" height="310" rx="30" fill="#14191b"/><rect x="220" y="24" width="160" height="282" rx="22" fill="#f4f7f7"/><rect x="270" y="30" width="60" height="8" rx="4" fill="#14191b"/><text x="236" y="64" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="#14191b">Bali trip 2026</text><text x="236" y="80" font-family="Figtree,sans-serif" font-size="10" fill="#7b8588">248 photos · shared album</text>${[0,1,2,3,4,5,0,3,1].map((i,k)=>ph(i,'sq',236+(k%3)*44,92+Math.floor(k/3)*44,40)).join('')}<g transform="translate(40 120) rotate(-14)"><circle cx="70" cy="20" r="14" fill="none" stroke="#a9b4b7" stroke-width="5"/><ellipse cx="70" cy="42" rx="4" ry="7" fill="none" stroke="#a9b4b7" stroke-width="4"/>${ph(0,'rd',22,50,96)}<circle cx="70" cy="98" r="47" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/></g><g fill="none" stroke="#FFA124" stroke-width="5" stroke-linecap="round"><path d="M170 150a40 40 0 0 1 0 56"/><path d="M186 136a62 62 0 0 1 0 84" opacity=".6"/><path d="M202 122a84 84 0 0 1 0 112" opacity=".3"/></g></svg>`};
 function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0);el.dataset.done=1})}
-function showSite(pg){document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite');$('#sp-home').hidden=pg!=='home';$('#sp-act').hidden=pg!=='act';$('#sp-story').hidden=pg!=='story';
- $$('[data-sl]').forEach(a=>a.style.opacity=a.dataset.sl===pg?'1':'');renderSiteArt();document.title=pg==='act'?'Event activations · Snavvo':pg==='story'?'Our story · Snavvo':'Snavvo · Snap it. Keep it.';window.scrollTo({top:0})}
+const SITE_PAGES=['home','act','story','shop','pricing','login','account'];
+const SITE_TITLES={act:'Event activations · Snavvo',story:'Our story · Snavvo',shop:'Shop · Snavvo',pricing:'Pricing · Snavvo',login:'Login · Snavvo',account:'My account · Snavvo'};
+function showSite(pg){document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite','online','navopen');
+ if(pg==='login'&&CLOUD.user){location.hash='account';return}
+ SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
+ $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
+ if(pg==='shop')renderShop();if(pg==='pricing')renderPricing();if(pg==='login')renderLogin();if(pg==='account')renderAccount();
+ renderSiteArt();document.title=SITE_TITLES[pg]||'Snavvo · Snap it. Keep it.';window.scrollTo({top:0})}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
 $('#enqForm').onsubmit=e=>{e.preventDefault();const v={name:$('#qName').value.trim(),company:$('#qCo').value.trim(),email:$('#qEmail').value.trim(),mobile:$('#qMob').value.trim(),type:$('#qType').value,date:$('#qDate').value,guests:+$('#qGuests').value||0,hours:+$('#qHours').value||0,msg:$('#qMsg').value.trim(),t:Date.now()};
@@ -28,3 +34,79 @@ $('#enqForm').onsubmit=e=>{e.preventDefault();const v={name:$('#qName').value.tr
  const ok=()=>{$('#enqForm').style.display='none';$('#enqThanks').classList.add('on')};
  if(CLOUD&&CLOUD.on){const b=$('#enqForm button');if(b)b.disabled=true;CLOUD.enquiry(v).then(ok).catch(()=>{if(b)b.disabled=false;toast('Could not send. Please check your connection and try again.','x')});return}
  S.enquiries=S.enquiries||[];S.enquiries.push(v);save();ok()};
+
+// ===== Shop, Pricing, Login, My account =====
+const SHOP_ART={key:'key:1',sqm:'sq:2',rdm:'rd:1',bad:'badge:2',bot:'opener:0',mir:'mirror:3'};
+const shopPrice=p=>{const o=S.outlets[0]||{prices:{}};return (o.prices||{})[p.id]??p.price};
+function renderShop(){const ev=S.events.find(e=>e.type==='online');
+ $('#shopGrid').innerHTML=PRODUCTS.map(p=>{const on=!ev||prodOn(ev,p);return `<article class="sitem"><div class="art" data-art="${SHOP_ART[p.id]||'sq:0'}"></div><h3>${esc(p.name)}</h3><span class="sz">${esc(p.sub)}</span><div class="pr">${money(shopPrice(p))}</div>${on?`<a class="sbtn dark" href="#order-${p.id}">Customise ${I('right')}</a>`:`<span class="sbtn line" aria-disabled="true">Not available online</span>`}</article>`}).join('')}
+
+// Plans. price:null shows "Coming soon" until a price is set.
+const PLANS=[
+ {id:'free',name:'Free',price:0,blurb:'For ordering your own keepsakes.',features:['Order any keepsake online','Photo editor with borders, text and stickers','Track every order','Collect or get it delivered']},
+ {id:'basic',name:'Basic',price:null,blurb:'For regulars, families and gifting.',features:['Everything in Free','Save designs and re-order in one tap','Premium borders and fonts','NFC keychain gallery link']},
+ {id:'pro',name:'Pro',price:null,hot:true,blurb:'Everything unlocked, for hosts and small businesses.',features:['Everything in Basic','Your own event page and QR code','Guest gallery and proof-pack download','Your logo on frames','Bulk orders']}];
+function renderPricing(){const tier=CLOUD.user?CLOUD.tier():null;
+ $('#planGrid').innerHTML=PLANS.map(pl=>{const mine=tier===pl.id;let btn;
+  if(mine)btn=`<span class="sbtn line wide" aria-disabled="true">${I('check')}Your plan</span>`;
+  else if(pl.price===0)btn=CLOUD.user?`<a class="sbtn line wide" href="#shop">Start shopping</a>`:`<a class="sbtn dark wide" href="#login" data-signup>Create a free account</a>`;
+  else btn=`<button class="sbtn ${pl.hot?'teal':'dark'} wide" data-want="${pl.id}">Tell me when it launches</button>`;
+  return `<div class="plan${pl.hot?' hot':''}">${pl.hot?'<span class="flag">All features</span>':''}<span class="tierb ${pl.id==='free'?'free':pl.id==='pro'?'pro':''}">${pl.name}</span>
+  ${pl.price===0?'<div class="amt">S$0 <small>forever</small></div>':pl.price?`<div class="amt">${money(pl.price)} <small>/ month</small></div>`:'<div class="soon">Coming soon</div>'}
+  <p class="mut" style="margin:0">${esc(pl.blurb)}</p><ul>${pl.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul>${btn}</div>`}).join('');
+ $('#planNote').textContent='Basic and Pro are launching soon. Tell us you are interested and we will let you know first.';
+ $('#priceTable').innerHTML=PRODUCTS.map(p=>`<div><span><b>${esc(p.name)}</b><span>${esc(p.sub)}</span></span><em>${money(shopPrice(p))}</em></div>`).join('');
+ $$('[data-signup]').forEach(a=>a.onclick=()=>{setTimeout(()=>authTab('up'),0)});
+ $$('[data-want]').forEach(b=>b.onclick=async()=>{if(!CLOUD.on){toast('Plans open on snavvo.com.','x');return}if(!CLOUD.user){sessionStorage.setItem('snv_next','pricing');location.hash='login';return}
+  b.disabled=true;try{await CLOUD.customer.planInterest(b.dataset.want);b.textContent='Thanks! We will email you';toast('Noted. We will email you when it launches.','check')}catch(e){b.disabled=false;toast('Could not save. Please try again.','x')}})}
+
+function authTab(t){const sent=t==='sent';$$('.authtabs [data-at]').forEach(b=>b.setAttribute('aria-selected',b.dataset.at===t));$('#fIn').hidden=t!=='in';$('#fUp').hidden=t!=='up';$('#fSent').hidden=!sent;$('.authtabs').hidden=sent}
+function afterLogin(){const nx=sessionStorage.getItem('snv_next');sessionStorage.removeItem('snv_next');let cart=null;try{cart=sessionStorage.getItem('snv_cart')}catch(e){}location.hash=cart?'order':nx||'account'}
+function renderLogin(){authTab('in');$$('.authmsg').forEach(m=>{m.textContent='';m.classList.remove('ok')});let cart=null;try{cart=sessionStorage.getItem('snv_cart')}catch(e){}
+ if(cart)$('#inMsg').textContent='Sign in or create a free account to finish your order.',$('#inMsg').classList.add('ok')}
+(function wireAuth(){
+ $$('[data-at]').forEach(b=>b.onclick=()=>authTab(b.dataset.at));
+ const off=m=>{$(m).textContent='Accounts work on snavvo.com.';return true};
+ const busy=(f,on,label)=>{const b=f.querySelector('.sbtn');b.disabled=on;if(label)b.textContent=label};
+ $('#fIn').onsubmit=async e=>{e.preventDefault();if(!CLOUD.on)return off('#inMsg');const f=e.target,m=$('#inMsg');m.classList.remove('ok');busy(f,true,'Signing in…');
+  try{await CLOUD.customer.signIn($('#inEmail').value.trim(),$('#inPass').value);busy(f,false,'Sign in');afterLogin()}
+  catch(err){busy(f,false,'Sign in');if(err.message==='NOT_CONFIRMED'){showSent($('#inEmail').value.trim(),'Your email is not verified yet. Click the link we sent you, or resend it below.');return}m.textContent=err.message}};
+ $('#fUp').onsubmit=async e=>{e.preventDefault();if(!CLOUD.on)return off('#upMsg');const f=e.target,m=$('#upMsg'),email=$('#upEmail').value.trim();
+  if($('#upPass').value.length<8){m.textContent='Use a password with at least 8 characters.';return}busy(f,true,'Creating…');
+  try{const r=await CLOUD.customer.signUp($('#upName').value.trim(),email,$('#upPass').value);busy(f,false,'Create account');if(r==='signed-in')return afterLogin();
+   showSent(email,`We sent a verification link to ${email}. Click it to activate your account, then you're signed in.`)}catch(err){busy(f,false,'Create account');m.textContent=err.message}};
+ $('#inForgot').onclick=async()=>{const m=$('#inMsg'),email=$('#inEmail').value.trim();if(!CLOUD.on)return off('#inMsg');if(!email){m.textContent='Enter your email above first.';return}
+  await CLOUD.customer.reset(email).catch(()=>{});m.classList.add('ok');m.textContent='If that email has an account, a reset link is on its way.'};
+ function showSent(email,txt){authTab('sent');$('#sentTxt').textContent=txt;$('#resendBtn').onclick=async()=>{const m=$('#sentMsg');try{await CLOUD.customer.resend(email);m.classList.add('ok');m.textContent='Sent again. Check your inbox and spam folder.'}catch(err){m.classList.remove('ok');m.textContent=err.message}}}
+})();
+
+const OST=o=>{const d=o.data||{},del=d.fulfil&&d.fulfil.method==='delivery';
+ if(o.status==='new')return d.paid||d.pay!=='paynow'?['Received','']:['Awaiting payment','pay'];
+ return ({printing:['Printing',''],ready:[del?'On its way':'Ready to collect','ready'],collected:['Done','collected']})[o.status]||[o.status,''];};
+async function renderAccount(){const box=$('#acctBody');
+ if(!CLOUD.on){box.innerHTML=`<div class="empty"><h2>My account</h2><p class="mut">Accounts work on snavvo.com.</p></div>`;return}
+ if(!CLOUD.user){location.hash='login';return}
+ const pf=CLOUD.profile||{},nm=pf.full_name||'',tier=CLOUD.tier(),op=CLOUD.isOperator();
+ box.innerHTML=`<div class="acct"><div style="display:grid;gap:18px">
+  <div class="acard"><div class="avatar">${esc((nm||CLOUD.user.email||'?').trim()[0].toUpperCase())}</div><div><h2>${esc(nm||'Your account')}</h2><div class="mut">${esc(CLOUD.user.email)}</div></div>
+   <div><span class="tierb ${tier==='pro'?'pro':tier==='free'?'free':''}">${esc(tier)} plan</span></div>
+   <form id="pfForm" class="authform"><label class="sfld">Name<input id="pfName" value="${esc(nm)}" autocomplete="name"></label><label class="sfld">Mobile<input id="pfPhone" value="${esc(pf.phone||'')}" inputmode="tel" autocomplete="tel"></label><p class="authmsg" id="pfMsg"></p><button class="sbtn line wide">Save details</button></form>
+   <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>
+  <div class="acard"><h3>Your plan: ${esc(tier[0].toUpperCase()+tier.slice(1))}</h3><p class="mut" style="margin:0">${tier==='pro'?'Every feature is unlocked.':'Upgrade for saved designs, event pages and more.'}</p><a class="sbtn ${tier==='pro'?'line':'dark'} wide" href="#pricing">${tier==='pro'?'See plans':'See plans'}</a></div>
+  ${op?`<div class="acard"><h3>Operator</h3><p class="mut" style="margin:0">You also have access to the Snavvo operator portal.</p><a class="sbtn dark wide" href="/admin">Open operator portal ${I('right')}</a></div>`:''}
+ </div><div class="acard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="#shop">New order ${I('plus')}</a></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
+ $('#soCust').onclick=()=>CLOUD.signOut();
+ $('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
+ try{const os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
+  L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath;
+   return `<div class="orow"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${d.fulfil?` · ${d.fulfil.method==='delivery'?'Delivery':'Self-collect'}`:''}</small></div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
+   :`<div class="empty"><p style="margin:0 0 12px"><b>No orders yet.</b></p><a class="sbtn dark" href="#shop">Make your first keepsake</a></div>`;
+  $$('#olist [data-ph]').forEach(img=>CLOUD.customer.photo(img.dataset.ph).then(u=>{if(u)img.src=u}).catch(()=>{}))}
+ catch(e){const L=$('#olist');if(L)L.innerHTML='<p class="mut">Could not load your orders. Please refresh.</p>'}}
+
+// account link + mobile menu
+function updAcctLinks(){const u=CLOUD.user;[$('#navAcct'),...$$('[data-acct-link]')].forEach(a=>{if(!a)return;a.textContent=u?'My account':'Login';a.href=u?'#account':'#login';if(a.dataset.sl!==undefined)a.dataset.sl=u?'account':'login'});
+ if(document.body.classList.contains('sitemode')){const pg=location.hash.slice(1);if(pg==='account'&&!$('#sp-account').hidden)renderAccount();if(pg==='pricing')renderPricing()}}
+window.addEventListener('snv-auth',updAcctLinks);setTimeout(updAcctLinks,0);
+$('#menuBtn').onclick=()=>{const o=document.body.classList.toggle('navopen');$('#menuBtn').setAttribute('aria-expanded',o)};
+$$('#snavLinks a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('navopen');$('#menuBtn').setAttribute('aria-expanded','false')}));

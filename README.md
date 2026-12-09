@@ -2,7 +2,7 @@
 
 *Snap it. Keep it.*
 
-Live photo keepsake ordering for events and bazaars: a public website, a phone-first guest ordering flow with a frame designer, a booth dashboard with print sheets, and a franchise HQ.
+Custom photo magnets and keychains, as an online shop and as a platform: a public website (Our story, Event activations, Shop, Pricing, Login), customer accounts with plan tiers, a phone-first ordering flow with a frame designer, and an operator portal for booths, orders and print sheets.
 
 Built by Custominations Pte Ltd, Singapore.
 
@@ -21,8 +21,8 @@ If the Supabase settings are missing, the app runs in **local mode**, the same a
 ### 1. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com). Pick the Singapore region.
-2. Open **SQL Editor** and run each file in `supabase/migrations/` in order (`…000000_init.sql`, then `…010000_grants.sql`).
-3. **Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up". Staff accounts are only created by invitation.
+2. Open **SQL Editor** and run each file in `supabase/migrations/` in order (`…000000_init.sql`, `…010000_grants.sql`, `…020000_customers.sql`).
+3. **Authentication → Sign In / Providers:** keep **"Allow new users to sign up"** and **"Confirm email"** on, so customers can register and must verify their email. Operator access is never granted by signing up; it comes only from the team list.
 4. **Authentication → URL Configuration:** set the Site URL to `https://www.snavvo.com` and add `https://www.snavvo.com/admin` to the redirect URLs. Invite and password-reset emails send people there.
 5. **Project Settings → API:** copy the **Project URL**, the **anon public** key and the **service_role** key.
 
@@ -59,10 +59,23 @@ In **Franchise HQ → Team logins**, enter the person's email, pick the outlet a
 | HQ admin | Every outlet, team logins, enquiries |
 | Outlet owner / Staff | Only their own outlet's orders and photos |
 
+## Customers, roles and plans
+
+| | |
+|---|---|
+| **Roles** | `profiles.role` is `customer` or `operator`. A login becomes an operator only when HQ adds it to the team (`public.staff`); the role is kept in sync automatically. |
+| **Plans** | `profiles.tier` is `free`, `basic` or `pro` (Pro = everything unlocked). New accounts start on Free. Only HQ operators can change a plan (Settings → Customers and plans). |
+| **Gating** | In the browser: `CLOUD.can('eventPages')`, with the feature list in `PLAN_FEATURES` (`src/shell.html`). In the database: `public.has_tier('pro')`. |
+| **Paid plans** | Prices live in `PLANS` (`src/site.js`). `price: null` shows "Coming soon" with a "Tell me when it launches" button that records interest in enquiries. |
+
+- Customers sign up and sign in on the website (`#login`) and see their orders in **My account** (`#account`).
+- Online orders use the **Online shop** event (type `online`): sign-in required, paid by PayNow after ordering, then self-collect or delivery. Operators see them in Booth/Orders under that event.
+- The franchise model (several outlets, royalties) is switched off with `FEATURES.franchise = false` in `src/shell.html`. All of its code and data structure is still there; set it to `true` to bring the outlet tools back.
+
 ## Staff area
 
-- The staff dashboard lives at **`/admin`** (also `/#staff`). It is not linked from the top menu; the footer has a small "Staff login" link.
-- Nothing in the dashboard shows until someone with a staff login signs in. Logins without a staff role are signed straight back out.
+- The operator portal lives at **`/admin`** (also `/#staff`). It is not linked anywhere on the public site; operators also get a button to it in My account.
+- Nothing in the portal shows until an operator signs in. Customer accounts see a note that the page is for operators.
 - If Supabase is not configured, the staff area is **locked** on the live site. It only opens without a login on `localhost`, for development.
 - All business data (orders, photos, enquiries, client contacts, claim codes, team) lives in Supabase and is only sent to signed-in staff, enforced by the database's row-level security. The page code itself is public, as with any website, but it contains no business data.
 

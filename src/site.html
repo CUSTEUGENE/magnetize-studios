@@ -106,17 +106,71 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 :root[data-theme=dark] .story-teaser{background:#130e2f}
 .story-teaser img{width:clamp(64px,9vw,110px)}.story-teaser h2{margin:6px 0 8px!important}.story-teaser p{margin:0;color:#534e72;font-size:17px;line-height:1.6}:root[data-theme=dark] .story-teaser p{color:#b6b2d0}
 @media(max-width:760px){.story-teaser{grid-template-columns:minmax(0,1fr)}}
+
+/* nav + mobile menu */
+.snav .cta{flex:none}.menubtn{display:none;margin-left:6px;width:42px;height:42px;border-radius:12px;border:1px solid #E4DEF7;background:transparent;color:inherit;place-items:center;cursor:pointer}
+.menubtn svg{width:22px;height:22px}
+@media(max-width:900px){.snav .lk{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 16px 16px;background:#FFFBF5;border-bottom:1px solid #ECE6F4;box-shadow:0 20px 30px -20px rgba(28,27,58,.3)}
+ body.navopen .snav .lk{display:flex}.snav .lk a{padding:14px 6px;font-size:17px;opacity:1;border-bottom:1px solid #F1ECF8}.snav .lk a:last-child{border:0}
+ .menubtn{display:grid}.snav .cta{margin-left:auto}:root[data-theme=dark] .snav .lk{background:#17142c;border-color:#2F2A55}:root[data-theme=dark] .snav .lk a{border-color:#2F2A55}}
+@media(min-width:901px){.snav .cta{margin-left:6px}}
+.snav .sw-in{position:relative}
+.pby{font-size:12.5px;color:#7A7895;letter-spacing:.02em}.pby a{color:inherit}
+/* shop */
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.sitem{background:#fff;border-radius:26px;padding:16px;box-shadow:0 0 0 1px #ECE6F4,0 24px 40px -32px rgba(28,27,58,.4);display:flex;flex-direction:column;gap:6px}
+:root[data-theme=dark] .sitem{background:#1A1736;box-shadow:0 0 0 1px #2F2A55}
+.sitem .art{aspect-ratio:1;border-radius:18px;background:linear-gradient(145deg,#FFF4E4,#EDE8FF);margin-bottom:8px;overflow:hidden}
+.sitem h3{margin:2px 0 0;font-size:20px}.sitem .sz{color:#5E6080;font-size:14px}.sitem .pr{font-size:22px;font-weight:800;margin:6px 0 8px}
+.sitem .sbtn{justify-content:center;margin-top:auto}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:#fff;border-radius:28px;padding:26px;box-shadow:0 0 0 1px #ECE6F4;display:flex;flex-direction:column;gap:10px;position:relative}
+:root[data-theme=dark] .plan{background:#1A1736;box-shadow:0 0 0 1px #2F2A55}
+.plan.hot{box-shadow:0 0 0 3px #5B3DF5,0 30px 60px -30px rgba(91,61,245,.5)}.plan .flag{position:absolute;top:-12px;right:22px;background:#5B3DF5;color:#fff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+.plan h3{margin:0;font-size:24px}.plan .tierb{align-self:flex-start}.plan .amt{font-size:40px;font-weight:800;letter-spacing:-.02em}.plan .amt small{font-size:15px;font-weight:600;color:#5E6080}.plan .soon{font-size:22px;font-weight:800;color:#4527D9}
+.plan ul{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:9px}.plan li{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.45}.plan li svg{color:#19A974;flex:none;margin-top:2px}
+.plan .sbtn{justify-content:center;margin-top:auto}.planfoot{margin-top:14px}
+.ptable{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:20px}
+.ptable div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 0 0 1px #ECE6F4}:root[data-theme=dark] .ptable div{background:#1A1736;box-shadow:0 0 0 1px #2F2A55}
+.ptable b{font-size:16px}.ptable span{color:#5E6080;font-size:13px;display:block}.ptable em{font-style:normal;font-weight:800;font-size:18px}
+.tierb{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:#EEEAFF;color:#4527D9}.tierb.pro{background:#FFA124;color:#1C1B3A}.tierb.free{background:#fff;color:#5E6080;box-shadow:inset 0 0 0 1px #ECE6F4}
+.tiers-mini{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+/* auth */
+.authwrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;max-width:980px;margin:0 auto}@media(max-width:820px){.authwrap{grid-template-columns:minmax(0,1fr)}.authside{display:none}}
+.authcard{background:#fff;border-radius:30px;padding:clamp(22px,4vw,34px);box-shadow:0 0 0 1px #ECE6F4,0 40px 70px -40px rgba(28,27,58,.45)}:root[data-theme=dark] .authcard{background:#1A1736;box-shadow:0 0 0 1px #2F2A55}
+.authtabs{display:grid;grid-template-columns:1fr 1fr;background:#F4F1FB;border-radius:14px;padding:4px;margin-bottom:20px}:root[data-theme=dark] .authtabs{background:#231F45}
+.authtabs button{border:0;background:none;padding:10px;border-radius:11px;font:inherit;font-weight:700;color:#5E6080;cursor:pointer}.authtabs button[aria-selected=true]{background:#fff;color:#1C1B3A;box-shadow:0 2px 8px -3px rgba(28,27,58,.25)}
+:root[data-theme=dark] .authtabs button[aria-selected=true]{background:#2F2A55;color:#fff}
+.authform{display:flex;flex-direction:column;gap:12px}.authform[hidden],.authtabs[hidden]{display:none}.authform h2{margin:0;font-size:26px}.authform .mut{margin:0}
+.sfld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}.sfld input,.sfld textarea{font:inherit;font-weight:500;padding:13px 14px;border-radius:14px;border:1px solid #DDD6EE;background:#fff;color:inherit}
+.sfld input:focus,.sfld textarea:focus{outline:3px solid rgba(91,61,245,.25);border-color:#5B3DF5}:root[data-theme=dark] .sfld input{background:#100E24;border-color:#2F2A55}
+.sbtn.wide{width:100%;justify-content:center}.linkbtn{border:0;background:none;color:#4527D9;font:inherit;font-weight:700;cursor:pointer;padding:6px}
+.authmsg{margin:0;min-height:1.2em;font-size:14px;color:#C2410C}.authmsg.ok{color:#11804A}
+.sentic{width:56px;height:56px;border-radius:18px;background:#EEEAFF;color:#4527D9;display:grid;place-items:center}.sentic svg{width:28px;height:28px}
+.ticks{list-style:none;padding:0;display:grid;gap:12px;font-size:17px}.ticks li{display:flex;gap:10px;align-items:center}.ticks svg{color:#5B3DF5}
+/* account */
+.acct{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:860px){.acct{grid-template-columns:minmax(0,1fr)}}
+.acard{background:#fff;border-radius:26px;padding:22px;box-shadow:0 0 0 1px #ECE6F4;display:flex;flex-direction:column;gap:12px}:root[data-theme=dark] .acard{background:#1A1736;box-shadow:0 0 0 1px #2F2A55}
+.acard h2{margin:0;font-size:22px}.acard h3{margin:0;font-size:18px}
+.avatar{width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,#FFA124,#FF5FA2);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
+.olist{display:grid;gap:12px}.orow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px;border-radius:18px;background:#FFFBF5;box-shadow:inset 0 0 0 1px #ECE6F4}:root[data-theme=dark] .orow{background:#100E24;box-shadow:inset 0 0 0 1px #2F2A55}
+.orow .th{width:64px;height:64px;border-radius:14px;background:#EDE8FF;overflow:hidden}.orow .th img{width:100%;height:100%;object-fit:cover}
+.orow b{display:block}.orow small{color:#5E6080}.ost{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#EEEAFF;color:#4527D9;white-space:nowrap}.ost.ready{background:#DDF7EA;color:#11804A}.ost.collected{background:#F1EFF6;color:#5E6080}.ost.pay{background:#FFE8C7;color:#8A4B00}
+.empty{padding:30px;text-align:center;border-radius:20px;background:#FFFBF5;box-shadow:inset 0 0 0 1px #ECE6F4}:root[data-theme=dark] .empty{background:#100E24}
 </style>
 <div id="site">
  <header class="snav"><div class="sw-in"><a class="brandlk" href="#home"><img src="%%LOGOH%%" alt="Snavvo"></a>
-  <nav class="lk"><a href="#home" class="hide-s" data-sl="home">Keepsakes</a><a href="#story" class="hide-s" data-sl="story">Our story</a><a href="#activations" data-sl="act"><span class="full-t">Event activations</span><span class="short-t">Events</span></a><a class="sbtn dark sm cta" href="#start">Start now</a></nav></div></header>
+  <nav class="lk" id="snavLinks"><a href="#story" data-sl="story">Our story</a><a href="#activations" data-sl="act">Event activations</a><a href="#shop" data-sl="shop">Shop</a><a href="#pricing" data-sl="pricing">Pricing</a><a href="#login" data-sl="login" id="navAcct">Login</a></nav>
+  <a class="sbtn dark sm cta" href="#shop">Shop now</a>
+  <button class="menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="snavLinks">%%I:menu%%</button></div></header>
 
  <main class="spage" id="sp-home">
   <section class="shero"><div class="sw-in"><div>
    <span class="kick">Live photo keepsakes · Singapore</span>
    <h1>Memories fade.<br><em>Keepsakes stay.</em></h1>
-   <p class="lead">Your best moments are buried in your camera roll. We turn them into things you can hold, use and see every day, printed and pressed while you wait.</p>
-   <div class="acts"><a class="sbtn dark" href="#start">Start now %%I:right%%</a><a class="sbtn line" href="#activations">Book us for your event</a></div>
+   <p class="lead">Your best moments are buried in your camera roll. We turn them into things you can hold, use and see every day: order online, or have them made while you wait at our events.</p>
+   <div class="acts"><a class="sbtn dark" href="#shop">Shop keepsakes %%I:right%%</a><a class="sbtn line" href="#activations">Book us for your event</a></div>
    <div class="trust"><span>%%I:phone%%No app to download</span><span>%%I:spark%%Ready in minutes</span><span>%%I:lock%%Your photos stay private</span></div>
   </div>
   <div class="fridge" aria-label="Photo keepsakes on a fridge door">
@@ -136,7 +190,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   </div></section>
 
   <section class="ssec"><div class="sw-in">
-   <span class="kick">Five ways to keep a memory</span><h2>Turn a photo into something useful.</h2>
+   <span class="kick">Shop</span><h2>Five ways to keep a memory.</h2>
    <div class="pgrid">
     <article class="pcard wide"><div class="art" data-art="gallery"></div><span class="tag">Fridge magnets · square and round</span><h3>Build your own gallery</h3><p>Turn the fridge or whiteboard into an art wall of your favourite people, places and moments. Add one every trip.</p></article>
     <article class="pcard wide"><div class="art" data-art="mirror:3"></div><span class="tag">Pocket mirror</span><h3>Carry it everywhere</h3><p>A favourite face on the front, a handy mirror inside. A small smile every time you check your look.</p></article>
@@ -156,10 +210,11 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <section class="ssec dark"><div class="sw-in">
    <span class="kick">How it works</span><h2>Three steps, a few minutes.</h2>
    <div class="trio"><div><span class="n">STEP 1</span><b>Pick your keepsake</b><p>Choose a magnet, mirror, badge, opener or keychain.</p></div><div><span class="n">STEP 2</span><b>Add and personalise your photo</b><p>Crop it, brighten it, add a banner, text or emoji. We check the quality for you.</p></div><div><span class="n">STEP 3</span><b>Collect it</b><p>Your phone shows your queue number and turns green when it's ready for pickup.</p></div></div>
-   <div style="margin-top:30px"><a class="sbtn teal" href="#start">Start now %%I:right%%</a></div>
+   <div style="margin-top:30px"><a class="sbtn teal" href="#shop">Shop now %%I:right%%</a></div>
   </div></section>
 
   <section class="ssec" style="padding-bottom:0"><div class="sw-in"><div class="story-teaser"><img src="%%MARK%%" alt="" aria-hidden="true"><div><span class="kick">Our story</span><h2>Every keepsake starts with a snap.</h2><p>Why we believe the moments you love deserve a place you'll see every day.</p></div><a class="sbtn dark" href="#story">Read our story %%I:right%%</a></div></div></section>
+  <section class="ssec" style="padding-bottom:0"><div class="sw-in"><div class="story-teaser plan-teaser"><div class="tiers-mini"><span class="tierb free">Free</span><span class="tierb">Basic</span><span class="tierb pro">Pro</span></div><div><span class="kick">Pricing</span><h2>Start free. Unlock more when you need it.</h2><p>Every keepsake has one clear price. Free accounts can order anytime; Basic and Pro add saved designs, event pages and more.</p></div><a class="sbtn dark" href="#pricing">See pricing %%I:right%%</a></div></div></section>
   <section class="ssec"><div class="sw-in"><div class="band"><div><h2>Planning an event?</h2><p>Bring the keepsake station to your dinner and dance, family day, launch or wedding. Your guests leave with something they'll keep for years.</p></div><a class="sbtn dark" style="background:#fff;color:#1C1B3A" href="#activations">See event activations %%I:right%%</a></div></div></section>
  </main>
 
@@ -277,10 +332,61 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 
   <section class="ssec"><div class="sw-in"><div class="band"><div><h2>Your next favourite moment is coming.</h2><p>Snap it. Keep it. Make your first keepsake, or bring Snavvo to your next event.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="sbtn dark" href="#start">Start now %%I:right%%</a><a class="sbtn line" href="#activations">Book us for your event</a></div></div></div></section>
  </main>
+
+ <main class="spage" id="sp-shop" hidden>
+  <section class="story-hero" style="padding-bottom:10px"><div class="sw-in">
+   <span class="kick">Shop</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Your photo,<br><em>made to keep.</em></h1>
+   <p class="lead">Pick a keepsake, add your photo and make it yours. We print, press and pack it, then you collect it or we deliver it.</p>
+  </div></section>
+  <section class="ssec" style="padding-top:20px"><div class="sw-in"><div class="shopgrid" id="shopGrid"></div></div></section>
+  <section class="ssec dark"><div class="sw-in">
+   <span class="kick">Ordering online</span><h2>Three steps from photo to doorstep.</h2>
+   <div class="trio"><div><span class="n">STEP 1</span><b>Design it</b><p>Upload a photo, crop it and add borders, text or stickers. We check the print quality for you.</p></div><div><span class="n">STEP 2</span><b>Place your order</b><p>Sign in with a free account, then pay by PayNow. We email you the details.</p></div><div><span class="n">STEP 3</span><b>Collect or get it delivered</b><p>Track your order in My account. We tell you when it is ready or on its way.</p></div></div>
+  </div></section>
+  <section class="ssec"><div class="sw-in"><div class="band"><div><h2>At one of our events?</h2><p>Scan the QR code at the booth instead. Your keepsake is made on the spot and you collect it in minutes.</p></div><a class="sbtn dark" style="background:#fff;color:#1C1B3A" href="#activations">About event activations %%I:right%%</a></div></div></section>
+ </main>
+
+ <main class="spage" id="sp-pricing" hidden>
+  <section class="story-hero" style="padding-bottom:10px"><div class="sw-in">
+   <span class="kick">Pricing</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Simple prices.<br><em>Start free.</em></h1>
+   <p class="lead">Every keepsake has one clear price. Choose a plan for what you want to do with Snavvo.</p>
+  </div></section>
+  <section class="ssec" style="padding-top:20px"><div class="sw-in"><div class="plans" id="planGrid"></div><p class="mut planfoot" id="planNote"></p></div></section>
+  <section class="ssec" style="padding-top:0"><div class="sw-in">
+   <span class="kick">Keepsake prices</span><h2>Price per piece</h2>
+   <div class="ptable" id="priceTable"></div>
+   <p class="mut" style="margin-top:12px">Prices in Singapore dollars. Delivery fees are confirmed with your payment details. Event activations are quoted separately.</p>
+  </div></section>
+ </main>
+
+ <main class="spage" id="sp-login" hidden>
+  <section class="ssec"><div class="sw-in"><div class="authwrap">
+   <div class="authcard" id="authCard">
+    <div class="authtabs" role="tablist"><button role="tab" data-at="in" aria-selected="true">Sign in</button><button role="tab" data-at="up" aria-selected="false">Create account</button></div>
+    <form id="fIn" class="authform"><h2>Welcome back</h2><p class="mut">Sign in to order online and track your keepsakes.</p>
+     <label class="sfld">Email<input id="inEmail" type="email" autocomplete="email" required></label>
+     <label class="sfld">Password<input id="inPass" type="password" autocomplete="current-password" required></label>
+     <p class="authmsg" id="inMsg" role="status"></p>
+     <button class="sbtn dark wide">Sign in</button><button type="button" class="linkbtn" id="inForgot">Forgot password?</button></form>
+    <form id="fUp" class="authform" hidden><h2>Create your free account</h2><p class="mut">We'll send you an email to verify your address.</p>
+     <label class="sfld">Your name<input id="upName" autocomplete="name" required></label>
+     <label class="sfld">Email<input id="upEmail" type="email" autocomplete="email" required></label>
+     <label class="sfld">Password<input id="upPass" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+     <p class="authmsg" id="upMsg" role="status"></p>
+     <button class="sbtn dark wide">Create account</button><p class="mut" style="font-size:13px;margin:4px 0 0">By creating an account you agree that we use your details to process your orders.</p></form>
+    <div id="fSent" class="authform" hidden><div class="sentic">%%I:mail%%</div><h2>Check your email</h2><p class="mut" id="sentTxt"></p><button type="button" class="sbtn line wide" id="resendBtn">Resend the email</button><p class="authmsg" id="sentMsg" role="status"></p><button type="button" class="linkbtn" data-at="in">Back to sign in</button></div>
+   </div>
+   <div class="authside"><span class="kick">Your Snavvo account</span><h2>Everything in one place.</h2><ul class="ticks"><li>%%I:check%%Order keepsakes online</li><li>%%I:check%%Track every order</li><li>%%I:check%%Free to join, upgrade anytime</li></ul></div>
+  </div></div></section>
+ </main>
+
+ <main class="spage" id="sp-account" hidden>
+  <section class="ssec"><div class="sw-in" id="acctBody"></div></section>
+ </main>
  <footer class="sfoot"><div class="sw-in"><div>
   <a class="brandlk" href="#home" style="display:inline-flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit"><img src="%%LOGOH%%" alt="Snavvo"></a>
-  <p style="margin:12px 0 4px">Snavvo by <a href="https://custominations.com">Custominations</a></p>
+  <p class="pby" style="text-align:left;margin:12px 0 4px">Powered by <a href="https://custominations.com">Custominations</a></p>
   <p style="margin:0">© 2026 Custominations Pte Ltd, Singapore</p>
-  <details><summary>Privacy</summary><p>We use your photo, name and mobile number only to make and hand over your keepsakes, and delete them after the event. At organised events, a copy of the keepsake photo is shared with the organiser as a record. Only you can see your own orders.</p></details></div>
-  <div class="links"><a href="#home">Keepsakes</a><a href="#story">Our story</a><a href="#activations">Event activations</a><a href="#start">Start now</a><a href="/admin" rel="nofollow">Staff login</a></div></div></footer>
+  <details><summary>Privacy</summary><p>We use your photo and details only to make and hand over or deliver your keepsakes, and delete event photos within 30 days. At organised events, a copy of the keepsake photo is shared with the organiser as a record. Only you can see your own orders.</p></details></div>
+  <div class="links"><a href="#story">Our story</a><a href="#activations">Event activations</a><a href="#shop">Shop</a><a href="#pricing">Pricing</a><a href="#login" data-acct-link>Login</a></div></div></footer>
 </div>

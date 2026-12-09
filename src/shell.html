@@ -53,7 +53,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<script>(function(){var h=location.hash.slice(1),admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(h===''||h==='home'||h==='activations'||h==='story')?'sitemode':'booting')})()</script>
+<script>(function(){var h=location.hash.slice(1),admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(/^(home|activations|story|shop|pricing|login|account)?$/.test(h))?'sitemode':'booting')})()</script>
 <style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}body.locked .side,body.locked .gside,body.locked #v-booth,body.locked #v-orders,body.locked #v-events,body.locked #v-hq,body.locked #serve,body.locked #lock{display:none!important}body.locked:not(.guestmode) .app{visibility:hidden}</style>
 
 <style>
@@ -88,7 +88,7 @@ body.kiosk #exitPrev{display:none!important}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 </style>
 %%SITE%%
-<script>(function(){var h=location.hash.slice(1),pg=h==='activations'?'act':h==='story'?'story':'home';['home','act','story'].forEach(function(k){var e=document.getElementById('sp-'+k);if(e)e.hidden=k!==pg})})()</script>
+<script>(function(){var h=location.hash.slice(1),pg=({activations:'act',story:'story',shop:'shop',pricing:'pricing',login:'login',account:'account'})[h]||'home';['home','act','story','shop','pricing','login','account'].forEach(function(k){var e=document.getElementById('sp-'+k);if(e)e.hidden=k!==pg})})()</script>
 <div class="app">
 <aside class="side">
   <div class="logo"><img src="%%LOGO%%" alt="Snavvo"><span class="byl2">by Custominations</span></div>
@@ -97,9 +97,9 @@ body.kiosk #exitPrev{display:none!important}
     <button data-v="booth">%%I:printer%%<span class="t">Booth</span><span class="badge" id="nb" hidden></span></button>
     <button data-v="orders">%%I:db%%<span class="t">Orders</span></button>
     <button data-v="events">%%I:cal%%<span class="t">Events</span></button>
-    <button data-v="hq">%%I:hq%%<span class="t">Franchise HQ</span></button>
+    <button data-v="hq">%%I:hq%%<span class="t" data-fr-label>Franchise HQ</span></button>
   </nav>
-  <div class="ctx"><label class="fld">Outlet<select id="outlet"></select></label><label class="fld">Event<select id="event"></select></label></div>
+  <div class="ctx"><label class="fld fr-only">Outlet<select id="outlet"></select></label><label class="fld">Event<select id="event"></select></label></div>
   <p class="foot" id="sideFoot">Prototype. Data stays in this browser. Prices, the sample event and the second outlet are sample data.</p>
 </aside>
 <main class="main">
@@ -310,15 +310,16 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px}
 </style>
 <section id="v-hq" class="view" hidden>
-  <div class="phead"><div><span class="kicker">Franchisor view</span><h1>Franchise HQ</h1><p>One platform, many outlets. Master print specs and products flow down to every outlet; prices, events and staff stay local, and royalty is worked out from sales.</p></div></div>
-  <div class="tree"><span class="chip">%%I:hq%%Platform</span>%%I:right%%<span class="chip">%%I:layout%%Master print specs</span>%%I:right%%<span class="chip">%%I:tag%%Products</span>%%I:right%%<span class="chip">%%I:store%%Every outlet</span></div>
+  <div class="phead fr-only"><div><span class="kicker">Franchisor view</span><h1>Franchise HQ</h1><p>One platform, many outlets. Master print specs and products flow down to every outlet; prices, events and staff stay local, and royalty is worked out from sales.</p></div></div><div class="phead fr-off"><div><span class="kicker">Operator portal</span><h1>Settings</h1><p>Print specs, prices, customers, team logins, enquiries and privacy.</p></div></div>
+  <div class="tree fr-only"><span class="chip">%%I:hq%%Platform</span>%%I:right%%<span class="chip">%%I:layout%%Master print specs</span>%%I:right%%<span class="chip">%%I:tag%%Products</span>%%I:right%%<span class="chip">%%I:store%%Every outlet</span></div>
   <div class="kpis" id="hqstats"></div>
   <div class="panel"><h2 style="margin-bottom:8px">Master print specs</h2><div class="scroll"><table class="stack"><thead><tr><th>Spec</th><th class="n">Print</th><th class="n">Cut</th><th class="n">Front</th><th class="n">Safe line</th><th class="n">Per A4</th></tr></thead><tbody id="spect"></tbody></table></div></div>
-  <div class="panel" style="margin-top:18px"><h2>Products and prices</h2><p class="mut">Override a price for the selected outlet only.</p><div class="scroll"><table class="stack"><thead><tr><th>Product</th><th>Print spec</th><th class="n">Default</th><th>Outlet price (S$)</th></tr></thead><tbody id="prodt"></tbody></table></div></div>
-  <h2 style="margin:26px 0 12px">Outlets</h2><div class="ocards" id="outc"></div>
-  <div class="g2"><div class="panel"><h2 style="margin-bottom:12px">Add an outlet</h2>
+  <div class="panel" style="margin-top:18px"><h2>Products and prices</h2><p class="mut"><span class="fr-only">Override a price for the selected outlet only.</span><span class="fr-off">These prices show on the Shop and Pricing pages and in every order.</span></p><div class="scroll"><table class="stack"><thead><tr><th>Product</th><th>Print spec</th><th class="n">Default</th><th><span class="fr-only">Outlet price (S$)</span><span class="fr-off">Price (S$)</span></th></tr></thead><tbody id="prodt"></tbody></table></div></div>
+  <div class="fr-only"><h2 style="margin:26px 0 12px">Outlets</h2><div class="ocards" id="outc"></div></div>
+  <div class="g2"><div class="panel fr-only"><h2 style="margin-bottom:12px">Add an outlet</h2>
   <form class="form" id="addo"><label class="fld">Outlet name<input id="on" required placeholder="e.g. Tampines Keepsakes"></label><label class="fld">Short code<input id="ocode" maxlength="4" placeholder="TPN"></label><label class="fld">Domain<input id="od" placeholder="tampines.yourbrand.sg"></label><label class="fld">Royalty %<input id="or" type="number" min="0" max="50" step="0.5" value="6"></label><button class="btn p">%%I:plus%%Create outlet</button></form></div>
   <div class="panel" id="teamPanel" hidden style="grid-column:1/-1"><h2>Team logins</h2><p class="mut">Enter someone's email, outlet and role. They get an email invite to set a password, then sign in at /admin. HQ admins see every outlet. Outlet owners and staff see only their own outlet's orders and photos.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Email</th><th>Outlet</th><th>Role</th><th></th></tr></thead><tbody id="teamt"></tbody></table></div><form class="form" id="teamAdd" style="margin-top:14px"><label class="fld">Email<input id="tmEmail" type="email" required placeholder="name@example.com"></label><label class="fld">Outlet<select id="tmOutlet"></select></label><label class="fld">Role<select id="tmRole"><option value="staff">Staff</option><option value="owner">Outlet owner</option><option value="hq">HQ admin</option></select></label><button class="btn p">%%I:plus%%Add to team</button></form></div>
+  <div class="panel" id="custPanel" hidden style="grid-column:1/-1"><h2>Customers and plans</h2><p class="mut">Everyone with a Snavvo account. HQ admins can change a customer's plan; paid features check the plan automatically.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Customer</th><th>Joined</th><th>Role</th><th>Plan</th></tr></thead><tbody id="custt"></tbody></table></div></div>
   <div class="panel" style="grid-column:1/-1"><h2>Event enquiries</h2><p class="mut">Quote requests from the Event activations page.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Received</th><th>Name</th><th>Company</th><th>Contact</th><th>Event</th><th class="n">Guests</th><th class="n">Hours</th><th>Notes</th></tr></thead><tbody id="enqt"></tbody></table></div></div>
   <div class="panel"><h2>Privacy and PDPA</h2><p class="mut">Guests see only their own orders. Staff see everything. Delete guest photos and mobile numbers once they are no longer needed.</p>
   <div class="row" style="margin-top:12px"><label class="fld">Delete after (days)<input id="ret" type="number" min="1" max="365"></label><button class="btn" id="purge" style="flex:none;margin-top:20px">%%I:trash%%Delete older data now</button></div><p class="mut" id="purgeMsg"></p></div>
@@ -356,6 +357,10 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
 .mzl-card{width:min(400px,100%);background:var(--panel);border-radius:24px;padding:30px 26px;box-shadow:0 30px 70px -30px rgba(28,27,58,.45),0 0 0 1px var(--line);display:flex;flex-direction:column;gap:12px}
 .mzl-card img{height:40px;align-self:flex-start}.mzl-card .form .btn{width:100%;justify-content:center;margin:0}.mzl-card h2{margin:6px 0 0}.mzl-card .form{display:flex;flex-direction:column;gap:12px;align-items:stretch}.mzl-card .fld input{width:100%;box-sizing:border-box}.mzl-back{text-align:center;font-size:14px;color:var(--mut,#676380)}
 #sideFoot .btn{width:100%}#syncMsg{display:block;color:#c2410c;margin-top:6px}
+body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{display:none!important}
+.pby{text-align:center;font-size:12px;color:var(--mut);margin:14px 0 4px;letter-spacing:.02em}.pby a{color:inherit}
+#custt select{padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.tierb{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#EEEAFF;color:#4527D9}.tierb.pro{background:#FFA124;color:#1C1B3A}.tierb.free{background:var(--card);color:var(--mut)}
 #pinpad{position:fixed;inset:0;background:rgba(20,18,50,.55);display:none;z-index:90;align-items:center;justify-content:center;backdrop-filter:blur(3px)}#pinpad.on{display:flex}
 #pinpad .in{background:var(--panel);border-radius:24px;padding:24px;width:min(340px,92vw);text-align:center;animation:pop .3s;box-shadow:var(--sh2)}
 </style>
@@ -386,6 +391,11 @@ function slots(k){const out=[];
  if(k==='sq61'){const P=65.17,G=5,x0=(210-(2*P+G))/2;for(let r=0;r<4;r++)for(let c=0;c<2;c++)out.push([x0+c*(P+G)+P/2,5+r*(P+G)+P/2]);}
  if(k==='r70'){const P=72,d=P+4,pt=Math.sqrt(d*d-(d/2)**2),x0=(210-(d*1.5+P))/2+P/2;for(let r=0;r<4;r++){(r%2?[d/2,d*1.5]:[0,d]).forEach(x=>out.push([x0+x,6+P/2+r*pt]));}}
  return out}
+// Feature flags. The franchise model (many outlets, royalties) stays in the code but is hidden while off.
+const FEATURES={franchise:false};
+// Plan tiers stored on each customer's profile (profiles.tier). Gate a feature with CLOUD.can('name').
+const TIER_RANK={free:1,basic:2,pro:3};
+const PLAN_FEATURES={saveDesigns:'basic',premiumDesigns:'basic',reorder:'basic',nfcGallery:'basic',eventPages:'pro',proofPack:'pro',customBranding:'pro',bulkOrders:'pro'};
 const PRODUCTS=[
  {id:'key',name:'Keychain',spec:'k37',price:8,sub:'37 mm · flat'},{id:'sqm',name:'Square magnet',spec:'sq61',price:10,sub:'51 mm front'},{id:'rdm',name:'Round magnet',spec:'r70',price:10,sub:'58 mm front'},
  {id:'bad',name:'Button badge',spec:'r70',price:8,sub:'58 mm pin'},{id:'bot',name:'Bottle opener',spec:'r70',price:12,sub:'58 mm · opener back'},{id:'mir',name:'Pocket mirror',spec:'r70',price:12,sub:'58 mm · mirror back'}];
@@ -405,7 +415,8 @@ const money=n=>'S$'+(+n).toFixed(2);const pad=(n,l=3)=>String(n).padStart(l,'0')
 const outlet=()=>S.outlets.find(o=>o.id===S.cur)||S.outlets[0];
 const evOf=id=>S.events.find(e=>e.id===id);
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
-function ensureWalkins(){S.outlets.forEach(o=>{if(!S.events.find(e=>e.outlet===o.id&&e.walkin))S.events.unshift({id:'w-'+o.id,outlet:o.id,code:'W',type:'bazaar',walkin:true,name:'Walk-in shop',date:'',start:'',end:'',venue:'',details:'Used automatically whenever no event is running.',mode:'booth',claim:'',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null,products:null})})}
+function ensureWalkins(){S.outlets.forEach(o=>{if(!S.events.find(e=>e.outlet===o.id&&e.walkin))S.events.unshift({id:'w-'+o.id,outlet:o.id,code:'W',type:'bazaar',walkin:true,name:'Walk-in shop',date:'',start:'',end:'',venue:'',details:'Used automatically whenever no event is running.',mode:'booth',claim:'',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null,products:null})});
+ const o0=S.outlets[0];if(o0&&!S.events.find(e=>e.type==='online'))S.events.push({id:'online',outlet:o0.id,code:'ON',type:'online',name:'Online shop',date:'',start:'',end:'',venue:'',details:'Orders from the Shop page on the website. Paid by PayNow, then collected or delivered.',mode:'paynow',guestDecor:true,banner:false,design:null,products:null})}
 function liveEvent(oid){const now=new Date(),evs=S.events.filter(e=>e.outlet===oid&&!e.walkin&&e.date===todayStr());
  const at=(e,t,off)=>{if(!t)return null;const [h,m]=t.split(':').map(Number),d=new Date(e.date+'T00:00');d.setHours(h,m+off,0,0);return d};
  const live=evs.find(e=>{const a=at(e,e.start,-30),b=at(e,e.end,60);return a&&b?now>=a&&now<=b:!e.start});
@@ -420,9 +431,9 @@ async function download(name,data){const d=window.claude&&window.claude.use&&awa
 const pieceCodes=o=>{const out=[];let n=0;o.items.forEach((it,ii)=>{for(let q=0;q<it.qty;q++){n++;out.push({code:`${o.ref}-${n}`,ii,it})}});return out};
 const pcsCount=o=>o.items.reduce((s,i)=>s+i.qty,0);
 const STL={new:'Waiting',printing:'Printed',ready:'Ready',collected:'Collected'};
-const PAYL={prepaid:'Prepaid',comp:'Complimentary',booth:'Pay at booth'};
+const PAYL={prepaid:'Prepaid',comp:'Complimentary',booth:'Pay at booth',paynow:'PayNow'};
 const BLANK='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#dedbee"/></svg>');
-const isStation=ev=>!!(ev&&ev.type==='station');
+const isStation=ev=>!!(ev&&ev.type==='station');const isOnline=ev=>!!(ev&&ev.type==='online');
 const evPieces=ev=>(CLOUD&&CLOUD.on&&!CLOUD.me)?CLOUD.evPieces(ev):S.orders.filter(o=>o.event===ev.id).reduce((s,o)=>s+pcsCount(o),0);
 const compLeft=ev=>Math.max(0,(ev.comp||0)-evPieces(ev));
 const MINE={k:'clk_mine',mem:[],get(){try{return JSON.parse(localStorage.getItem(this.k)||'[]')}catch(e){return this.mem}},add(id){const a=this.get();if(!a.includes(id)){a.push(id);try{localStorage.setItem(this.k,JSON.stringify(a))}catch(e){this.mem=a}}}};
@@ -452,17 +463,19 @@ $$('.nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 // ===== guest =====
 const startStep=()=>document.body.classList.contains('guestmode')&&!document.body.classList.contains('kiosk')?'item':'welcome';
-let g;function resetGuest(){g={staff:g?.staff||false,prod:null,img:null,z:1,ox:0,oy:0,cart:[],name:'',phone:'',consent:false,pay:null,code:'',done:null,step:startStep(),dir:'fwd'}}resetGuest();
+function saveCart(){try{sessionStorage.setItem('snv_cart',JSON.stringify({cart:g.cart,name:g.name,phone:g.phone,ful:g.ful,addr:g.addr,postal:g.postal,consent:g.consent}))}catch(e){}}
+function restoreCart(){try{const c=JSON.parse(sessionStorage.getItem('snv_cart')||'null');if(c&&c.cart&&c.cart.length){Object.assign(g,c);return true}}catch(e){}return false}
+let g;function resetGuest(){g={staff:g?.staff||false,prod:null,img:null,z:1,ox:0,oy:0,cart:[],name:'',phone:'',consent:false,pay:null,code:'',ful:'collect',addr:'',postal:'',done:null,step:startStep(),dir:'fwd'}}resetGuest();
 const STEPS=['item','photo','review'];
 function step(s,dir='fwd'){g.step=s;g.dir=dir;renderGuest();const ph=$('#phone');if(ph&&ph.getBoundingClientRect().top<0)ph.scrollIntoView({block:'start'})}
 const E=320;let edc;
 const spNow=()=>SPECS[PROD(g.prod).spec];
 const gDesign=()=>g.design!==undefined&&g.design!==null?g.design:designFor(curEv());
 hooks.add(()=>{if(edc&&document.body.contains(edc)&&g.img)draw()});
-function guestPay(ev){if(!ev)return 'booth';if(isStation(ev))return 'comp';return g.pay||(ev.mode==='prepaid'?'prepaid':'booth')}
+function guestPay(ev){if(!ev)return 'booth';if(isStation(ev))return 'comp';if(isOnline(ev))return 'paynow';return g.pay||(ev.mode==='prepaid'?'prepaid':'booth')}
 const pl=p=>isStation(curEv())?'Free':money(price(p));const totL=t=>t.pay==='booth'?money(t.total):PAYL[t.pay];
 function totals(){const ev=curEv(),pay=guestPay(ev),pcs=g.cart.reduce((s,i)=>s+i.qty,0),sub=g.cart.reduce((s,i)=>s+price(PROD(i.prod))*i.qty,0);
- const deal=pay==='booth'&&ev&&ev.dmin>0&&pcs>=ev.dmin?sub*ev.doff/100:0;return {pcs,sub,deal,total:pay==='booth'?sub-deal:0,pay}}
+ const deal=pay==='booth'&&ev&&ev.dmin>0&&pcs>=ev.dmin?sub*ev.doff/100:0;return {pcs,sub,deal,total:pay==='booth'||pay==='paynow'?sub-deal:0,pay}}
 function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
  const qr=$('#gqr');if(qr&&ev){qr.innerHTML=qrSvg(evUrl(ev));$('#gqrl').textContent=ev.name}
  if(g.step==='done'&&g.done){return renderDone()}
@@ -489,13 +502,22 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
   body=`<h2 class="gt">Review and place order</h2><p class="gs">${t.pcs} keepsake${t.pcs===1?'':'s'} so far</p>${g.cart.map((c,i)=>`<div class="ci"><img src="${c.img}" alt="" style="${clipStyle(SPECS[c.spec])}"><div><b>${esc(PROD(c.prod).name)}</b><span class="mut">${isStation(ev)?'Complimentary':money(price(PROD(c.prod))*c.qty)}</span></div><div class="qty"><button data-dq="${i}" aria-label="One less">${c.qty===1?I('trash'):I('minus')}</button><span>${c.qty}</span><button data-iq="${i}" aria-label="One more">${I('plus')}</button></div></div>`).join('')}
   <button class="addmore" id="more">${I('plus')}Add another keepsake</button>
   ${need===null?'':need>0?`<div class="deal">Add <b>${need}</b> more to get <b>${ev.doff}% off</b> everything<div class="bar"><span style="width:${t.pcs/ev.dmin*100}%"></span></div></div>`:`<div class="deal got">${I('spark')} Pack deal unlocked: ${ev.doff}% off (−${money(t.deal)})</div>`}`;
+  if(isOnline(ev)){const u=CLOUD.on&&CLOUD.user,needLogin=CLOUD.on&&!u;const pf=CLOUD.profile;if(pf&&!g.name&&pf.full_name)g.name=pf.full_name;if(pf&&!g.phone&&pf.phone)g.phone=pf.phone;
+   body+=`<h3 style="margin:22px 0 8px">Your details</h3><p class="mut" style="margin:-4px 0 10px">${u?`We'll email updates to <b>${esc(u.email)}</b>.`:'We email you about your order.'}</p><div class="row"><label class="fld">Name<input id="nm" value="${esc(g.name)}" autocomplete="name" autocapitalize="words" placeholder="Your name"></label><label class="fld">Mobile<input id="mb" type="tel" value="${esc(g.phone)}" inputmode="tel" autocomplete="tel" placeholder="8123 4567"></label></div>
+   <h3 style="margin:20px 0 10px">Collect or deliver?</h3><div class="paycards">${[['collect','store','Self-collect','We message you when it is ready'],['delivery','truck','Delivery','To your address in Singapore. Fee confirmed with your payment details']].map(([k,ic,t1,t2])=>`<button class="pay" data-ful="${k}" aria-pressed="${g.ful===k}"><span class="ic">${I(ic)}</span><span><b>${t1}</b><small>${t2}</small></span><span class="rd"></span></button>`).join('')}</div>
+   ${g.ful==='delivery'?`<label class="fld" style="margin-top:12px">Address<textarea id="ad" rows="2" autocomplete="street-address" placeholder="Block, street, unit">${esc(g.addr)}</textarea></label><label class="fld" style="margin-top:10px;max-width:180px">Postal code<input id="pc" value="${esc(g.postal)}" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="123456"></label>`:''}
+   <h3 style="margin:20px 0 10px">Payment</h3><div class="deal">${I('money')} Pay by <b>PayNow</b>. After you place your order we email you the PayNow details, and we start printing once payment is received.</div>
+   <label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photo and details are used only to make and send my order.</span></label>
+   ${needLogin?`<div class="deal" style="margin-top:14px">${I('lock')} Sign in or create a free account to place your order. Your keepsakes stay in your cart.</div>`:''}<p class="err" id="ferr"></p>`;
+   foot=`<div class="tot"><span class="mut">Total</span><b>${money(t.total)}</b></div>${needLogin?`<button class="btn p" id="gLogin">${I('lock')}Sign in to order</button>`:`<button class="btn p" id="gNext" ${g.cart.length?'':'disabled'}>${I('check')}Place order</button>`}`;
+  }else{
   body+=`<h3 style="margin:22px 0 8px">Your details</h3><p class="mut" style="margin:-4px 0 10px">So we can call you when it's ready.</p><div class="row"><label class="fld">Name<input id="nm" value="${esc(g.name)}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Your name"></label><label class="fld">Mobile<input id="mb" type="tel" value="${esc(g.phone)}" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="8123 4567"></label></div>
   ${isStation(ev)?`<div class="deal got" style="margin-top:18px">${I('heart')} These keepsakes are complimentary${ev.client?', courtesy of '+esc(ev.client):''}.</div>`:`<h3 style="margin:20px 0 10px">How would you like to pay?</h3><div class="paycards">${modes.map(m=>`<button class="pay" data-pay="${m}" aria-pressed="${t.pay===m}"><span class="ic">${I(m==='booth'?'money':'tag')}</span><span><b>${m==='booth'?'Pay at the booth':'Prepaid by organiser'}</b><small>${m==='booth'?'Cash or PayNow when your number is called':'Enter your event claim code'}</small></span><span class="rd"></span></button>`).join('')}</div>`}
   ${t.pay==='prepaid'?`<label class="fld" style="margin-top:12px">Claim code<input id="cc" value="${esc(g.code)}" autocapitalize="characters" placeholder="From your invitation"></label><p class="mut">Covers up to ${ev.quota} piece${ev.quota>1?'s':''} per guest.</p>`:''}
   ${g.staff?`<p class="mut" style="margin-top:14px">${I('check')} Staff capture: consent is collected at the booth. Name is optional.</p>`:`<label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photo, name and mobile number are used only to make and hand over my keepsake${isStation(ev)?', and that a copy of my keepsake photo is shared with the event organiser as a record of the event':''}. They are deleted within ${S.retention||30} days.</span></label>`}<p class="err" id="ferr"></p>`;
-  foot=`<div class="tot"><span class="mut">Total</span><b>${totL(t)}</b></div><button class="btn p" id="gNext" ${g.cart.length?'':'disabled'}>${I('check')}Place order</button>`}
+  foot=`<div class="tot"><span class="mut">Total</span><b>${totL(t)}</b></div><button class="btn p" id="gNext" ${g.cart.length?'':'disabled'}>${I('check')}Place order</button>`}}
  ph.innerHTML=head+`<div class="gbody ${g.dir}">${body}</div><div class="gfoot">${foot}</div>`;
- const bk=$('#gBack');if(bk)bk.onclick=()=>{const i=STEPS.indexOf(g.step);if(i===0&&document.body.classList.contains('fromsite')){location.hash='home';return}if(g.step==='photo'&&g.img){g.img=null;return renderGuest()}if(g.step==='review')return step('item','back');step(i<=0?'welcome':STEPS[i-1],'back')};
+ const bk=$('#gBack');if(bk)bk.onclick=()=>{const i=STEPS.indexOf(g.step);if(i===0&&document.body.classList.contains('fromsite')){location.hash=document.body.classList.contains('online')?'shop':'home';return}if(g.step==='photo'&&!g.img&&document.body.classList.contains('online')&&!g.cart.length){location.hash='shop';return}if(g.step==='photo'&&g.img){g.img=null;return renderGuest()}if(g.step==='review')return step('item','back');step(i<=0?'welcome':STEPS[i-1],'back')};
  const nx=$('#gNext');
  if(g.step==='welcome'){nx.onclick=()=>step('item');const my=$('#myo');if(my)my.onclick=()=>step('mine')}
  const my2=$('#myo2');if(my2)my2.onclick=()=>step('mine');
@@ -503,9 +525,17 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
  if(g.step==='photo'){const f=$('#file');if(f)f.onchange=e=>load(e.target.files[0]);if(g.img)buildEditor();nx.onclick=addToCart}
  if(g.step==='review'){$$('[data-dq]').forEach(b=>b.onclick=()=>{const c=g.cart[+b.dataset.dq];c.qty--;if(!c.qty)g.cart.splice(+b.dataset.dq,1);if(!g.cart.length)return step('item','back');renderGuest()});
   $$('[data-iq]').forEach(b=>b.onclick=()=>{g.cart[+b.dataset.iq].qty++;renderGuest()});$('#more').onclick=()=>step('item','back');$('#nm').oninput=e=>g.name=e.target.value;$('#mb').oninput=e=>g.phone=e.target.value;const csb=$('#cs');if(csb)csb.onchange=e=>g.consent=e.target.checked;
-  const cc=$('#cc');if(cc)cc.oninput=e=>g.code=e.target.value;$$('[data-pay]').forEach(b=>b.onclick=()=>{g.pay=b.dataset.pay;g.dir='';renderGuest()});nx.onclick=place}
+  const cc=$('#cc');if(cc)cc.oninput=e=>g.code=e.target.value;$$('[data-pay]').forEach(b=>b.onclick=()=>{g.pay=b.dataset.pay;g.dir='';renderGuest()});
+  $$('[data-ful]').forEach(b=>b.onclick=()=>{g.ful=b.dataset.ful;g.dir='';renderGuest()});const ad=$('#ad');if(ad)ad.oninput=e=>g.addr=e.target.value;const pcI=$('#pc');if(pcI)pcI.oninput=e=>g.postal=e.target.value;
+  const gl=$('#gLogin');if(gl)gl.onclick=()=>{saveCart();location.hash='login'};if(nx)nx.onclick=place}
  g.dir=''}
 function renderDone(){const od=S.orders.find(x=>x.id===g.done),ph=$('#phone');if(!od){resetGuest();return renderGuest()}
+ if(od.fulfil){try{sessionStorage.removeItem('snv_cart')}catch(e){}const steps=['new','printing','ready','collected'],idx=steps.indexOf(od.status),del=od.fulfil.method==='delivery';
+  ph.innerHTML=`<div class="gbody" style="padding-top:20px"><div style="text-align:center"><span class="chip st-ready">${I('check')}Order placed</span></div>
+  <div class="ticket"><div class="ref">Your order</div><div class="qno" style="font-size:44px">${esc(od.ref)}</div><div class="ref">${esc(od.name)} · ${pcsCount(od)} keepsake${pcsCount(od)>1?'s':''} · ${money(od.total)}</div></div>
+  <div class="track">${['Received','Printing',del?'Sent':'Ready','Done'].map((l,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'now':''}"><span class="dot">${i<=idx?I('check'):''}</span>${l}</div>`).join('')}</div>
+  <p style="text-align:center;margin:14px 6px">${od.paid?'Payment received. ':`We will email PayNow details for <b>${money(od.total)}</b>${od.email?` to <b>${esc(od.email)}</b>`:''}. `}${del?'We deliver once it is printed.':'We message you when it is ready to collect.'}</p>
+  <div style="display:grid;gap:10px;margin-top:8px"><a class="btn" href="#account">${I('cart')}See my orders</a><a class="btn ghost" href="#shop">Keep shopping</a></div></div>`;return}
  const steps=['new','printing','ready','collected'],idx=steps.indexOf(od.status);
  const rd=od.status==='ready';if(g.lastSt&&g.lastSt!==od.status&&rd)readyAlert(od);g.lastSt=od.status;
  ph.innerHTML=`<div class="gbody" style="padding-top:20px">${rd?`<div class="readyhd">${I('check')}<b>Ready for pickup!</b><span>Come to the booth and show this screen</span></div>`:`<div style="text-align:center"><span class="chip st-ready">${I('check')}Order placed</span></div>`}
@@ -595,13 +625,15 @@ function addToCart(){if(!g.img)return;const sp=spNow(),O=Math.round(sp.print/25.
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,O,O);x.save();x.beginPath();shapePath(x,sp,sp.print,O/2,O/2,O/sp.print);x.clip();drawPhoto(x,O/E);x.restore();renderDesign(x,sp,gDesign(),O/2,O/2,O/sp.print);
  buzz(20);g.cart.push({prod:g.prod,spec:PROD(g.prod).spec,qty:1,img:c.toDataURL('image/jpeg',.9)});g.img=null;toast('Added to your order','cart');step('review')}
 function place(e){const btn=e&&e.currentTarget,ev=curEv(),t=totals(),err=m=>{buzz(60);$('#ferr').textContent=m;$('#ferr').animate&&$('#ferr').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})};
+ if(isOnline(ev)){if(CLOUD.on&&!CLOUD.user){saveCart();location.hash='login';return}if(!g.name.trim())return err('Please enter your name.');if(!/^[689]\d{7}$/.test(g.phone.replace(/\s/g,'')))return err('Please enter your Singapore mobile number.');if(g.ful==='delivery'&&(!g.addr.trim()||!/^\d{6}$/.test(g.postal.trim())))return err('Please enter your delivery address and 6-digit postal code.')}
  if(!g.name.trim()&&!g.staff)return err('Please enter your name so we can call you.');
  if(!g.consent&&!g.staff)return err('Please tick the consent box to continue.');
  if(isStation(ev)){const left=compLeft(ev);if(!left)return err('All complimentary keepsakes for this event have been made. Thank you!');if(t.pcs>left)return err(`Only ${left} complimentary keepsake${left>1?'s are':' is'} left. Please remove ${t.pcs-left}.`);if(ev.perGuest&&t.pcs>ev.perGuest)return err(`Each guest can have up to ${ev.perGuest} keepsake${ev.perGuest>1?'s':''}.`)}
  if(t.pay==='prepaid'){if(!ev||(!(CLOUD&&CLOUD.on&&!CLOUD.me)&&g.code.trim().toUpperCase()!==String(ev.claim||'').toUpperCase()))return err('That claim code is not valid for this event.');if(t.pcs>ev.quota)return err(`This prepaid event covers ${ev.quota} piece${ev.quota>1?'s':''} per guest. Remove some or pay at the booth.`)}
  const o=outlet(),no=S.orders.filter(x=>x.outlet===S.cur&&x.event===(ev&&ev.id)).reduce((m,x)=>Math.max(m,x.no),0)+1;
- const od={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ref:`${o.code}-${ev?ev.code:'E00'}-${pad(no)}`,no,outlet:S.cur,event:ev&&ev.id,name:g.name.trim()||'Walk-in',phone:g.phone.trim(),consent:true,staff:!!g.staff,pay:t.pay,paid:t.pay!=='booth',status:'new',t:Date.now(),
+ const od={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ref:`${o.code}-${ev?ev.code:'E00'}-${pad(no)}`,no,outlet:S.cur,event:ev&&ev.id,name:g.name.trim()||'Walk-in',phone:g.phone.trim(),consent:true,staff:!!g.staff,pay:t.pay,paid:t.pay==='prepaid'||t.pay==='comp',status:'new',t:Date.now(),
   items:g.cart.map(c=>({prod:c.prod,pname:PROD(c.prod).name,spec:c.spec,qty:c.qty,unit:price(PROD(c.prod)),img:c.img})),sub:t.sub,deal:t.deal,total:t.total,printed:{}};
+ if(isOnline(ev)){od.email=CLOUD.user?CLOUD.user.email:'';od.fulfil={method:g.ful,address:g.ful==='delivery'?g.addr.trim():'',postal:g.ful==='delivery'?g.postal.trim():''}}
  if(CLOUD&&CLOUD.on){if(g.busy)return;g.busy=true;if(btn){btn.disabled=true;btn.dataset.l=btn.innerHTML;btn.textContent='Sending…'}
   CLOUD.placeOrder(od,`${o.code}-${ev?ev.code:'W'}`,g.code.trim()).then(()=>{g.busy=false;finish()}).catch(x=>{g.busy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=btn.dataset.l}err(CLOUD.errMsg(x))});return}
  finish();function finish(){
@@ -681,9 +713,9 @@ function renderOrders(){const evs=S.events.filter(e=>e.outlet===S.cur),fe=$('#fE
 function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
  $('#dIn').innerHTML=`<div class="row" style="justify-content:space-between;align-items:start"><div style="flex:1"><span class="kicker">Order</span><h2 style="font-size:26px">${esc(o.ref)}</h2></div><button class="ibtn" id="dClose" aria-label="Close" style="flex:none">${I('x')}</button></div>
  <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:6px"><span class="chip st-${o.status}" style="flex:none">${STL[o.status]}</span><span class="chip" style="flex:none">Queue #${pad(o.no)}</span><span class="chip" style="flex:none">${fmtT(o.t)}</span></div>
- <div class="panel" style="box-shadow:none;background:var(--card);border:0"><b>${esc(o.name)}</b> · ${esc(o.phone||'no mobile')}<div class="mut">${esc(ev?ev.name:'No event')} · consent given</div><div style="margin-top:6px">${o.pay!=='booth'?PAYL[o.pay]:`Subtotal ${money(o.sub)}${o.deal?` · deal −${money(o.deal)}`:''} · <b>${money(o.total)}</b> ${o.paid?'paid':'unpaid'}`}</div></div>
+ <div class="panel" style="box-shadow:none;background:var(--card);border:0"><b>${esc(o.name)}</b> · ${esc(o.phone||'no mobile')}<div class="mut">${esc(ev?ev.name:'No event')} · consent given</div>${o.email?`<div>${I('mail')} ${esc(o.email)}</div>`:''}${o.fulfil?`<div style="margin-top:4px"><b>${o.fulfil.method==='delivery'?'Delivery':'Self-collect'}</b>${o.fulfil.method==='delivery'?` · ${esc(o.fulfil.address)} ${esc(o.fulfil.postal)}`:''}</div>`:''}<div style="margin-top:6px">${o.pay!=='booth'&&o.pay!=='paynow'?PAYL[o.pay]:`Subtotal ${money(o.sub)}${o.deal?` · deal −${money(o.deal)}`:''} · <b>${money(o.total)}</b> ${o.paid?'paid':'unpaid'}`}</div></div>
  <h3 style="margin-top:18px">Pieces</h3><div class="pcs">${pieceCodes(o).map(p=>`<div class="pc"><img src="${p.it.img||BLANK}" alt="" style="${clipStyle(SPECS[p.it.spec])}"><code>${esc(p.code)}</code><div>${esc(p.it.pname)}</div><div class="mut">${o.printed[p.code]?'Sheet '+esc(o.printed[p.code]):'Not printed yet'}</div>${o.printed[p.code]?`<button class="btn sm" data-re="${esc(p.code)}" style="margin-top:6px">${I('rotate')}Reprint</button>`:''}</div>`).join('')}</div>
- <h3>Status</h3><div class="seg" style="margin:8px 0 12px">${['new','printing','ready','collected'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${STL[s]}</button>`).join('')}</div>${o.pay==='booth'?`<button class="btn" data-pd>${I('money')}${o.paid?'Mark unpaid':'Mark paid'}</button>`:''}`;
+ <h3>Status</h3><div class="seg" style="margin:8px 0 12px">${['new','printing','ready','collected'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${STL[s]}</button>`).join('')}</div>${o.pay==='booth'||o.pay==='paynow'?`<button class="btn" data-pd>${I('money')}${o.paid?'Mark unpaid':'Mark paid'}</button>`:''}`;
  $('#drawer').classList.add('on');$('#dClose').onclick=()=>$('#drawer').classList.remove('on');
  $$('#dIn [data-s]').forEach(b=>b.onclick=()=>{o.status=b.dataset.s;save();renderAll();openDrawer(id)});
  const pd=$('#dIn [data-pd]');if(pd)pd.onclick=()=>{o.paid=!o.paid;save();renderAll();openDrawer(id)};
@@ -761,8 +793,8 @@ function poster(e,url){const c=document.createElement('canvas');c.width=1240;c.h
   x.fillStyle='#fff';x.font='700 46px Figtree,sans-serif';x.fillText('No app needed · ready in minutes',620,1640);c.toBlob(b=>download(`QR_poster_${e.code}.png`,b),'image/png')};lg.src=LOGO}
 
 // ===== HQ =====
-function renderHQ(){if(CLOUD&&CLOUD.on)CLOUD.renderTeam();const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
- $('#hqstats').innerHTML=kpi('store','Outlets',S.outlets.length)+kpi('cal','Events',S.events.length)+kpi('heart','Pieces made',all.reduce((s,x)=>s+pcsCount(x),0))+kpi('money','Network revenue',money(rev))+kpi('tag','Royalty due',money(S.outlets.reduce((s,ou)=>s+all.filter(x=>x.outlet===ou.id).reduce((a,x)=>a+x.total,0)*ou.royalty/100,0)));
+function renderHQ(){if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers()}const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
+ $('#hqstats').innerHTML=(FEATURES.franchise?kpi('store','Outlets',S.outlets.length):'')+kpi('cal','Events',S.events.length)+kpi('heart','Pieces made',all.reduce((s,x)=>s+pcsCount(x),0))+kpi('money',FEATURES.franchise?'Network revenue':'Revenue',money(rev))+(FEATURES.franchise?kpi('tag','Royalty due',money(S.outlets.reduce((s,ou)=>s+all.filter(x=>x.outlet===ou.id).reduce((a,x)=>a+x.total,0)*ou.royalty/100,0))):'');
  $('#spect').innerHTML=Object.values(SPECS).map(s=>`<tr><td><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="flex:none">${shapeArt(s,40)}</span><span><b>${esc(s.name)}</b><div class="mut">${s.shape==='circle'?'Circle':'Rounded square, '+s.radius+' mm corners'}</div></span></div></td><td class="n">${s.print} mm</td><td class="n">${s.cut} mm</td><td class="n">${s.face} mm ${s.wraps?'wraps':'flat'}</td><td class="n">${s.safe} mm</td><td class="n">${s.per}</td></tr>`).join('');
  $('#prodt').innerHTML=PRODUCTS.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="mut">${esc(p.sub)}</div></td><td>${esc(SPECS[p.spec].name)}</td><td class="n">${money(p.price)}</td><td><input type="number" min="0" step="0.5" data-pr="${p.id}" value="${price(p,o)}" aria-label="${esc(p.name)} price" style="max-width:130px"></td></tr>`).join('');
  $$('[data-pr]').forEach(i=>i.onchange=()=>{const v=+i.value,p=PROD(i.dataset.pr);if(v===p.price)delete o.prices[p.id];else o.prices[p.id]=v;save();toast(`${p.name} price saved for ${o.name}.`,'tag')});
@@ -790,16 +822,20 @@ $('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
 
 function renderAll(){renderCtx();({guest:renderGuest,booth:renderBooth,orders:renderOrders,events:renderEvents,hq:renderHQ})[view]();renderServe()}
 function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=location.hash.slice(1);if(!h&&/^\/admin\/?$/.test(location.pathname))h='staff';if(CLOUD.authFlow){CLOUD.showLogin('setpw');return}CLOUD.hideLogin();
- if(h===''||h==='home'){showSite('home');return}if(h==='activations'){showSite('act');return}if(h==='story'){showSite('story');return}
+ const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',pricing:'pricing',login:'login',account:'account'};if(h in SITE){showSite(SITE[h]);return}
+ if(h==='order'||h.startsWith('order-')){CLOUD.hideLogin();hideSite();startOnline(h.slice(6));return}
  CLOUD.hideLogin();hideSite();if(h==='start'){S.ev[S.cur]=S.ev[S.cur]||'auto';g.staff=false;guestMode(false);document.body.classList.add('fromsite');return}
  if(h==='staff'){if(!CLOUD.staffOK()){CLOUD.showLogin();return}CLOUD.hideLogin();document.body.classList.remove('guestmode','preview','kiosk','fromsite');go(view==='guest'?'booth':view);return}
  fromHash()}
+function startOnline(pid){const ev=S.events.find(e=>e.type==='online');if(!ev){location.hash='shop';return}S.cur=ev.outlet;S.ev[ev.outlet]=ev.id;g.staff=false;guestMode(false);document.body.classList.add('fromsite','online');
+ if(restoreCart()&&!pid){step('review');return}if(pid&&PROD(pid)&&prodOn(ev,PROD(pid))){g.prod=pid;step('photo')}}
 function fromHash(){const h=location.hash.slice(1);if(h.startsWith('shop-')){const o=S.outlets.find(x=>x.id===h.slice(5));if(o){S.cur=o.id;S.ev[o.id]='auto';guestMode(false)}return}if(h.startsWith('ev-')){const e=evOf(h.slice(3));if(e){S.cur=e.outlet;S.ev[e.outlet]=e.id;guestMode(false)}}}
 window.addEventListener('hashchange',route);
 setInterval(()=>{if(view!=='guest')return;if(g.step==='done'){const od=S.orders.find(x=>x.id===g.done);if(od&&od.status!==g.lastSt)renderDone()}else if(g.step==='mine'){const sig=MINE.get().map(id=>(S.orders.find(o=>o.id===id)||{}).status).join();if(sig!==g.mineSig){g.mineSig=sig;renderMine()}}},1500);
 const bc='BroadcastChannel' in window?new BroadcastChannel('clk-sync'):null;
 if(bc)bc.onmessage=()=>(CLOUD&&CLOUD.on&&CLOUD.me)?null:DB.get().then(v=>{if(!v)return;const keep={cur:S.cur,ev:S.ev};Object.assign(S,v,keep);if(view!=='guest')renderAll();else{renderCtx();if(g.step==='done'||g.step==='mine'){const od=S.orders.find(x=>x.id===g.done);if(g.step==='mine'||!od||od.status!==g.lastSt)renderGuest()}}}).catch(()=>{});
 %%CLOUDJS%%
+document.body.classList.toggle('franchise',FEATURES.franchise);if(!FEATURES.franchise)$$('[data-fr-label]').forEach(e=>e.textContent='Settings');
 go('guest');
 DB.get().then(v=>{if(v&&v.outlets){S=Object.assign(S,v);if(!S.v8){S.events.forEach(e=>{if(/^Sample:/.test(e.name)){e.design=null;e.banner=false;delete e.frame;e.guestDecor=true}});S.v8=1;save()}if(!S.v9){Object.keys(S.ev).forEach(k=>S.ev[k]='auto');S.v9=1}ensureWalkins();save()}}).catch(()=>{}).then(()=>CLOUD&&CLOUD.on?CLOUD.boot():null).then(()=>{renderAll();route()}).catch(()=>{route()});
 }

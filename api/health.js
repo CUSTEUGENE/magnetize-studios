@@ -12,12 +12,15 @@ module.exports = async (req, res) => {
     out.databaseTables = !!(t && t.ok);
     const st = await ok(fetch(`${url}/auth/v1/settings`, { headers: A }));
     const sj = st && st.ok ? await st.json() : null;
-    out.publicSignupOff = sj ? !!sj.disable_signup : null;
+    out.customerSignup = sj ? !sj.disable_signup : null;
+    out.emailVerification = sj ? !sj.mailer_autoconfirm : null;
     if (S) {
       const b = await ok(fetch(`${url}/storage/v1/bucket/photos`, { headers: S }));
       out.photoStorage = !!(b && b.ok);
       const h = await ok(fetch(`${url}/rest/v1/staff?select=user_id&role=eq.hq&limit=1`, { headers: S }));
       out.hqAdminExists = h && h.ok ? (await h.json()).length > 0 : false;
+      const pr = await ok(fetch(`${url}/rest/v1/profiles?select=id&limit=1`, { headers: S }));
+      out.customerProfiles = !!(pr && pr.ok);
     }
   }
   res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');

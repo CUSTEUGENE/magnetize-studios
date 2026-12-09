@@ -53,6 +53,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 </style>
 </head>
 <body>
+<script>(function(){var h=location.hash.slice(1);document.body.classList.add(h===''||h==='home'||h==='activations'||h==='story'?'sitemode':'booting')})()</script>
+<style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}</style>
 
 <style>
 .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
@@ -86,6 +88,7 @@ body.kiosk #exitPrev{display:none!important}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 </style>
 %%SITE%%
+<script>(function(){var h=location.hash.slice(1),pg=h==='activations'?'act':h==='story'?'story':'home';['home','act','story'].forEach(function(k){var e=document.getElementById('sp-'+k);if(e)e.hidden=k!==pg})})()</script>
 <div class="app">
 <aside class="side">
   <div class="logo"><img src="%%LOGO%%" alt="Snavvo"><span class="byl2">by Custominations</span></div>
@@ -786,7 +789,7 @@ $('#pinOk').onclick=()=>{if($('#pinIn').value===S.pin){document.body.classList.r
 $('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
 
 function renderAll(){renderCtx();({guest:renderGuest,booth:renderBooth,orders:renderOrders,events:renderEvents,hq:renderHQ})[view]();renderServe()}
-function route(){const h=location.hash.slice(1);
+function route(){document.body.classList.remove('booting');const h=location.hash.slice(1);
  if(h===''||h==='home'){showSite('home');return}if(h==='activations'){showSite('act');return}if(h==='story'){showSite('story');return}
  hideSite();if(h==='start'){S.ev[S.cur]=S.ev[S.cur]||'auto';g.staff=false;guestMode(false);document.body.classList.add('fromsite');return}
  if(h==='staff'){if(CLOUD&&CLOUD.on&&!CLOUD.me){CLOUD.showLogin();return}CLOUD&&CLOUD.on&&CLOUD.hideLogin();document.body.classList.remove('guestmode','preview','kiosk','fromsite');go(view==='guest'?'booth':view);return}

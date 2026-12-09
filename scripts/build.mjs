@@ -7,6 +7,8 @@ const r = p => rd(join(root, p), 'utf8');
 const ICONS = {
 "send": "<path d=\"M22 2 11 13\"/><path d=\"M22 2 15 22l-4-9-9-4 20-7z\"/>",
 "truck": "<path d=\"M1 4h14v12H1zM15 9h4l4 4v3h-8\"/><circle cx=\"5.5\" cy=\"18.5\" r=\"2\"/><circle cx=\"18.5\" cy=\"18.5\" r=\"2\"/>",
+"clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
+"chart": "<path d=\"M3 3v18h18\"/><path d=\"M7 15v2M11 11v6M15 7v10M19 12v5\"/>",
 "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>",
 "menu": "<path d=\"M3 6h18M3 12h18M3 18h18\"/>",
 "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/>",

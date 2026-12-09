@@ -95,7 +95,7 @@ function renderLogin(){authTab('in');$$('.authmsg').forEach(m=>{m.textContent=''
 
 const OST=o=>{const d=o.data||{},del=d.fulfil&&d.fulfil.method==='delivery';
  if(o.status==='new')return d.paid||d.pay!=='paynow'?['Received','']:['Awaiting payment','pay'];
- return ({printing:['Printing',''],ready:[del?'On its way':'Ready to collect','ready'],collected:['Done','collected']})[o.status]||[o.status,''];};
+ return ({printing:['Printing',''],ready:[del?'Packed, shipping soon':'Ready to collect','ready'],collected:[del?'Shipped':'Collected','collected']})[o.status]||[o.status,''];};
 // ===== Receipts and payment (Shop) =====
 let ACCT_FOCUS=null;
 function receiptHTML(o){const d=o.data||{},f=d.fulfil||{},b=d.bundle||{},R=shopR(),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),rate=d.gst_rate??R.gstRate,total=+d.total||0,gst=d.gst??gstOf(total,rate),counts={};

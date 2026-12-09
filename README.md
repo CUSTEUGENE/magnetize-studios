@@ -152,6 +152,17 @@ Migration: `supabase/migrations/20261211000000_stripe.sql`.
 - If Supabase is not configured, the staff area is **locked** on the live site. It only opens without a login on `localhost`, for development.
 - All business data (orders, photos, enquiries, client contacts, claim codes, team) lives in Supabase and is only sent to signed-in staff, enforced by the database's row-level security. The page code itself is public, as with any website, but it contains no business data.
 
+### What's in the portal
+
+| Section | What it does |
+|---|---|
+| **Dashboard** | Paid revenue, orders, average order value, keepsakes and money still awaiting payment, for Today / 7 days / 30 days / All time (Singapore time). Shop vs Event split, a daily (hourly for Today) revenue chart, and a by-event table. Revenue counts paid orders only; prepaid and complimentary event orders count as orders, not revenue. |
+| **Booth** | The live print queue at an event: Received → Printing → Ready for pickup. |
+| **Orders** | Every order, filterable by type (Shop or Events), event, status and search. Status runs Received → Printing → Ready → **Shipped** (Shop) or **Picked up** (events). Print-ready PDF per order from the order drawer, or tick orders and make one batch PDF (nothing ticked = everything the filters show). Batches end with a pick list: page, slot, piece code, order, guest and delivery or pickup. Photo downloads (Pro) and CSV export are here too. |
+| **Events** | Create Bazaar Booth and Live Station events, with the days, kiosk opening and closing times, keepsakes per guest, products, iPad kiosk and TV board links. |
+| **Users and plans** | Team logins and roles (HQ admins), customer accounts and tiers, and each business's event plan (Free, pass or Pro monthly) with the HQ override. |
+| **Settings** | Product prices, Shop bundles and extras, checkout and delivery (fee, free-delivery threshold, GST), the pricing model (24/48-hour passes and monthly subscription, on or off, and prices), machine templates, privacy and kiosk PIN. Only HQ admins can change Shop bundles, checkout rules and the pricing model; the database enforces this. |
+
 ## Security and privacy (PDPA)
 
 - Guests never get a list of orders. A guest's phone holds a private token and can only ask for the status of its own orders.

@@ -397,6 +397,7 @@ var CLOUD = (() => {
     const hq = C.me.role === 'hq';
     $('#custt').innerHTML = data.length ? data.map(u => `<tr><td><b>${esc(u.full_name || '—')}</b><div class="mut">${esc(u.email || '')}</div></td><td>${new Date(u.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${u.role === 'operator' ? 'Operator' : 'Customer'}</td>
       <td>${hq ? `<select data-tier="${esc(u.id)}">${['free', 'basic', 'pro'].map(t => `<option value="${t}"${u.tier === t ? ' selected' : ''}>${{ free: 'Free', basic: 'Basic', pro: 'Pro' }[t]}</option>`).join('')}</select>` : `<span class="tierb ${esc(u.tier)}">${esc(u.tier)}</span>`}</td></tr>`).join('') : '<tr><td colspan="4" class="mut">No customer accounts yet.</td></tr>';
+    if (typeof labelStacks === 'function') labelStacks();
     $$('[data-tier]').forEach(sel => sel.onchange = async () => {
       const { error } = await sb.from('profiles').update({ tier: sel.value }).eq('id', sel.dataset.tier);
       toast(error ? error.message : 'Plan updated.', error ? 'x' : 'check');
@@ -420,6 +421,7 @@ var CLOUD = (() => {
     const oname = id => (S.outlets.find(o => o.id === id) || {}).name || (id ? id : 'All outlets');
     $('#teamt').innerHTML = data.map(s => `<tr><td>${esc(s.email)}</td><td>${esc(s.role === 'hq' ? 'All outlets' : oname(s.outlet_id))}</td><td>${esc({ hq: 'HQ admin', owner: 'Outlet owner', staff: 'Staff' }[s.role])}</td>
       <td class="n">${s.user_id === C.user.id ? '<span class="mut">You</span>' : `<button class="btn sm" data-rm="${esc(s.user_id)}">Remove</button>`}</td></tr>`).join('');
+    if (typeof labelStacks === 'function') labelStacks();
     $$('[data-rm]').forEach(b => b.onclick = async () => { const { error } = await sb.rpc('remove_staff', { p_user: b.dataset.rm }); if (error) toast(error.message, 'x'); C.renderTeam() });
     $('#teamAdd').onsubmit = async e => {
       e.preventDefault();

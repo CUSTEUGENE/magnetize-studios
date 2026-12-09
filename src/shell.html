@@ -50,11 +50,28 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 @keyframes float{0%,100%{transform:translateY(0) rotate(var(--r0))}50%{transform:translateY(-10px) rotate(var(--r0))}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* operator portal: settings jump nav, order selection, dashboard */
+.setnav{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 18px}.setnav a{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}.setnav a:hover{border-color:var(--brand);color:var(--brand)}
+#v-hq .panel[id]{scroll-margin-top:16px}
+.bbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}.bbar .tog span{font-size:13px;font-weight:700}
+th.ck,td.ck{width:36px;padding-right:0!important}td.ck input{width:18px;height:18px;cursor:pointer}tr.sel td{background:light-dark(#f3f0ff,#1d1840)}
+.evtag.shop{color:var(--brand)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pmro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.pmro div{display:grid;gap:2px;padding:12px;border-radius:14px;background:var(--card)}.pmro b{font-size:18px}
+#v-dash{--dS:light-dark(#5B3DF5,#8B78FF);--dE:light-dark(#E08600,#CC7700)}
+#v-dash .phead{align-items:end;flex-wrap:wrap;gap:12px}#dRange button{white-space:nowrap}.dgrid{margin-top:0;align-items:start}
+.dleg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:2px 0 10px}.dleg i,.dtip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+i.ds{background:var(--dS)}i.de{background:var(--dE)}rect.ds{fill:var(--dS)}rect.de{fill:var(--dE)}
+.dsm{margin:12px 0 4px}.dsl{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.dsr{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;font-size:13px;margin:5px 0}.dsr b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.dtr{height:12px;border-radius:4px;background:light-dark(#f1eff8,#1b1836);overflow:hidden}.dtr span{display:block;height:100%;border-radius:0 4px 4px 0}.dtr .ds{background:var(--dS)}.dtr .de{background:var(--dE)}
+.dch{position:relative}.dch svg{width:100%;height:auto;display:block}.dgl{stroke:var(--line);stroke-width:1}.dax{font-size:10.5px;fill:var(--mut)}
+.dtip[hidden]{display:none}.dtip{position:absolute;top:0;width:150px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh2);font-size:12px;pointer-events:none;display:grid;gap:2px}
 </style>
 </head>
 <body>
 <script>(function(){var h=location.hash.slice(1),admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(/^(home|activations|story|shop|pricing|login|account)?$/.test(h))?'sitemode':'booting')})()</script>
-<style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}body.locked .side,body.locked .gside,body.locked #v-booth,body.locked #v-orders,body.locked #v-events,body.locked #v-hq,body.locked #serve,body.locked #lock{display:none!important}body.locked:not(.guestmode) .app{visibility:hidden}</style>
+<style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}body.locked .side,body.locked .gside,body.locked #v-booth,body.locked #v-orders,body.locked #v-events,body.locked #v-hq,body.locked #v-dash,body.locked #v-users,body.locked #serve,body.locked #lock{display:none!important}body.locked:not(.guestmode) .app{visibility:hidden}</style>
 
 <style>
 .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
@@ -94,9 +111,11 @@ body.kiosk #exitPrev{display:none!important}
   <div class="logo"><img src="%%LOGO%%" alt="Snavvo"><span class="byl2">by Custominations</span></div>
   <nav class="nav" aria-label="Main">
     <button data-v="guest">%%I:phone%%<span class="t">Guest experience</span></button>
+    <button data-v="dash">%%I:chart%%<span class="t">Dashboard</span></button>
     <button data-v="booth">%%I:printer%%<span class="t">Booth</span><span class="badge" id="nb" hidden></span></button>
     <button data-v="orders">%%I:db%%<span class="t">Orders</span></button>
     <button data-v="events">%%I:cal%%<span class="t">Events</span></button>
+    <button data-v="users">%%I:user%%<span class="t">Users and plans</span></button>
     <button data-v="hq">%%I:hq%%<span class="t" data-fr-label>Franchise HQ</span></button>
   </nav>
   <div class="ctx"><label class="fld fr-only">Outlet<select id="outlet"></select></label><label class="fld">Event<select id="event"></select></label></div>
@@ -277,8 +296,9 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
 <section id="v-orders" class="view" hidden>
   <div class="phead"><div><span class="kicker">Master database</span><h1>Orders</h1><p>Every order has a reference (outlet · event · queue number) and every piece its own code, printed beside it on the sheet. Search any code to find the guest.</p></div><button class="btn" id="csv" style="flex:none">%%I:download%%Export CSV</button></div>
   <div class="kpis" id="stats"></div>
-  <div class="panel"><div class="fbar"><label class="fld sbox">Search%%I:search%%<input id="q" placeholder="Name, mobile or piece code"></label><label class="fld">Event<select id="fEv"></select></label><label class="fld">Status<select id="fSt"><option value="">All statuses</option><option value="new">Waiting</option><option value="printing">Printed</option><option value="ready">Ready</option><option value="collected">Collected</option></select></label><span></span></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Order</th><th>Time</th><th>Guest</th><th>Mobile</th><th>Items</th><th class="n">Pieces</th><th class="n">Total</th><th>Payment</th><th>Status</th></tr></thead><tbody id="otab"></tbody></table></div></div>
+  <div class="panel"><div class="fbar"><label class="fld sbox">Search%%I:search%%<input id="q" placeholder="Name, mobile or piece code"></label><label class="fld">Type<select id="fType"><option value="">Shop and events</option><option value="shop">Shop (delivery)</option><option value="event">Events (pickup)</option></select></label><label class="fld">Event<select id="fEv"></select></label><label class="fld">Status<select id="fSt"><option value="">All statuses</option><option value="new">Received</option><option value="printing">Printing</option><option value="ready">Ready (to ship / for pickup)</option><option value="collected">Shipped / picked up</option></select></label><span></span></div>
+  <div class="bbar" id="obar"><label class="tog" style="margin:0"><input type="checkbox" id="oAll"><span id="oCount">Select all</span></label><span style="flex:1"></span><button class="btn sm" id="oClear" hidden>Clear</button><button class="btn sm p" id="oPdf">%%I:printer%%<span>Print-ready PDF</span></button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th class="ck"><span class="sr">Select</span></th><th>Order</th><th>Time</th><th>Guest</th><th>Mobile</th><th>Items</th><th class="n">Pieces</th><th class="n">Total</th><th>Payment</th><th>Status</th></tr></thead><tbody id="otab"></tbody></table></div></div>
   <div class="panel" style="margin-top:18px" id="galPanel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Guest photos</h2><p class="mut">Every keepsake photo in the orders above (search and filters apply). Download one, or tick several and download them as a ZIP.</p></div></div>
   <div class="galbar"><label class="tog" style="margin:0"><input type="checkbox" id="galAll"><b>Select all</b></label><span class="mut" id="galCount"></span><button class="btn sm" id="galClear" style="flex:none">Clear</button><button class="btn p sm" id="galDl" style="flex:none" disabled>%%I:download%%<span>Download selected</span></button></div>
   <div class="gal" id="gal"></div><div style="text-align:center;margin-top:12px"><button class="btn sm" id="galMore" hidden>Show more</button></div></div>
@@ -335,8 +355,8 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
     <label class="fld">Event name<input id="eName" required placeholder="e.g. ABC Bank Family Day"></label>
     <label class="fld">Date<input id="eDate" type="date"></label>
     <label class="fld">Last day <span class="mut" style="font-weight:400">(if more than one day)</span><input id="eDateTo" type="date"></label>
-    <label class="fld">Start time<input id="eStart" type="time" value="10:00"></label>
-    <label class="fld">End time<input id="eEnd" type="time" value="12:00"></label>
+    <label class="fld">Kiosk opens<input id="eStart" type="time" value="10:00"></label>
+    <label class="fld">Kiosk closes<input id="eEnd" type="time" value="12:00"></label>
     <label class="fld">Keepsakes per guest <span class="mut" style="font-weight:400">(0 = no limit)</span><input id="ePer" type="number" min="0" max="60" value="5"></label>
     <p class="mut full" style="margin:-4px 0 0;font-size:13px">The iPad kiosk and guest QR open at the start time and close at the end time each day (Singapore time). Each guest orders only for themselves, for pickup at the booth.</p>
     <label class="fld full">Venue / location<input id="eVenue" placeholder="e.g. Marina Bay Sands Expo, Hall B, booth 12"></label>
@@ -370,30 +390,44 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
 .tree{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}.tree .chip{background:var(--panel);border:1px solid var(--line);padding:8px 12px;font-size:14px}.tree svg.i{color:var(--mut)}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px}
 </style>
+<section id="v-dash" class="view" hidden>
+  <div class="phead"><div><span class="kicker">Operator portal</span><h1>Sales dashboard</h1><p>Revenue counts <b>paid orders only</b>. Orders, pieces and the Shop vs Event split count every order placed in the period (Singapore time).</p></div>
+   <div class="seg" id="dRange" role="group" aria-label="Date range" style="flex:none"><button data-r="today">Today</button><button data-r="7">7 days</button><button data-r="30" aria-pressed="true">30 days</button><button data-r="all">All time</button></div></div>
+  <div class="kpis" id="dKpis"></div>
+  <div class="g2 dgrid"><div class="panel"><h2>Shop vs Event</h2><div id="dSplit"></div></div><div class="panel"><h2 id="dTrendH">Paid revenue</h2><div id="dTrend"></div></div></div>
+  <div class="panel" style="margin-top:18px"><h2>By event</h2><p class="mut">Every event with orders in this period, with the Shop for comparison.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Event</th><th>Type</th><th class="n">Orders</th><th class="n">Pieces</th><th class="n">Paid revenue</th><th class="n">Unpaid</th></tr></thead><tbody id="dEv"></tbody></table></div></div>
+</section>
+<section id="v-users" class="view" hidden>
+  <div class="phead"><div><span class="kicker">Operator portal</span><h1>Users and plans</h1><p>Team logins and roles, customer accounts and tiers, and each business's event plan, in one place.</p></div></div>
+  <div class="panel" id="usersLocal"><h2>Team logins</h2><p class="mut">Team logins, customer accounts and plans are managed when Snavvo is connected to the cloud (snavvo.com).</p></div>
+  <div class="panel" id="teamPanel" hidden><h2>Team logins</h2><p class="mut">Enter someone's email, outlet and role. They get an email invite to set a password, then sign in at /admin. HQ admins see every outlet. Outlet owners and staff see only their own outlet's orders and photos.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Email</th><th>Outlet</th><th>Role</th><th></th></tr></thead><tbody id="teamt"></tbody></table></div><form class="form" id="teamAdd" style="margin-top:14px"><label class="fld">Email<input id="tmEmail" type="email" required placeholder="name@example.com"></label><label class="fld">Outlet<select id="tmOutlet"></select></label><label class="fld">Role<select id="tmRole"><option value="staff">Staff</option><option value="owner">Outlet owner</option><option value="hq">HQ admin</option></select></label><button class="btn p">%%I:plus%%Add to team</button></form></div>
+  <div class="panel" id="custPanel" hidden style="margin-top:18px"><h2>Customers and plans</h2><p class="mut">Everyone with a Snavvo account. HQ admins can change a customer's plan; paid features check the plan automatically.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Customer</th><th>Joined</th><th>Role</th><th>Plan</th></tr></thead><tbody id="custt"></tbody></table></div></div>
+  <div class="panel" id="planPanel" style="margin-top:18px"><h2>Business plans</h2><p class="mut">Each business's plan decides which photo tools its guests get. Only HQ admins can change a plan.</p><div id="planBody" style="margin-top:12px"></div></div>
+</section>
 <section id="v-hq" class="view" hidden>
   <div class="phead fr-only"><div><span class="kicker">Franchisor view</span><h1>Franchise HQ</h1><p>One platform, many outlets. Master print specs and products flow down to every outlet; prices, events and staff stay local, and royalty is worked out from sales.</p></div></div><div class="phead fr-off"><div><span class="kicker">Operator portal</span><h1>Settings</h1><p>Print specs, prices, customers, team logins, enquiries and privacy.</p></div></div>
   <div class="tree fr-only"><span class="chip">%%I:hq%%Platform</span>%%I:right%%<span class="chip">%%I:layout%%Master print specs</span>%%I:right%%<span class="chip">%%I:tag%%Products</span>%%I:right%%<span class="chip">%%I:store%%Every outlet</span></div>
+  <div class="phead fr-off"><div><span class="kicker">Operator portal</span><h1>Settings</h1><p>Prices, Shop bundles, checkout and delivery, the pricing model, and print templates. Changes apply straight away.</p></div></div>
+  <nav class="setnav fr-off" aria-label="Settings sections"><a href="#" data-jump="bunPanel">Shop bundles</a><a href="#" data-jump="prodPanel">Keepsake prices</a><a href="#" data-jump="ckPanel">Checkout and delivery</a><a href="#" data-jump="pmPanel">Pricing model</a><a href="#" data-jump="mtPanel">Machine templates</a><a href="#" data-jump="privPanel">Privacy</a><a href="#" data-jump="kioskPanel">Kiosk</a></nav>
   <div class="kpis" id="hqstats"></div>
   <div class="panel"><h2 style="margin-bottom:8px">Master print specs</h2><div class="scroll"><table class="stack"><thead><tr><th>Spec</th><th class="n">Print</th><th class="n">Cut</th><th class="n">Front</th><th class="n">Safe line</th><th class="n">Per A4</th></tr></thead><tbody id="spect"></tbody></table></div></div>
-  <div class="panel" style="margin-top:18px"><h2>Products and prices</h2><p class="mut"><span class="fr-only">Override a price for the selected outlet only.</span><span class="fr-off">These prices show on the Shop and Pricing pages and in every order.</span></p><div class="scroll"><table class="stack"><thead><tr><th>Product</th><th>Print spec</th><th class="n">Default</th><th><span class="fr-only">Outlet price (S$)</span><span class="fr-off">Price (S$)</span></th></tr></thead><tbody id="prodt"></tbody></table></div></div>
+  <div class="panel" style="margin-top:18px" id="prodPanel"><h2>Products and prices</h2><p class="mut"><span class="fr-only">Override a price for the selected outlet only.</span><span class="fr-off">These prices show on the Shop and Pricing pages and in every order.</span></p><div class="scroll"><table class="stack"><thead><tr><th>Product</th><th>Print spec</th><th class="n">Default</th><th><span class="fr-only">Outlet price (S$)</span><span class="fr-off">Price (S$)</span></th></tr></thead><tbody id="prodt"></tbody></table></div></div>
   <div class="panel" style="margin-top:18px" id="bunPanel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Shop bundles</h2><p class="mut">Customers choose a bundle first in the online Shop, then fill each slot with a photo. When a bundle is full they can upgrade to the next bundle or add single extras at the bundle's per-piece price. Reaching a bigger bundle's size switches to its price. Changes show on the Shop straight away.</p>
   <label class="tog" style="margin:10px 0 0"><input type="checkbox" id="bunCap"><span><b>Never charge more than the next bundle up</b> <span class="mut" style="font-weight:400">e.g. 8 pieces cost no more than the 9-pack</span></span></label></div><button class="btn sm" id="bunAdd" style="flex:none">%%I:plus%%Add bundle</button></div>
   <div class="scroll" style="margin-top:10px"><table class="stack" id="bunTable"><thead><tr><th>Name</th><th class="n">Photos</th><th class="n">Price (S$)</th><th class="n">Per piece</th><th>Keepsakes allowed</th><th>Badge</th><th>On sale</th><th></th></tr></thead><tbody id="bunt"></tbody></table></div></div>
   <div class="panel" style="margin-top:18px" id="ckPanel"><h2>Shop checkout</h2><p class="mut">Shop orders are paid online with Stripe and always delivered. Prices include GST; receipts show the GST part.</p><div class="form" id="ckForm" style="margin-top:10px"></div></div>
+  <div class="panel" style="margin-top:18px" id="pmPanel"><h2>Pricing model</h2><p class="mut">How event businesses pay for Pro: 24-hour and 48-hour passes, a monthly subscription, or both. Prices include GST. Only HQ admins can change these.</p><div id="pmBody" style="margin-top:10px"></div></div>
   <div class="evsec"><span class="kicker">Event activations</span><h2>Booths and keepsake stations</h2><p class="mut">Tools for every business running Snavvo at events. The online Shop is not affected by these settings.</p></div>
-  <div class="panel" id="planPanel"><h2>Event plan</h2><p class="mut">Each business's plan decides which photo tools its guests get. Only HQ admins can change a plan.</p><div id="planBody" style="margin-top:12px"></div></div>
-  <div class="panel" style="margin-top:18px" id="mtPanel"><h2>Machine templates</h2><p class="mut">How each keepsake is laid out in the print-ready PDF for event orders. Match the image size to your machine's die. A 2–3 mm gap between images makes cutting easy.</p>
+  <div class="panel" style="margin-top:18px" id="mtPanel"><h2>Machine templates</h2><p class="mut">How each keepsake is laid out in print-ready PDFs (event and Shop orders, one at a time or in a batch from Orders). Match the image size to your machine's die. A 2–3 mm gap between images makes cutting easy.</p>
   <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Template</th><th class="n">Image size (mm)</th><th class="n">Gap (mm)</th><th>Paper</th><th class="n">Per page</th><th class="n">Price (S$)</th><th></th></tr></thead><tbody id="mtt"></tbody></table></div>
   <div id="mtCustom" style="margin-top:16px"></div></div>
   <div class="fr-only"><h2 style="margin:26px 0 12px">Outlets</h2><div class="ocards" id="outc"></div></div>
   <div class="g2"><div class="panel fr-only"><h2 style="margin-bottom:12px">Add an outlet</h2>
   <form class="form" id="addo"><label class="fld">Outlet name<input id="on" required placeholder="e.g. Tampines Keepsakes"></label><label class="fld">Short code<input id="ocode" maxlength="4" placeholder="TPN"></label><label class="fld">Domain<input id="od" placeholder="tampines.yourbrand.sg"></label><label class="fld">Royalty %<input id="or" type="number" min="0" max="50" step="0.5" value="6"></label><button class="btn p">%%I:plus%%Create outlet</button></form></div>
-  <div class="panel" id="teamPanel" hidden style="grid-column:1/-1"><h2>Team logins</h2><p class="mut">Enter someone's email, outlet and role. They get an email invite to set a password, then sign in at /admin. HQ admins see every outlet. Outlet owners and staff see only their own outlet's orders and photos.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Email</th><th>Outlet</th><th>Role</th><th></th></tr></thead><tbody id="teamt"></tbody></table></div><form class="form" id="teamAdd" style="margin-top:14px"><label class="fld">Email<input id="tmEmail" type="email" required placeholder="name@example.com"></label><label class="fld">Outlet<select id="tmOutlet"></select></label><label class="fld">Role<select id="tmRole"><option value="staff">Staff</option><option value="owner">Outlet owner</option><option value="hq">HQ admin</option></select></label><button class="btn p">%%I:plus%%Add to team</button></form></div>
-  <div class="panel" id="custPanel" hidden style="grid-column:1/-1"><h2>Customers and plans</h2><p class="mut">Everyone with a Snavvo account. HQ admins can change a customer's plan; paid features check the plan automatically.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Customer</th><th>Joined</th><th>Role</th><th>Plan</th></tr></thead><tbody id="custt"></tbody></table></div></div>
   <div class="panel" style="grid-column:1/-1"><h2>Event enquiries</h2><p class="mut">Quote requests from the Event activations page.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Received</th><th>Name</th><th>Company</th><th>Contact</th><th>Event</th><th class="n">Guests</th><th class="n">Hours</th><th>Notes</th></tr></thead><tbody id="enqt"></tbody></table></div></div>
-  <div class="panel"><h2>Privacy and PDPA</h2><p class="mut">Guests see only their own orders. Staff see everything. Delete guest photos and mobile numbers once they are no longer needed.</p>
+  <div class="panel" id="privPanel"><h2>Privacy and PDPA</h2><p class="mut">Guests see only their own orders. Staff see everything. Delete guest photos and mobile numbers once they are no longer needed.</p>
   <div class="deal" id="autoDel" style="margin-top:12px"></div><div class="row" style="margin-top:12px"><label class="fld">Delete after (days)<input id="ret" type="number" min="1" max="365"></label><button class="btn" id="purge" style="flex:none;margin-top:20px">%%I:trash%%Delete older data now</button></div><p class="mut" id="purgeMsg"></p></div>
-  <div class="panel"><h2>Kiosk mode</h2><p class="mut">Locks a tablet to the guest screen. It returns to the welcome screen after each order and needs the staff PIN to exit.</p>
+  <div class="panel" id="kioskPanel"><h2>Kiosk mode</h2><p class="mut">Locks a tablet to the guest screen. It returns to the welcome screen after each order and needs the staff PIN to exit.</p>
   <div class="row" style="margin-top:12px"><label class="fld">Staff PIN<input id="pin" inputmode="numeric" maxlength="6"></label><button class="btn p" id="kiosk" style="flex:none;margin-top:20px">%%I:lock%%Start kiosk</button></div></div></div>
 </section>
 </main></div>
@@ -501,7 +535,7 @@ const biggerBundle=(b,prods)=>liveBundles().find(x=>x.size>b.size&&prods.every(p
 // the total never goes above the next bundle up (e.g. 8 pieces never cost more than the 9-pack).
 // place_order on the server works this out the same way.
 const shopCap=()=>!(S.shopRules&&S.shopRules.cap===false);
-// Checkout rules (Settings → Shop checkout) and Pro plan prices (Settings → Event plan). Prices include GST.
+// Checkout rules (Settings → Shop checkout) and Pro plan prices (Settings → Pricing model). Prices include GST.
 const shopR=()=>({cap:true,deliveryFee:4,freeOver:30,gstRate:9,gstNo:'',seller:'Custominations Pte. Ltd.',...(S.shopRules||{})});
 const planR=()=>({monthlyOn:true,passesOn:true,monthly:99,pass24:29,pass48:49,...(S.planRules||{})});
 const delFee=sub=>{const r=shopR();return sub<+r.freeOver?Math.round(+r.deliveryFee*100)/100:0};
@@ -570,7 +604,11 @@ async function download(name,data){const d=window.claude&&window.claude.use&&awa
  try{await d.save({filename:name,data});toast('Saved '+name,'download');return true}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Could not save ('+(e&&e.code||'error')+').','x');return false}}
 const pieceCodes=o=>{const out=[];let n=0;o.items.forEach((it,ii)=>{for(let q=0;q<it.qty;q++){n++;out.push({code:`${o.ref}-${n}`,ii,it})}});return out};
 const pcsCount=o=>o.items.reduce((s,i)=>s+i.qty,0);
-const STL={new:'Waiting',printing:'Printed',ready:'Ready',collected:'Collected'};
+const STL={new:'Received',printing:'Printing',ready:'Ready',collected:'Picked up'};
+// Shop orders are delivered, event orders are picked up. Same four steps, worded for each.
+const isShopOrder=o=>!!o&&(isOnline(evOf(o.event))||!!(o.fulfil&&o.fulfil.method==='delivery'));
+const STL_SHOP={new:'Received',printing:'Printing',ready:'Ready to ship',collected:'Shipped'},STL_EV={new:'Received',printing:'Printing',ready:'Ready for pickup',collected:'Picked up'};
+const stLabel=(o,s)=>(isShopOrder(o)?STL_SHOP:STL_EV)[s||o.status]||s||o.status;
 const PAYL={prepaid:'Prepaid',comp:'Complimentary',booth:'Pay at booth',paynow:'PayNow'};
 const BLANK='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#dedbee"/></svg>');
 const isStation=ev=>!!(ev&&ev.type==='station');const isOnline=ev=>!!(ev&&ev.type==='online');
@@ -598,7 +636,7 @@ $('#outlet').onchange=e=>{S.cur=e.target.value;if(!S.ev[S.cur])S.ev[S.cur]='auto
 $('#event').onchange=e=>{S.ev[S.cur]=e.target.value;save();resetGuest();renderAll()};
 let view='guest';
 function go(v){if(v!=='guest'&&!CLOUD.staffOK()){CLOUD.showLogin();return}view=v;$$('.nav [data-v]').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
- ['guest','booth','orders','events','hq'].forEach(k=>{const el=$('#v-'+k);el.hidden=k!==v;if(k===v){el.style.animation='none';el.offsetHeight;el.style.animation=''}});renderAll();window.scrollTo({top:0})}
+ ['guest','dash','booth','orders','events','users','hq'].forEach(k=>{const el=$('#v-'+k);el.hidden=k!==v;if(k===v){el.style.animation='none';el.offsetHeight;el.style.animation=''}});renderAll();window.scrollTo({top:0})}
 $$('.nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 // ===== guest =====
@@ -771,7 +809,7 @@ function renderDone(){const od=S.orders.find(x=>x.id===g.done),ph=$('#phone');if
  if(od.fulfil){try{sessionStorage.removeItem('snv_cart')}catch(e){}const steps=['new','printing','ready','collected'],idx=steps.indexOf(od.status),del=od.fulfil.method==='delivery';
   ph.innerHTML=`<div class="gbody" style="padding-top:20px"><div style="text-align:center"><span class="chip st-ready">${I('check')}Order placed</span></div>
   <div class="ticket"><div class="ref">Your order</div><div class="qno" style="font-size:44px">${esc(od.ref)}</div><div class="ref">${esc(od.name)} · ${pcsCount(od)} keepsake${pcsCount(od)>1?'s':''} · ${money(od.total)}</div></div>
-  <div class="track">${['Received','Printing',del?'Sent':'Ready','Done'].map((l,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'now':''}"><span class="dot">${i<=idx?I('check'):''}</span>${l}</div>`).join('')}</div>
+  <div class="track">${['Received','Printing',del?'Packed':'Ready',del?'Shipped':'Collected'].map((l,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'now':''}"><span class="dot">${i<=idx?I('check'):''}</span>${l}</div>`).join('')}</div>
   <p style="text-align:center;margin:14px 6px">${od.paid?'Payment received. ':`We will email PayNow details for <b>${money(od.total)}</b>${od.email?` to <b>${esc(od.email)}</b>`:''}. `}${del?'We deliver once it is printed.':'We message you when it is ready to collect.'}</p>${od.gst?`<p class="mut" style="text-align:center;margin:0 6px 10px;font-size:13px">Total ${money(od.total)}${+od.delivery_fee?` incl. ${money(od.delivery_fee)} delivery`:' with free delivery'} · includes GST ${money(od.gst)}</p>`:''}
   <div style="display:grid;gap:10px;margin-top:8px"><a class="btn" href="#account">${I('cart')}See my orders</a><a class="btn ghost" href="#shop">Keep shopping</a></div></div>`;return}
  const steps=['new','printing','ready','collected'],idx=steps.indexOf(od.status);
@@ -906,8 +944,8 @@ let sheet=null;
 function activeOrders(){return S.orders.filter(o=>o.outlet===S.cur&&o.status!=='collected'&&(!$('#evOnly').checked||o.event===(curEv()&&curEv().id)))}
 const kpi=(ic,label,val)=>`<div class="kpi"><span class="ic">${I(ic)}</span><div><span>${label}</span><b>${val}</b></div></div>`;
 function renderBooth(){const act=activeOrders().sort((a,b)=>a.no-b.no),col=S.orders.filter(o=>o.outlet===S.cur&&o.pay==='booth'&&o.paid).reduce((s,o)=>s+o.total,0),due=act.filter(o=>o.pay==='booth'&&!o.paid).reduce((s,o)=>s+o.total,0);
- $('#bk').innerHTML=kpi('cart','Waiting',act.filter(o=>o.status==='new').length)+kpi('printer','Printed',act.filter(o=>o.status==='printing').length)+kpi('check','Ready to collect',act.filter(o=>o.status==='ready').length)+kpi('money','To collect at booth',money(due));
- const colDef=[['new','Waiting','cart'],['printing','Printed','printer'],['ready','Ready','check']];
+ $('#bk').innerHTML=kpi('cart','Received',act.filter(o=>o.status==='new').length)+kpi('printer','Printing',act.filter(o=>o.status==='printing').length)+kpi('check','Ready to collect',act.filter(o=>o.status==='ready').length)+kpi('money','To collect at booth',money(due));
+ const colDef=[['new','Received','cart'],['printing','Printing','printer'],['ready','Ready for pickup','check']];
  $('#board').innerHTML=colDef.map(([k,l,ic])=>{const list=act.filter(o=>o.status===k);return `<div class="col"><h3>${I(ic)}${l}<span class="chip">${list.length}</span></h3>${list.length?list.map(o=>`<div class="oc"><div class="top"><span class="thumbs">${o.items.slice(0,3).map(i=>`<img src="${i.img||BLANK}" alt="">`).join('')}</span><span class="qn">#${pad(o.no)}</span><span style="flex:1;font-weight:700">${esc(o.name)}</span></div>
   <div class="meta">${o.items.map(i=>`${i.qty}× ${esc(i.pname)}`).join(' · ')}<br>${o.pay!=='booth'?`<span class="chip">${PAYL[o.pay]}</span>`:o.paid?`<span class="chip st-ready">Paid ${money(o.total)}</span>`:`<span class="chip st-new">To collect ${money(o.total)}</span>`}</div>
   <div class="acts">${o.pay==='booth'&&!o.paid?`<button class="btn sm" data-a="paid" data-id="${o.id}">${I('money')}Paid</button>`:''}${k!=='ready'?`<button class="btn sm" data-a="ready" data-id="${o.id}">${I('check')}Ready</button>`:`<button class="btn sm p" data-a="collected" data-id="${o.id}">${I('heart')}Collected</button>`}<button class="btn sm ghost" data-a="open" data-id="${o.id}">Details</button></div></div>`).join(''):`<div class="empty" style="padding:22px 10px">${I(ic)}<span>Nothing here</span></div>`}</div>`}).join('');
@@ -957,15 +995,15 @@ function renderServe(){const act=S.orders.filter(o=>o.outlet===S.cur&&o.event===
 $('#openServe').onclick=()=>{const ev=curEv();if(!ev||isOnline(ev)){renderServe();$('#serve').classList.add('on');return}window.open(tvUrl(ev),'_blank','noopener')};$('#closeServe').onclick=()=>$('#serve').classList.remove('on');
 
 // ===== orders =====
-function filtered(){const q=$('#q').value.trim().toLowerCase(),fe=$('#fEv').value,fs=$('#fSt').value;
- return S.orders.filter(o=>o.outlet===S.cur&&(!fe||o.event===fe)&&(!fs||o.status===fs)&&(!q||[o.ref,o.name,o.phone,...pieceCodes(o).map(p=>p.code)].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.t-a.t)}
+function filtered(){const q=$('#q').value.trim().toLowerCase(),fe=$('#fEv').value,fs=$('#fSt').value,ft=$('#fType').value;
+ return S.orders.filter(o=>o.outlet===S.cur&&(!ft||(ft==='shop')===isShopOrder(o))&&(!fe||o.event===fe)&&(!fs||o.status===fs)&&(!q||[o.ref,o.name,o.phone,...pieceCodes(o).map(p=>p.code)].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.t-a.t)}
 // ===== Guest photo downloads (booth owners): one at a time, or a ZIP of the ones ticked =====
 const GAL={sel:new Set(),shown:60,loaded:''};
 const safeName=t=>String(t||'').normalize('NFKD').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,30);
 const photoName=p=>`${p.code}${p.o.name?'_'+safeName(p.o.name):''}.jpg`;
 function galPieces(){const out=[];filtered().forEach(o=>{if(o.purged)return;pieceCodes(o).forEach(p=>{if(p.qtyIdx)return;out.push({...p,o})})});
  const seen=new Set();return out.filter(p=>{const k=p.o.id+':'+p.ii;if(seen.has(k))return false;seen.add(k);return true})}
-function renderGallery(){const box=$('#gal');if(!box)return;const gb=$('#galPanel .galbar');if(bizPlan(S.cur)!=='pro'){if(gb)gb.style.display='none';$('#galMore').style.display='none';box.innerHTML=`<div class="deal" style="grid-column:1/-1">${I('lock')} <b>Photo downloads are part of Pro.</b> Get a 24-hour pass, a 48-hour pass or Pro monthly in Settings → Event plan. <button class="btn sm" id="galUp" style="margin-left:8px">See plans</button></div>`;$('#galUp').onclick=()=>{go('hq');setTimeout(()=>{const p=$('#planPanel');if(p)p.scrollIntoView({behavior:'smooth'})},100)};return}if(gb)gb.style.display='';const all=galPieces(),keys=new Set(all.map(p=>p.code));[...GAL.sel].forEach(c=>{if(!keys.has(c))GAL.sel.delete(c)});
+function renderGallery(){const box=$('#gal');if(!box)return;const gb=$('#galPanel .galbar');if(bizPlan(S.cur)!=='pro'){if(gb)gb.style.display='none';$('#galMore').style.display='none';box.innerHTML=`<div class="deal" style="grid-column:1/-1">${I('lock')} <b>Photo downloads are part of Pro.</b> Get a 24-hour pass, a 48-hour pass or Pro monthly in Users and plans. <button class="btn sm" id="galUp" style="margin-left:8px">See plans</button></div>`;$('#galUp').onclick=()=>{go('users');setTimeout(()=>{const p=$('#planPanel');if(p)p.scrollIntoView({behavior:'smooth'})},100)};return}if(gb)gb.style.display='';const all=galPieces(),keys=new Set(all.map(p=>p.code));[...GAL.sel].forEach(c=>{if(!keys.has(c))GAL.sel.delete(c)});
  const list=all.slice(0,GAL.shown);
  box.innerHTML=list.length?list.map(p=>`<label class="gi${GAL.sel.has(p.code)?' on':''}"><input type="checkbox" data-gc="${esc(p.code)}" ${GAL.sel.has(p.code)?'checked':''} aria-label="Select ${esc(p.code)}"><img src="${p.it.img||BLANK}" alt="" loading="lazy" style="${clipStyle(SPECS[p.it.spec]||SPECS.r70)}"><span class="gc"><code>${esc(p.code)}</code><small>${esc(p.o.name||'')} · ${esc(p.it.pname)}${p.it.qty>1?` ×${p.it.qty}`:''}</small></span><button type="button" class="ibtn" data-gd="${esc(p.code)}" aria-label="Download ${esc(p.code)}" title="Download">${I('download')}</button></label>`).join('')
   :`<div class="empty" style="grid-column:1/-1">${I('image')}<span>No photos for these filters.</span></div>`;
@@ -988,48 +1026,71 @@ async function dlPhotos(ps){if(!ps.length)return;const btn=$('#galDl');if(btn)bt
   const ev=evOf($('#fEv').value),nm=`${outlet().code}_${ev?safeName(ev.name):'photos'}_${todayStr()}.zip`;
   await download(nm,await zip.generateAsync({type:'blob'}));if(ok.length<ps.length)toast(`${ps.length-ok.length} photo${ps.length-ok.length>1?'s':''} could not be loaded and were left out.`,'x')}
  finally{if(btn&&btn.isConnected)btn.disabled=!GAL.sel.size}}
-function renderOrders(){const evs=S.events.filter(e=>e.outlet===S.cur),fe=$('#fEv').value;
+const OSEL=new Set();
+function renderOrders(){const ft=$('#fType').value,evs=S.events.filter(e=>e.outlet===S.cur&&(!ft||(ft==='shop')===isOnline(e))),fe=evs.some(e=>e.id===$('#fEv').value)?$('#fEv').value:'';
  $('#fEv').innerHTML='<option value="">All events</option>'+evs.map(e=>`<option value="${esc(e.id)}"${e.id===fe?' selected':''}>${esc(e.name)}</option>`).join('');
  const list=filtered(),rev=list.reduce((s,o)=>s+o.total,0),pcs=list.reduce((s,o)=>s+pcsCount(o),0);
  $('#stats').innerHTML=kpi('cart','Orders',list.length)+kpi('heart','Pieces',pcs)+kpi('money','Revenue',money(rev))+kpi('tag','Avg per order',money(list.length?rev/list.length:0))+kpi('printer','Sheets printed',S.sheets.filter(s=>s.outlet===S.cur).length);
- $('#otab').innerHTML=list.length?list.map(o=>`<tr class="click" data-o="${o.id}"><td style="white-space:nowrap"><span class="thumbs" style="vertical-align:middle;margin-right:8px">${o.items.slice(0,2).map(i=>`<img src="${i.img||BLANK}" alt="">`).join('')}</span><b>${esc(o.ref)}</b><br><span class="evtag">${esc((evOf(o.event)||{}).name||'')}${evOf(o.event)&&!isOnline(evOf(o.event))?' · pickup':''}</span></td><td>${fmtT(o.t)}</td><td>${esc(o.name)}</td><td>${esc(o.phone||'—')}</td><td>${o.items.map(i=>`${i.qty}× ${esc(i.pname)}`).join('<br>')}</td><td class="n">${pcsCount(o)}</td><td class="n">${o.pay!=='booth'?PAYL[o.pay]:money(o.total)}</td><td>${o.pay!=='booth'?PAYL[o.pay]:o.paid?'Paid':'Unpaid'}</td><td><span class="chip st-${o.status}">${STL[o.status]}</span></td></tr>`).join(''):`<tr><td colspan="9"><div class="empty">${I('db')}<span>No orders yet. Place one from Guest experience.</span></div></td></tr>`;
- $$('#otab tr[data-o]').forEach(r=>r.onclick=()=>openDrawer(r.dataset.o));
+ $('#otab').innerHTML=list.length?list.map(o=>`<tr class="click${OSEL.has(o.id)?' sel':''}" data-o="${o.id}"><td class="ck"><input type="checkbox" data-ock="${o.id}" ${OSEL.has(o.id)?'checked':''} aria-label="Select ${esc(o.ref)}"></td><td style="white-space:nowrap"><span class="thumbs" style="vertical-align:middle;margin-right:8px">${o.items.slice(0,2).map(i=>`<img src="${i.img||BLANK}" alt="">`).join('')}</span><b>${esc(o.ref)}</b><br><span class="evtag${isShopOrder(o)?' shop':''}">${isShopOrder(o)?'Shop · delivery':esc((evOf(o.event)||{}).name||'Event')+' · pickup'}</span></td><td>${fmtT(o.t)}</td><td>${esc(o.name)}</td><td>${esc(o.phone||'—')}</td><td>${o.items.map(i=>`${i.qty}× ${esc(i.pname)}`).join('<br>')}</td><td class="n">${pcsCount(o)}</td><td class="n">${o.pay!=='booth'?PAYL[o.pay]:money(o.total)}</td><td>${o.pay!=='booth'?PAYL[o.pay]:o.paid?'Paid':'Unpaid'}</td><td><span class="chip st-${o.status}">${stLabel(o)}</span></td></tr>`).join(''):`<tr><td colspan="10"><div class="empty">${I('db')}<span>No orders yet. Place one from Guest experience.</span></div></td></tr>`;
+ $$('#otab tr[data-o]').forEach(r=>r.onclick=e=>{if(e.target.closest('td.ck'))return;openDrawer(r.dataset.o)});
+ const ids=new Set(list.map(o=>o.id));[...OSEL].forEach(id=>{if(!ids.has(id))OSEL.delete(id)});
+ $$('#otab [data-ock]').forEach(c=>c.onchange=()=>{c.checked?OSEL.add(c.dataset.ock):OSEL.delete(c.dataset.ock);renderOrders()});
+ const n=OSEL.size,printable=list.filter(o=>!o.purged).length;$('#oAll').checked=!!list.length&&n===list.length;$('#oAll').indeterminate=n>0&&n<list.length;
+ $('#oCount').textContent=n?`${n} of ${list.length} selected`:`Select all ${list.length}`;$('#oClear').hidden=!n;
+ $('#oPdf').lastChild.textContent=n?`PDF of ${n} selected`:`PDF of all ${printable} shown`;$('#oPdf').disabled=!(n||printable);
+ $('#oAll').onchange=e=>{if(e.target.checked)list.forEach(o=>OSEL.add(o.id));else OSEL.clear();renderOrders()};$('#oClear').onclick=()=>{OSEL.clear();renderOrders()};
+ $('#oPdf').onclick=async()=>{const b=$('#oPdf'),pick=(n?list.filter(o=>OSEL.has(o.id)):list).filter(o=>!o.purged);if(!pick.length){toast('These orders have no photos left to print.','x');return}
+  if(pick.length>60)toast(`Making one PDF of ${pick.length} orders. This can take a minute.`,'printer');b.disabled=true;try{await ordersPdf(pick)}finally{if(b.isConnected)b.disabled=false}};
  const by={};list.forEach(o=>o.items.forEach(i=>{by[i.pname]=by[i.pname]||{n:0,r:0};by[i.pname].n+=i.qty;by[i.pname].r+=o.pay!=='booth'?0:i.unit*i.qty}));const mx=Math.max(1,...Object.values(by).map(v=>v.n));
  $('#byprod').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div><span>${esc(k)}</span><span class="tr"><span style="width:${v.n/mx*100}%"></span></span><span class="n">${v.n} pcs · ${money(v.r)}</span></div>`).join(''):'<p class="mut">No sales yet.</p>';
  renderGallery()}
-['#q','#fEv','#fSt'].forEach(s=>$(s).addEventListener('input',renderOrders));
+['#q','#fType','#fEv','#fSt'].forEach(s=>$(s).addEventListener('input',renderOrders));
 // Print-ready PDF for one event order. Each keepsake is placed at its machine template's image size,
 // with the template's gap between images (2–3 mm makes cutting easy) and a thin cut guide.
 const pdfTxt=t=>String(t||'').replace(/[^\x20-\x7E]/g,'').trim();
-async function orderPdf(o){const J=window.jspdf;if(!J){toast('PDF library did not load. Check your connection.','x');return false}
- if(o.purged){toast(`This order's photos were deleted after ${EVENT_KEEP_DAYS} days.`,'x');return false}
- if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs([o])}
- const pcs=pieceCodes(o);if(pcs.some(p=>!p.it.img)){toast('Some photos could not be loaded. Try again in a moment.','x');return false}
- const ev=evOf(o.event),groups={};pcs.forEach(p=>(groups[p.it.spec]=groups[p.it.spec]||[]).push(p));
- let doc=null,pageNo=0;const total=Object.entries(groups).reduce((n,[k,l])=>n+Math.ceil(l.length/gridFor(machineFor(k)).slots.length),0),marks=[];
+// One order, or a batch (ticked or filtered orders). Pieces are grouped by print spec so each page uses one
+// machine template. Batches end with a pick list: page and slot (left to right, top to bottom) for every piece.
+async function ordersPdf(orders){const J=window.jspdf;if(!J){toast('PDF library did not load. Check your connection.','x');return false}
+ orders=orders.filter(o=>!o.purged).sort((a,b)=>a.t-b.t);if(!orders.length){toast(`These photos were deleted after ${EVENT_KEEP_DAYS} days.`,'x');return false}
+ if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs(orders)}
+ const bad=new Set();orders.forEach(o=>{if(pieceCodes(o).some(p=>!p.it.img))bad.add(o.id)});
+ if(bad.size&&orders.length===1){toast('Some photos could not be loaded. Try again in a moment.','x');return false}
+ const use=orders.filter(o=>!bad.has(o.id));if(!use.length){toast('These photos could not be loaded. Try again in a moment.','x');return false}
+ const one=use.length===1?use[0]:null,pcs=[];use.forEach(o=>pieceCodes(o).forEach(p=>pcs.push({...p,o})));
+ const groups={};pcs.forEach(p=>(groups[p.it.spec]=groups[p.it.spec]||[]).push(p));
+ let doc=null,pageNo=0;const total=Object.entries(groups).reduce((n,[k,l])=>n+Math.ceil(l.length/gridFor(machineFor(k)).slots.length),0),marks=[],pick=[],day=fmtDay(Date.now());
  for(const [k,list] of Object.entries(groups)){const sp=SPECS[k],mt=machineFor(k),gr=gridFor(mt),per=gr.slots.length,sc=mt.img/sp.print,P=mt.img;
   for(let pg=0;pg*per<list.length;pg++){pageNo++;const fmt=[gr.W,gr.H];if(!doc)doc=new J.jsPDF({unit:'mm',format:fmt,orientation:'portrait'});else doc.addPage(fmt,'portrait');
-   doc.setTextColor(30);doc.setFontSize(10);doc.text(pdfTxt(`${o.ref}  |  ${o.name}  |  ${pcsCount(o)} keepsake${pcsCount(o)>1?'s':''}`),mt.margin,mt.margin+3);
-   doc.setFontSize(7);doc.setTextColor(110);doc.text(pdfTxt(`${ev?ev.name+'  |  ':''}${sp.name}  |  image ${P} mm  |  gap ${mt.gap} mm  |  page ${pageNo} of ${total}`),mt.margin,mt.margin+7.5);
+   const ev=one&&evOf(one.event);doc.setTextColor(30);doc.setFontSize(10);
+   doc.text(pdfTxt(one?`${one.ref}  |  ${one.name}  |  ${pcsCount(one)} keepsake${pcsCount(one)>1?'s':''}${isShopOrder(one)?'  |  DELIVERY':''}`:`Batch  |  ${use.length} orders  |  ${pcs.length} keepsakes  |  ${day}`),mt.margin,mt.margin+3);
+   doc.setFontSize(7);doc.setTextColor(110);doc.text(pdfTxt(`${ev&&!isOnline(ev)?ev.name+'  |  ':''}${sp.name}  |  image ${P} mm  |  gap ${mt.gap} mm  |  page ${pageNo} of ${total}${one?'':'  |  slots run left to right, top to bottom; pick list at the end'}`),mt.margin,mt.margin+7.5);
    list.slice(pg*per,(pg+1)*per).forEach((pc,i)=>{const [cx,cy]=gr.slots[i];
     doc.saveGraphicsState();if(sp.shape==='circle')doc.circle(cx,cy,P/2,null);else doc.roundedRect(cx-P/2,cy-P/2,P,P,sp.radius*sc,sp.radius*sc,null);doc.clip();doc.discardPath();
     doc.addImage(pc.it.img,/^data:image\/png/.test(pc.it.img)?'PNG':'JPEG',cx-P/2,cy-P/2,P,P);doc.restoreGraphicsState();
     const C=sp.cut*sc;doc.setDrawColor(150);doc.setLineWidth(.12);if(sp.shape==='circle')doc.circle(cx,cy,C/2,'S');else{const r=sp.radius*C/sp.print;doc.roundedRect(cx-C/2,cy-C/2,C,C,r,r,'S')}
-    marks.push([pc.code,`${o.ref} PDF p${pageNo} #${i+1}`])});
+    marks.push([pc.o,pc.code,`${one?one.ref:'Batch '+day} PDF p${pageNo} #${i+1}`]);pick.push([pageNo,i+1,pc.code,pc.o.ref,pc.o.name,pc.it.pname,isShopOrder(pc.o)?'Delivery':'Pickup'])});
    doc.setFontSize(6.5);doc.setTextColor(120);doc.text(pdfTxt(`Print at 100% / Actual size (no scaling). Thin grey lines are cut guides.  |  Snavvo`),mt.margin,gr.H-mt.margin+2)}}
- if(!doc)return false;const ok=await download(`${o.ref}_print.pdf`,doc.output('blob'));if(!ok)return false;
- marks.forEach(([c,l])=>{o.printed[c]=l});if(o.status==='new')o.status='printing';save();renderAll();toast(`${o.ref}: print-ready PDF saved.`,'printer');return true}
+ if(!doc)return false;
+ if(!one){const cols=[[12,'Page'],[24,'Slot'],[36,'Piece code'],[72,'Order'],[104,'Guest'],[146,'Product'],[183,'']];let y=0;
+  const head=()=>{doc.addPage([210,297],'portrait');doc.setTextColor(30);doc.setFontSize(11);doc.text(pdfTxt(`Pick list  |  ${use.length} orders  |  ${pcs.length} keepsakes  |  ${day}`),12,16);doc.setFontSize(7.5);doc.setTextColor(110);cols.forEach(([x,t])=>doc.text(t,x,24));doc.setDrawColor(200);doc.line(12,26,198,26);y=31};
+  head();pick.forEach(r=>{if(y>285)head();doc.setTextColor(40);doc.setFontSize(8);r.forEach((v,ci)=>doc.text(pdfTxt(String(v)).slice(0,ci===4?24:ci===5?22:30),cols[ci][0],y));y+=5});
+  doc.setFontSize(6.5);doc.setTextColor(120);doc.text('Pick list for packing. Do not print this page on keepsake paper.',12,292)}
+ const name=one?`${one.ref}_print.pdf`:`${outlet().code}_batch_${todayStr()}_${use.length}orders.pdf`;
+ const ok=await download(name,doc.output('blob'));if(!ok)return false;
+ marks.forEach(([o,c,l])=>{o.printed[c]=l});use.forEach(o=>{if(o.status==='new')o.status='printing'});save();renderAll();
+ toast(one?`${one.ref}: print-ready PDF saved.`:`Print-ready PDF saved: ${use.length} orders, ${pcs.length} keepsakes.${bad.size?` ${bad.size} left out (photos did not load).`:''}`,'printer');return true}
+const orderPdf=o=>ordersPdf([o]);
 function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
  $('#dIn').innerHTML=`<div class="row" style="justify-content:space-between;align-items:start"><div style="flex:1"><span class="kicker">Order</span><h2 style="font-size:26px">${esc(o.ref)}</h2></div><button class="ibtn" id="dClose" aria-label="Close" style="flex:none">${I('x')}</button></div>
- <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:6px"><span class="chip st-${o.status}" style="flex:none">${STL[o.status]}</span><span class="chip" style="flex:none">Queue #${pad(o.no)}</span><span class="chip" style="flex:none">${fmtT(o.t)}</span></div>
+ <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:6px"><span class="chip st-${o.status}" style="flex:none">${stLabel(o)}</span><span class="chip" style="flex:none">${isShopOrder(o)?'Shop · delivery':'Event · pickup'}</span><span class="chip" style="flex:none">Queue #${pad(o.no)}</span><span class="chip" style="flex:none">${fmtT(o.t)}</span></div>
  <div class="panel" style="box-shadow:none;background:var(--card);border:0"><b>${esc(o.name)}</b> · ${esc(o.phone||'no mobile')}<div class="mut">${esc(ev?ev.name:'No event')} · consent given</div>${(()=>{const x=photoExpiry(o);return o.purged?`<div class="mut">${I('trash')} Photos deleted${o.purgedAt?' on '+fmtDay(o.purgedAt):''}</div>`:x?`<div class="mut">${I('lock')} Photos auto-delete on ${fmtDay(x)}</div>`:''})()}${o.email?`<div>${I('mail')} ${esc(o.email)}</div>`:''}${o.bundle?`<div style="margin-top:4px">${I('tag')} <b>${esc(o.bundle.name)}</b> bundle · ${o.bundle.size} for ${money(o.bundle.price)}</div>`:''}${o.fulfil?`<div style="margin-top:4px"><b>${o.fulfil.method==='delivery'?'Delivery':'Self-collect'}</b>${o.fulfil.method==='delivery'?` · ${esc(o.fulfil.address)} ${esc(o.fulfil.postal)}`:''}</div>`:''}<div style="margin-top:6px">${o.pay!=='booth'&&o.pay!=='paynow'?PAYL[o.pay]:`Subtotal ${money(o.sub)}${o.deal?` · deal −${money(o.deal)}`:''} · <b>${money(o.total)}</b> ${o.paid?'paid':'unpaid'}`}</div></div>
- ${!isOnline(ev)&&!o.purged?`<button class="btn p block" id="dPdf" style="margin-top:14px">${I('printer')}Print-ready PDF for this order</button><p class="mut" style="margin:6px 0 0;font-size:13px">Laid out with the gap and image size from Settings → Machine templates.</p>`:''}
+ ${!o.purged?`<button class="btn p block" id="dPdf" style="margin-top:14px">${I('printer')}Print-ready PDF for this order</button><p class="mut" style="margin:6px 0 0;font-size:13px">Laid out with the gap and image size from Settings → Machine templates.</p>`:''}
  <h3 style="margin-top:18px">Pieces</h3><div class="pcs">${pieceCodes(o).map(p=>`<div class="pc"><img src="${p.it.img||BLANK}" alt="" style="${clipStyle(SPECS[p.it.spec])}"><code>${esc(p.code)}</code><div>${esc(p.it.pname)}</div><div class="mut">${o.printed[p.code]?'Sheet '+esc(o.printed[p.code]):'Not printed yet'}</div>${o.printed[p.code]?`<button class="btn sm" data-re="${esc(p.code)}" style="margin-top:6px">${I('rotate')}Reprint</button>`:''}</div>`).join('')}</div>
- <h3>Status</h3><div class="seg" style="margin:8px 0 12px">${['new','printing','ready','collected'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${STL[s]}</button>`).join('')}</div>${o.pay==='booth'||o.pay==='paynow'?`<button class="btn" data-pd>${I('money')}${o.paid?'Mark unpaid':'Mark paid'}</button>`:''}`;
+ <h3>Status</h3><div class="seg" style="margin:8px 0 12px">${['new','printing','ready','collected'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${stLabel(o,s)}</button>`).join('')}</div>${o.pay==='booth'||o.pay==='paynow'?`<button class="btn" data-pd>${I('money')}${o.paid?'Mark unpaid':'Mark paid'}</button>`:''}`;
  $('#drawer').classList.add('on');$('#dClose').onclick=()=>$('#drawer').classList.remove('on');
  $$('#dIn [data-s]').forEach(b=>b.onclick=()=>{o.status=b.dataset.s;save();renderAll();openDrawer(id)});
  const pd=$('#dIn [data-pd]');if(pd)pd.onclick=()=>{o.paid=!o.paid;save();renderAll();openDrawer(id)};
- const dp=$('#dPdf');if(dp)dp.onclick=async()=>{dp.disabled=true;try{await orderPdf(o)}finally{if(dp.isConnected)dp.disabled=false}openDrawer(id)};
+ const dp=$('#dPdf');if(dp)dp.onclick=async()=>{dp.disabled=true;try{await ordersPdf([o])}finally{if(dp.isConnected)dp.disabled=false}openDrawer(id)};
  $$('#dIn [data-re]').forEach(b=>b.onclick=()=>{delete o.printed[b.dataset.re];if(o.status!=='new')o.status='new';save();renderAll();openDrawer(id);toast(b.dataset.re+' is back in the print queue.','printer')})}
 $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
 $('#csv').onclick=()=>{const rows=[['piece_code','order_ref','queue_no','event','guest','mobile','product','spec','sheet','payment','paid','status','time']];
@@ -1130,25 +1191,67 @@ function renderPlans(){const box=$('#planBody');if(!box)return;const list=FEATUR
   ${hq?`<label class="fld" style="flex:none;max-width:170px;font-size:12px">HQ override<select data-plan="${esc(o.id)}" aria-label="HQ override for ${esc(o.name)}">${Object.entries(PLAN_NAMES).map(([k,l])=>`<option value="${k}"${k===st.t&&!st.pass&&!st.sub?' selected':''}>${l}${k==='pro'?' (free of charge)':''}</option>`).join('')}</select></label>`:''}</div>
   ${st.t!=='pro'||st.pass||st.sub||st.subEnding?(buy?planCards(o.id):`<p class="mut" style="font-size:13px">Ask the business owner to choose a plan.</p>`):''}`}).join('')+
   `<p class="mut" style="font-size:13px;margin:12px 0 0">${I('spark')} <b>Pro includes:</b> ${PRO_LIST}. Prices include GST.</p>
-  ${hq?`<details class="mtadd" style="margin-top:14px"><summary>${I('tag')}<b>Plan prices and options</b><span class="mut" style="font-weight:400">HQ only</span></summary><div class="form" style="margin-top:10px">
-   <label class="tog full" style="margin:0"><input type="checkbox" data-pr2="passesOn" ${R.passesOn?'checked':''}><span><b>Sell event passes</b> (24 and 48 hours)</span></label>
-   <label class="fld">24-hour pass (S$)<input type="number" min="1" step="0.5" data-pr2="pass24" value="${R.pass24}"></label><label class="fld">48-hour pass (S$)<input type="number" min="1" step="0.5" data-pr2="pass48" value="${R.pass48}"></label>
-   <label class="tog full" style="margin:6px 0 0"><input type="checkbox" data-pr2="monthlyOn" ${R.monthlyOn?'checked':''}><span><b>Sell the monthly subscription</b></span></label>
-   <label class="fld">Monthly (S$)<input type="number" min="1" step="0.5" data-pr2="monthly" value="${R.monthly}"></label></div>
-   <p class="mut" style="font-size:13px">New prices apply to new purchases. Existing monthly subscribers keep their price until they re-subscribe.</p></details>`:''}`;
+  ${hq?`<p class="mut" style="font-size:13px;margin:6px 0 0">Pass and subscription prices are set in Settings → Pricing model.</p>`:''}`;
  $$('[data-plan]').forEach(sel=>sel.onchange=async()=>{const oid=sel.dataset.plan,t=sel.value;sel.disabled=true;
   try{if(CLOUD&&CLOUD.on)await CLOUD.setPlan(oid,t);S.plans=S.plans||{};S.plans[oid]=t;S.planInfo=S.planInfo||{};S.planInfo[oid]={outlet_id:oid,tier:t,expires_at:null,source:'hq'};save();toast(`${(S.outlets.find(x=>x.id===oid)||{}).name} is now on ${PLAN_NAMES[t]}.`,'tag')}catch(e){toast('Could not change the plan: '+(e.message||e),'x')}
   sel.disabled=false;renderAll()});
- $$('[data-pr2]').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.pr2;let v=inp.type==='checkbox'?inp.checked:Math.round(+inp.value*100)/100;if(inp.type!=='checkbox'&&!(v>=1)){toast('Enter a price of at least S$1.','x');return renderPlans()}
-  S.planRules={...planR(),[k]:v};if(!S.planRules.monthlyOn&&!S.planRules.passesOn)toast('Nothing is on sale now. Businesses cannot upgrade.','x');save();renderPlans();toast('Plan options saved.','tag')});
+
  wirePlanCards('#planBody')}
+// Settings → Pricing model: how businesses pay for Pro. HQ edits; everyone else sees what's on sale.
+function renderPricingModel(){const box=$('#pmBody');if(!box)return;const R=planR(),hq=isHQ();
+ if(!hq){box.innerHTML=`<div class="pmro"><div><span class="mut">24-hour pass</span><b>${R.passesOn?money(R.pass24):'Not on sale'}</b></div><div><span class="mut">48-hour pass</span><b>${R.passesOn?money(R.pass48):'Not on sale'}</b></div><div><span class="mut">Pro monthly</span><b>${R.monthlyOn?money(R.monthly)+' / month':'Not on sale'}</b></div></div>`;return}
+ box.innerHTML=`<div class="form">
+   <label class="tog full" style="margin:0"><input type="checkbox" data-pr2="passesOn" ${R.passesOn?'checked':''}><span><b>Sell event passes</b> (24 and 48 hours of full Pro access, then back to Free)</span></label>
+   <label class="fld">24-hour pass (S$)<input type="number" min="1" step="0.5" data-pr2="pass24" value="${R.pass24}"></label><label class="fld">48-hour pass (S$)<input type="number" min="1" step="0.5" data-pr2="pass48" value="${R.pass48}"></label>
+   <label class="tog full" style="margin:6px 0 0"><input type="checkbox" data-pr2="monthlyOn" ${R.monthlyOn?'checked':''}><span><b>Sell the monthly subscription</b> (Pro until cancelled)</span></label>
+   <label class="fld">Monthly (S$)<input type="number" min="1" step="0.5" data-pr2="monthly" value="${R.monthly}"></label></div>
+   <p class="mut" style="font-size:13px;margin:8px 0 0">New prices apply to new purchases. Existing monthly subscribers keep their price until they re-subscribe. Turn both off to stop selling Pro.</p>`;
+ $$('#pmBody [data-pr2]').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.pr2;let v=inp.type==='checkbox'?inp.checked:Math.round(+inp.value*100)/100;if(inp.type!=='checkbox'&&!(v>=1)){toast('Enter a price of at least S$1.','x');return renderPricingModel()}
+  S.planRules={...planR(),[k]:v};if(!S.planRules.monthlyOn&&!S.planRules.passesOn)toast('Nothing is on sale now. Businesses cannot upgrade.','x');else toast('Pricing model saved.','tag');save();renderPricingModel();renderPlans()})}
+// ===== Users and plans: team logins (HQ), customer accounts and tiers, business plans =====
+function renderUsers(){renderPlans();const ul=$('#usersLocal');if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers();const hq=!!(CLOUD.me&&CLOUD.me.role==='hq');ul.hidden=hq;if(!hq)ul.innerHTML='<h2>Team logins</h2><p class="mut">Only HQ admins can add or remove team logins. Ask HQ if someone needs access.</p>'}else ul.hidden=false}
+// ===== Sales dashboard. Revenue = paid orders (prepaid and complimentary event orders are counted as orders, not revenue).
+const DASH={r:'30'};const sgStart=d=>Date.parse(d+'T00:00:00+08:00');
+const isRev=o=>!!o.paid&&o.pay!=='prepaid'&&o.pay!=='comp';const sumT=l=>l.reduce((a,o)=>a+(+o.total||0),0);
+function renderDash(){const now=Date.now(),td=sgDay(now),r=DASH.r,start=r==='all'?0:r==='today'?sgStart(td):sgStart(td)-(+r-1)*864e5;
+ $$('#dRange [data-r]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===r);b.onclick=()=>{DASH.r=b.dataset.r;renderDash()}});
+ const list=S.orders.filter(o=>o.outlet===S.cur&&o.t>=start),paid=list.filter(isRev),rev=sumT(paid),due=list.filter(o=>!o.paid&&(o.pay==='booth'||o.pay==='paynow'));
+ const pcs=list.reduce((a,o)=>a+pcsCount(o),0),side=sh=>{const l=list.filter(o=>isShopOrder(o)===sh),p=l.filter(isRev);return {n:l.length,rev:sumT(p),paid:p.length,pcs:l.reduce((a,o)=>a+pcsCount(o),0)}},A=side(true),B=side(false);
+ $('#dKpis').innerHTML=kpi('money','Paid revenue',money(rev))+kpi('cart','Orders',list.length)+kpi('tag','Avg order value',money(paid.length?rev/paid.length:0))+kpi('heart','Keepsakes',pcs)+kpi('clock',due.length?`Awaiting payment (${due.length})`:'Awaiting payment',money(sumT(due)));
+ const bar=(lab,a,b,fmt)=>{const mx=Math.max(a,b,1e-9);return `<div class="dsm"><div class="dsl">${lab}</div>${[['Shop',a,'s'],['Events',b,'e']].map(([n,v,c])=>`<div class="dsr"><span>${n}</span><span class="dtr"><span class="d${c}" style="width:${v?Math.max(2,v/mx*100):0}%"></span></span><b>${fmt(v)}</b></div>`).join('')}</div>`},pc=(a,b)=>a+b?Math.round(a/(a+b)*100):0;
+ $('#dSplit').innerHTML=`<div class="dleg"><span><i class="ds"></i>Shop (delivery)</span><span><i class="de"></i>Events (pickup)</span></div>`+bar('Paid revenue',A.rev,B.rev,money)+bar('Orders',A.n,B.n,v=>v)+bar('Keepsakes',A.pcs,B.pcs,v=>v)
+  +`<p class="mut" style="font-size:13px;margin:10px 0 0">Shop brought in ${pc(A.rev,B.rev)}% of paid revenue and ${pc(A.n,B.n)}% of orders in this period.</p>`;
+ // trend: hours for today, days up to 60, months beyond
+ const first=list.length?Math.min(...list.map(o=>o.t)):now,span=r==='all'?Math.ceil((now-sgStart(sgDay(first)))/864e5)+1:r==='today'?1:+r,unit=r==='today'?'h':span>60?'m':'d',keys=[];
+ if(unit==='h')for(let h=0;h<24;h++)keys.push(String(h).padStart(2,'0'));
+ else if(unit==='d')for(let i=span-1;i>=0;i--)keys.push(sgDay(sgStart(td)-i*864e5));
+ else{const s0=sgDay(first).slice(0,7);let [y,m]=s0.split('-').map(Number);const [ey,em]=td.slice(0,7).split('-').map(Number);while(y<ey||(y===ey&&m<=em)){keys.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++}}}
+ const kOf=o=>unit==='h'?new Date(o.t+288e5).toISOString().slice(11,13):unit==='d'?sgDay(o.t):sgDay(o.t).slice(0,7),agg={};keys.forEach(k=>agg[k]={s:0,e:0,n:0});
+ paid.forEach(o=>{const a=agg[kOf(o)];if(a){a[isShopOrder(o)?'s':'e']+=+o.total||0;a.n++}});
+ const lab=k=>unit==='h'?`${+k%12||12}${+k<12?'am':'pm'}`:unit==='d'?new Date(sgStart(k)).toLocaleDateString('en-SG',{day:'numeric',month:'short',timeZone:'Asia/Singapore'}):new Date(sgStart(k+'-01')).toLocaleDateString('en-SG',{month:'short',year:'2-digit',timeZone:'Asia/Singapore'});
+ $('#dTrendH').textContent=`Paid revenue by ${unit==='h'?'hour':unit==='d'?'day':'month'}`;
+ const W=640,H=220,L=48,Bm=24,T=10,mx=Math.max(1,...keys.map(k=>agg[k].s+agg[k].e)),nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(mx))),f=mx/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p})(),bw=(W-L-8)/keys.length,y=v=>H-Bm-(v/nice)*(H-Bm-T),every=Math.ceil(keys.length/8);
+ let g='';for(let i=0;i<=2;i++){const v=nice*i/2;g+=`<line x1="${L}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" class="dgl"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" class="dax">${v>=1000?'$'+(v/1000).toFixed(v%1000?1:0)+'k':'$'+Math.round(v)}</text>`}
+ keys.forEach((k,i)=>{const a=agg[k],w=Math.max(1,Math.min(32,bw-Math.min(4,bw*.3))),x=L+i*bw+(bw-w)/2,ys=y(a.s),ye=y(a.s+a.e);
+  if(a.s)g+=`<rect x="${x}" y="${ys}" width="${w}" height="${H-Bm-ys}" rx="${Math.min(3,w/2)}" class="ds"/>`;
+  if(a.e)g+=`<rect x="${x}" y="${ye}" width="${w}" height="${Math.max(0,ys-ye-(a.s?2:0))}" rx="${Math.min(3,w/2)}" class="de"/>`;
+  if(i%every===0)g+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" class="dax">${lab(k)}</text>`;
+  g+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-Bm-T}" fill="transparent" data-dk="${k}"/>`});
+ $('#dTrend').innerHTML=paid.length?`<div class="dleg"><span><i class="ds"></i>Shop</span><span><i class="de"></i>Events</span></div><div class="dch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Paid revenue over time, Shop and Events">${g}</svg><div class="dtip" hidden></div></div>`:`<div class="empty">${I('chart')}<span>No paid orders in this period.</span></div>`;
+ const tip=$('#dTrend .dtip');$$('#dTrend [data-dk]').forEach(h=>{h.onmouseenter=h.onfocus=()=>{const k=h.dataset.dk,a=agg[k];tip.innerHTML=`<b>${lab(k)}${unit==='h'?'':''}</b><div><i class="ds"></i>Shop ${money(a.s)}</div><div><i class="de"></i>Events ${money(a.e)}</div><div class="mut">${a.n} paid order${a.n===1?'':'s'}</div>`;tip.hidden=false;
+  const bb=h.getBoundingClientRect(),cb=h.ownerSVGElement.getBoundingClientRect(),left=bb.left-cb.left+bb.width/2;tip.style.left=Math.min(cb.width-150,Math.max(0,left-75))+'px'};h.onmouseleave=()=>{tip.hidden=true}});
+ // by event
+ const by={};list.forEach(o=>{const k=isShopOrder(o)?'__shop':o.event||'__none';const b=by[k]=by[k]||{n:0,p:0,r:0,u:0};b.n++;b.p+=pcsCount(o);if(isRev(o))b.r+=+o.total||0;else if(!o.paid&&(o.pay==='booth'||o.pay==='paynow'))b.u+=+o.total||0});
+ const rows=Object.entries(by).sort((a,b)=>b[1].r-a[1].r||b[1].n-a[1].n);
+ $('#dEv').innerHTML=rows.length?rows.map(([k,b])=>{const ev=evOf(k);return `<tr><td><b>${k==='__shop'?'Online Shop':esc(ev?ev.name:'No event')}</b>${ev&&ev.date&&k!=='__shop'?`<div class="mut">${esc(fmtDay(sgStart(ev.date)))}</div>`:''}</td><td>${k==='__shop'?'Shop · delivery':ev?(isStation(ev)?'Live station':'Bazaar booth'):'—'}</td><td class="n">${b.n}</td><td class="n">${b.p}</td><td class="n">${money(b.r)}</td><td class="n">${b.u?money(b.u):'—'}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty">${I('chart')}<span>No orders in this period.</span></div></td></tr>`}
+$$('.setnav [data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#'+a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 // When a pass or a cancelled subscription ends: back to Free, and ask what they'd like next (once).
 function checkPlanExpiry(){if(view==='guest'||!(CLOUD.staffOK&&CLOUD.staffOK())||$('#planModal'))return;const oid=S.cur,i=(S.planInfo||{})[oid],st=planStatus(oid);if(!st.ended||!i)return;
  const key=`snv_ack_${oid}_${i.expires_at}`;try{if(localStorage.getItem(key))return}catch(e){}
  const d=document.createElement('div');d.id='planModal';d.className='pmodal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  d.innerHTML=`<div class="in"><span class="upic">${I('spark')}</span><h2>Your ${esc(st.kind)} has ended</h2><p class="mut">${esc(outlet().name)} is back on Free: guests get standard crop and fit. Choose how to continue for your next event.</p>${canBuy(oid)?planCards(oid):'<p class="mut">Ask the business owner to choose a plan.</p>'}<button class="btn ghost block" id="pmFree" style="margin-top:10px">Stay on Free for now</button></div>`;
  document.body.appendChild(d);wirePlanCards('#planModal');$('#pmFree').onclick=()=>{try{localStorage.setItem(key,'1')}catch(e){}d.remove();renderAll()}}
-async function planReturn(){toast('Payment received. Turning on Pro…','check');for(let k=0;k<12;k++){await new Promise(r=>setTimeout(r,2500));try{await CLOUD.loadPlans()}catch(e){}if(bizPlan(S.cur)==='pro'){const m=$('#planModal');if(m)m.remove();go('hq');toast('Pro is on. Enjoy your event!','spark');return}}
+async function planReturn(){toast('Payment received. Turning on Pro…','check');for(let k=0;k<12;k++){await new Promise(r=>setTimeout(r,2500));try{await CLOUD.loadPlans()}catch(e){}if(bizPlan(S.cur)==='pro'){const m=$('#planModal');if(m)m.remove();go('users');toast('Pro is on. Enjoy your event!','spark');return}}
  toast('Still confirming your payment. Your plan will update shortly.','x');renderAll()}
 setInterval(()=>{if(view==='hq'&&$('#planBody'))renderPlans();checkPlanExpiry()},60000);
 function renderMachines(){const t=$('#mtt');if(!t)return;syncMachines();const pro=bizPlan(S.cur)==='pro',mine=S.machines.custom.filter(c=>c.outlet===S.cur);
@@ -1225,7 +1328,7 @@ function renderBundles(){const t=$('#bunt');if(!t)return;S.bundles=S.bundles||[]
  $$('#bunt [data-bpk]').forEach(cb=>cb.onchange=()=>{const b=S.bundles[+cb.closest('tr').dataset.bi],id=cb.dataset.bpk;if(cb.checked){if(!b.prods.includes(id))b.prods.push(id)}else{if(b.prods.length<=1){toast('Allow at least one keepsake.','x');return renderBundles()}b.prods=b.prods.filter(x=>x!==id)}done()});
  $$('#bunt [data-bdel]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.armed){const b=S.bundles.splice(+btn.dataset.bdel,1)[0];done(`${b.name} deleted.`);return}btn.dataset.armed=1;btn.classList.add('armed');btn.innerHTML=I('check');btn.title='Tap again to delete';toast('Tap the tick to delete this bundle.','trash');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.classList.remove('armed');btn.innerHTML=I('trash')}},4000)})}
 $('#bunAdd').onclick=()=>{S.bundles=S.bundles||[];const big=S.bundles.reduce((m,b)=>Math.max(m,b.size),0),size=big?Math.min(60,big+3):1;S.bundles.push({id:'b'+Date.now().toString(36),name:`${size} pack`,size,price:size*6,prods:PRODUCTS.slice(0,3).map(p=>p.id),active:false,badge:''});save();renderBundles();toast('Bundle added. Set its price, then switch it on.','plus');const r=$$('#bunt tr');const last=r[r.length-1];if(last){const n=last.querySelector('[data-bk=name]');if(n){n.focus();n.select()}}};
-function renderHQ(){renderBundles();renderCheckoutRules();renderPlans();renderMachines();renderAutoDel();if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers()}const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
+function renderHQ(){renderBundles();renderCheckoutRules();renderPricingModel();renderMachines();renderAutoDel();const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
  $('#hqstats').innerHTML=(FEATURES.franchise?kpi('store','Outlets',S.outlets.length):'')+kpi('cal','Events',S.events.length)+kpi('heart','Pieces made',all.reduce((s,x)=>s+pcsCount(x),0))+kpi('money',FEATURES.franchise?'Network revenue':'Revenue',money(rev))+(FEATURES.franchise?kpi('tag','Royalty due',money(S.outlets.reduce((s,ou)=>s+all.filter(x=>x.outlet===ou.id).reduce((a,x)=>a+x.total,0)*ou.royalty/100,0))):'');
  $('#spect').innerHTML=Object.values(SPECS).map(s=>`<tr><td><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="flex:none">${shapeArt(s,40)}</span><span><b>${esc(s.name)}</b><div class="mut">${s.shape==='circle'?'Circle':'Rounded square, '+s.radius+' mm corners'}</div></span></div></td><td class="n">${s.print} mm</td><td class="n">${s.cut} mm</td><td class="n">${s.face} mm ${s.wraps?'wraps':'flat'}</td><td class="n">${s.safe} mm</td><td class="n">${s.per}</td></tr>`).join('');
  $('#prodt').innerHTML=PRODUCTS.filter(p=>!p.custom).map(p=>`<tr><td><b>${esc(p.name)}</b><div class="mut">${esc(p.sub)}</div></td><td>${esc(SPECS[p.spec].name)}</td><td class="n">${money(p.price)}</td><td><input type="number" min="0" step="0.5" data-pr="${p.id}" value="${price(p,o)}" aria-label="${esc(p.name)} price" style="max-width:130px"></td></tr>`).join('');
@@ -1252,7 +1355,9 @@ $('#pinCancel').onclick=()=>$('#pinpad').classList.remove('on');
 $('#pinOk').onclick=()=>{if($('#pinIn').value===S.pin){document.body.classList.remove('kiosk','guestmode');$('#pinpad').classList.remove('on')}else $('#pinMsg').textContent='Wrong PIN.'};
 $('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
 
-function renderAll(){renderCtx();setTimeout(checkPlanExpiry,0);({guest:renderGuest,booth:renderBooth,orders:renderOrders,events:renderEvents,hq:renderHQ})[view]();renderServe()}
+// Stacked (mobile) tables show each cell's column name. Fill it in from the header wherever a cell has none.
+function labelStacks(){$$('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());t.querySelectorAll('tbody tr').forEach(tr=>{[...tr.children].forEach((td,i)=>{if(td.tagName==='TD'&&!td.hasAttribute('data-l')&&!td.hasAttribute('colspan')&&h[i])td.setAttribute('data-l',h[i])})})})}
+function renderAll(){renderCtx();setTimeout(checkPlanExpiry,0);setTimeout(labelStacks,0);({guest:renderGuest,dash:renderDash,booth:renderBooth,orders:renderOrders,events:renderEvents,users:renderUsers,hq:renderHQ})[view]();renderServe()}
 function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=location.hash.slice(1);if(!h&&/^\/admin\/?$/.test(location.pathname))h='staff';if(CLOUD.authFlow){CLOUD.showLogin('setpw');return}CLOUD.hideLogin();
  if(h.startsWith('tv-')){hideSite();startTV(h.slice(3));return}stopTV();
  if(h.startsWith('kiosk-')){hideSite();startKiosk(h.slice(6));return}if(isPubKiosk()){document.body.classList.remove('kiosk','kioskpub','guestmode');keepAwake(false)}

@@ -78,7 +78,7 @@ var CLOUD = (() => {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
+    return { pub: { outlets, events, bundles: S.bundles || [], retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
   }
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
@@ -87,6 +87,7 @@ var CLOUD = (() => {
     S.outlets = p.outlets.map(o => ({ ...o, ...(ko[o.id] || {}) }));
     S.events = (p.events || []).map(e => ({ ...e, ...(ke[e.id] || {}) }));
     S.retention = p.retention || 30;
+    if (Array.isArray(p.bundles)) S.bundles = p.bundles;
     ensureWalkins();
     if (C.me && C.me.outlet_id && S.outlets.find(o => o.id === C.me.outlet_id)) S.cur = C.me.outlet_id;
     if (!S.outlets.find(o => o.id === S.cur)) S.cur = S.outlets[0].id;
@@ -160,7 +161,7 @@ var CLOUD = (() => {
     }
     const { data, error } = await sb.rpc('place_order', { p_order: { ...stripItems(od), refPrefix, claim: claim || '' }, p_token: C.token() });
     if (error) throw new Error(error.message || 'ORDER_FAILED');
-    Object.assign(od, { no: data.no, ref: data.ref, pay: data.pay, paid: data.pay !== 'booth', printed: {} });
+    Object.assign(od, { no: data.no, ref: data.ref, pay: data.pay, paid: data.pay === 'prepaid' || data.pay === 'comp', printed: {} });
     snap.set(od.id, rsig(od));
     if (C.me) C.pieces = {};
     return od;
@@ -171,6 +172,10 @@ var CLOUD = (() => {
     if (m.includes('CLAIM_INVALID')) return 'That claim code is not valid for this event.';
     if (m.includes('QUOTA')) return 'Your claim code covers fewer pieces. Remove some or pay at the booth.';
     if (m.includes('UPLOAD')) return 'Your photo could not be uploaded. Check your connection and try again.';
+    if (m.includes('BAD_BUNDLE')) return 'That bundle is no longer available. Please go back to the Shop and choose another.';
+    if (m.includes('BUNDLE_SIZE')) { const n = +(m.split('BUNDLE_SIZE:')[1] || 0) || 0; return `This bundle needs ${n || 'more'} photos. Please fill every slot.` }
+    if (m.includes('BUNDLE_ITEM')) return 'One of your keepsakes is not part of this bundle. Please remove it and try again.';
+    if (m.includes('LOGIN_REQUIRED')) return 'Please sign in to place your order.';
     if (m.includes('BAD_OUTLET') || m.includes('BAD_EVENT')) return 'This shop is not set up yet. Please ask our staff.';
     return 'Your order could not be sent. Check your connection and try again.';
   };

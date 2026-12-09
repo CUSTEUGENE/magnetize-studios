@@ -38,8 +38,19 @@ $('#enqForm').onsubmit=e=>{e.preventDefault();const v={name:$('#qName').value.tr
 // ===== Shop, Pricing, Login, My account =====
 const SHOP_ART={key:'key:1',sqm:'sq:2',rdm:'rd:1',bad:'badge:2',bot:'opener:0',mir:'mirror:3'};
 const shopPrice=p=>{const o=S.outlets[0]||{prices:{}};return (o.prices||{})[p.id]??p.price};
-function renderShop(){const ev=S.events.find(e=>e.type==='online');
- $('#shopGrid').innerHTML=PRODUCTS.map(p=>{const on=!ev||prodOn(ev,p);return `<article class="sitem"><div class="art" data-art="${SHOP_ART[p.id]||'sq:0'}"></div><h3>${esc(p.name)}</h3><span class="sz">${esc(p.sub)}</span><div class="pr">${money(shopPrice(p))}</div>${on?`<a class="sbtn dark" href="#order-${p.id}">Customise ${I('right')}</a>`:`<span class="sbtn line" aria-disabled="true">Not available online</span>`}</article>`}).join('')}
+// Bundle picture: a tray of up to 9 photo tiles.
+function bundleArt(n){const k=Math.min(n,9),c=Math.ceil(Math.sqrt(k)),r=Math.ceil(k/c),gap=6,w=(120-gap*(c+1))/c,h=w,top=(120-(r*h+gap*(r-1)))/2;let out='';
+ for(let t=0;t<k;t++){const row=Math.floor(t/c),inRow=row===r-1?k-row*c:c,left=(120-(inRow*w+gap*(inRow-1)))/2,x=left+(t-row*c)*(w+gap),y=top+row*(h+gap);out+=ph((t+n)%6,t%3===1?'rd':'sq',x,y,w)}
+ return `<svg viewBox="0 0 120 120" aria-hidden="true">${out}${n>9?`<g transform="translate(96 96)"><circle r="20" fill="#1C1B3A"/><text y="6" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="16" fill="#fff">+${n-9}</text></g>`:''}</svg>`}
+function renderShop(){const ev=S.events.find(e=>e.type==='online'),bs=liveBundles(),base=bs[0];
+ let held=null;try{held=JSON.parse(sessionStorage.getItem('snv_cart')||'null')}catch(e){}const hb=held&&held.bundle&&BUN(held.bundle);
+ $('#shopResume').innerHTML=hb&&held.cart&&held.cart.length?`<div class="resume"><span>${I('cart')}<b>${held.cart.length} of ${hb.size}</b> photos in your ${esc(hb.name)}</span><a class="sbtn teal sm" href="#order">Continue ${I('right')}</a></div>`:'';
+ $('#bundleGrid').innerHTML=bs.length?bs.map(b=>{const save=base&&b!==base&&base.price/base.size>b.price/b.size?Math.round((base.price/base.size-b.price/b.size)*b.size*100)/100:0;
+  return `<article class="bcard${b.badge?' hot':''}">${b.badge?`<span class="flag">${esc(b.badge)}</span>`:''}<div class="bart">${bundleArt(b.size)}</div>
+  <div class="bnum"><b>${b.size}</b><span>keepsake${b.size>1?'s':''}</span></div><h3>${esc(b.name)}</h3><div class="bpr">${money(b.price)}</div>
+  <span class="each">${eachL(b)} each${save?` · <em>save ${money(save)}</em>`:''}</span><span class="sz">${b.prods.map(id=>PROD(id)).filter(Boolean).map(p=>esc(p.name)).join(' · ')}</span>
+  <a class="sbtn dark" href="#bundle-${esc(b.id)}">Choose ${b.size} ${I('right')}</a></article>`}).join(''):`<div class="empty" style="grid-column:1/-1"><b>The shop is restocking.</b><p class="mut" style="margin:6px 0 0">Please check back soon.</p></div>`;
+ $('#shopGrid').innerHTML=PRODUCTS.filter(p=>bs.some(b=>b.prods.includes(p.id))&&(!ev||prodOn(ev,p))).map(p=>`<article class="sitem"><div class="art" data-art="${SHOP_ART[p.id]||'sq:0'}"></div><h3>${esc(p.name)}</h3><span class="sz">${esc(p.sub)}</span></article>`).join('')}
 
 // Plans. price:null shows "Coming soon" until a price is set.
 const PLANS=[
@@ -49,13 +60,13 @@ const PLANS=[
 function renderPricing(){const tier=CLOUD.user?CLOUD.tier():null;
  $('#planGrid').innerHTML=PLANS.map(pl=>{const mine=tier===pl.id;let btn;
   if(mine)btn=`<span class="sbtn line wide" aria-disabled="true">${I('check')}Your plan</span>`;
-  else if(pl.price===0)btn=CLOUD.user?`<a class="sbtn line wide" href="#shop">Start shopping</a>`:`<a class="sbtn dark wide" href="#login" data-signup>Create a free account</a>`;
+  else if(pl.price===0)btn=CLOUD.user?`<a class="sbtn line wide" href="#shop">Shop now</a>`:`<a class="sbtn dark wide" href="#login" data-signup>Create a free account</a>`;
   else btn=`<button class="sbtn ${pl.hot?'teal':'dark'} wide" data-want="${pl.id}">Tell me when it launches</button>`;
   return `<div class="plan${pl.hot?' hot':''}">${pl.hot?'<span class="flag">All features</span>':''}<span class="tierb ${pl.id==='free'?'free':pl.id==='pro'?'pro':''}">${pl.name}</span>
   ${pl.price===0?'<div class="amt">S$0 <small>forever</small></div>':pl.price?`<div class="amt">${money(pl.price)} <small>/ month</small></div>`:'<div class="soon">Coming soon</div>'}
   <p class="mut" style="margin:0">${esc(pl.blurb)}</p><ul>${pl.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul>${btn}</div>`}).join('');
  $('#planNote').textContent='Basic and Pro are launching soon. Tell us you are interested and we will let you know first.';
- $('#priceTable').innerHTML=PRODUCTS.map(p=>`<div><span><b>${esc(p.name)}</b><span>${esc(p.sub)}</span></span><em>${money(shopPrice(p))}</em></div>`).join('');
+ $('#priceTable').innerHTML=liveBundles().map(b=>`<div><span><b>${esc(b.name)}</b><span>${b.size} keepsake${b.size>1?'s':''} · ${eachL(b)} each</span></span><em>${money(b.price)}</em></div>`).join('')||'<div><span>Bundles are being updated. Please check back soon.</span></div>';
  $$('[data-signup]').forEach(a=>a.onclick=()=>{setTimeout(()=>authTab('up'),0)});
  $$('[data-want]').forEach(b=>b.onclick=async()=>{if(!CLOUD.on){toast('Plans open on snavvo.com.','x');return}if(!CLOUD.user){sessionStorage.setItem('snv_next','pricing');location.hash='login';return}
   b.disabled=true;try{await CLOUD.customer.planInterest(b.dataset.want);b.textContent='Thanks! We will email you';toast('Noted. We will email you when it launches.','check')}catch(e){b.disabled=false;toast('Could not save. Please try again.','x')}})}
@@ -99,7 +110,7 @@ async function renderAccount(){const box=$('#acctBody');
  $('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
  try{const os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
   L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath;
-   return `<div class="orow"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${d.fulfil?` · ${d.fulfil.method==='delivery'?'Delivery':'Self-collect'}`:''}</small></div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
+   return `<div class="orow"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${d.fulfil?` · ${d.fulfil.method==='delivery'?'Delivery':'Self-collect'}`:''}</small></div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
    :`<div class="empty"><p style="margin:0 0 12px"><b>No orders yet.</b></p><a class="sbtn dark" href="#shop">Make your first keepsake</a></div>`;
   $$('#olist [data-ph]').forEach(img=>CLOUD.customer.photo(img.dataset.ph).then(u=>{if(u)img.src=u}).catch(()=>{}))}
  catch(e){const L=$('#olist');if(L)L.innerHTML='<p class="mut">Could not load your orders. Please refresh.</p>'}}

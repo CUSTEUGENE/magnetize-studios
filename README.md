@@ -72,6 +72,18 @@ In **Franchise HQ → Team logins**, enter the person's email, pick the outlet a
 - Online orders use the **Online shop** event (type `online`): sign-in required, paid by PayNow after ordering, then self-collect or delivery. Operators see them in Booth/Orders under that event.
 - The franchise model (several outlets, royalties) is switched off with `FEATURES.franchise = false` in `src/shell.html`. All of its code and data structure is still there; set it to `true` to bring the outlet tools back.
 
+## Shop bundles
+
+The online Shop is bundle-first, like a fast-food menu:
+
+1. The customer picks a bundle (for example 4 for S$24) on the Shop page.
+2. They add and edit one photo at a time. The builder shows progress ("2 of 4 done").
+3. After each photo they can **Duplicate** it into the next slot.
+4. A bundle can't hold more than its size. Trying to add more offers the next bigger bundle, and every photo comes with them.
+5. Checkout opens once every slot is filled.
+
+Operators manage bundles in **Settings → Shop bundles**: name, number of photos, price, keepsakes allowed, badge and on/off. Bundles live in the public config (`app_config.data.bundles`). `place_order` checks online orders against them (bundle on sale, exact number of photos, allowed keepsakes) and sets the total from the config, so the price can't be changed in the browser. Migration: `supabase/migrations/20261209030000_bundles.sql`.
+
 ## Staff area
 
 - The operator portal lives at **`/admin`** (also `/#staff`). It is not linked anywhere on the public site; operators also get a button to it in My account.

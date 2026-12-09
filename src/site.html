@@ -123,6 +123,18 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .sitem .art{aspect-ratio:1;border-radius:18px;background:linear-gradient(145deg,#FFF4E4,#EDE8FF);margin-bottom:8px;overflow:hidden}
 .sitem h3{margin:2px 0 0;font-size:20px}.sitem .sz{color:#5E6080;font-size:14px}.sitem .pr{font-size:22px;font-weight:800;margin:6px 0 8px}
 .sitem .sbtn{justify-content:center;margin-top:auto}
+/* bundles */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;align-items:stretch}
+.bcard{position:relative;background:#fff;border-radius:28px;padding:18px;box-shadow:0 0 0 1px #ECE6F4,0 24px 40px -32px rgba(28,27,58,.4);display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s}
+.bcard:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 0 0 1px #ECE6F4,0 30px 50px -30px rgba(28,27,58,.5)}
+.bcard.hot{box-shadow:0 0 0 3px #5B3DF5,0 30px 60px -30px rgba(91,61,245,.5)}.bcard .flag{position:absolute;top:-12px;right:18px;background:#FF5FA2;color:#fff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;transform:rotate(2deg)}
+.bcard .bart{aspect-ratio:1;border-radius:20px;background:linear-gradient(145deg,#FFF4E4,#EDE8FF);padding:14px;margin-bottom:10px}.bcard .bart svg{width:100%;height:100%;display:block}
+.bnum{display:flex;align-items:baseline;gap:8px}.bnum b{font-size:54px;line-height:.9;font-weight:800;letter-spacing:-.04em;color:#5B3DF5}.bnum span{font-weight:800;color:#5E6080}
+.bcard h3{margin:4px 0 0;font-size:20px}.bcard .bpr{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:4px}.bcard .each{font-size:14px;font-weight:700;color:#5E6080}.bcard .each em{font-style:normal;color:#11804A}
+.bcard .sz{font-size:13px;color:#5E6080;margin:4px 0 12px}.bcard .sbtn{justify-content:center;margin-top:auto}
+:root[data-theme=dark] .bcard{background:#1A1736;box-shadow:0 0 0 1px #2F2A55}:root[data-theme=dark] .bnum b{color:#A797FF}
+.resume{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:20px;background:#EEEAFF;color:#1C1B3A;margin-bottom:24px}.resume span{display:inline-flex;align-items:center;gap:8px}.resume svg{width:20px;height:20px}
+.shopgrid.mini{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.shopgrid.mini .sitem h3{font-size:16px}
 /* pricing */
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
 .plan{background:#fff;border-radius:28px;padding:26px;box-shadow:0 0 0 1px #ECE6F4;display:flex;flex-direction:column;gap:10px;position:relative}
@@ -330,18 +342,19 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
    <div class="trio"><div><span class="n">01</span><b>Memories belong in the real world</b><p>On the fridge, on your keys, in your pocket: somewhere you'll see them every day, not just when you scroll.</p></div><div><span class="n">02</span><b>Made in minutes, kept for years</b><p>Quick at the booth, built to last at home. Your phone tells you the moment it's ready.</p></div><div><span class="n">03</span><b>Your photos stay yours</b><p>Only you see your own orders, and we delete event photos within 30 days.</p></div></div>
   </div></section>
 
-  <section class="ssec"><div class="sw-in"><div class="band"><div><h2>Your next favourite moment is coming.</h2><p>Snap it. Keep it. Make your first keepsake, or bring Snavvo to your next event.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="sbtn dark" href="#start">Start now %%I:right%%</a><a class="sbtn line" href="#activations">Book us for your event</a></div></div></div></section>
+  <section class="ssec"><div class="sw-in"><div class="band"><div><h2>Your next favourite moment is coming.</h2><p>Snap it. Keep it. Make your first keepsake, or bring Snavvo to your next event.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="sbtn dark" href="#shop">Shop now %%I:right%%</a><a class="sbtn line" href="#activations">Book us for your event</a></div></div></div></section>
  </main>
 
  <main class="spage" id="sp-shop" hidden>
   <section class="story-hero" style="padding-bottom:10px"><div class="sw-in">
    <span class="kick">Shop</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Your photo,<br><em>made to keep.</em></h1>
-   <p class="lead">Pick a keepsake, add your photo and make it yours. We print, press and pack it, then you collect it or we deliver it.</p>
+   <p class="lead">Pick a bundle, then add your photos one at a time and make each one yours. We print, press and pack them, then you collect or we deliver.</p>
   </div></section>
-  <section class="ssec" style="padding-top:20px"><div class="sw-in"><div class="shopgrid" id="shopGrid"></div></div></section>
+  <section class="ssec" style="padding-top:20px"><div class="sw-in"><div id="shopResume"></div><span class="kick">Step 1</span><h2 style="margin:12px 0 20px">Pick your bundle</h2><div class="bgrid" id="bundleGrid"></div></div></section>
+  <section class="ssec" style="padding-top:0"><div class="sw-in"><span class="kick">What goes in it</span><h2 style="margin:12px 0 8px">Mix and match keepsakes</h2><p class="mut" style="margin:0 0 20px">Choose the keepsake for each photo as you go.</p><div class="shopgrid mini" id="shopGrid"></div></div></section>
   <section class="ssec dark"><div class="sw-in">
    <span class="kick">Ordering online</span><h2>Three steps from photo to doorstep.</h2>
-   <div class="trio"><div><span class="n">STEP 1</span><b>Design it</b><p>Upload a photo, crop it and add borders, text or stickers. We check the print quality for you.</p></div><div><span class="n">STEP 2</span><b>Place your order</b><p>Sign in with a free account, then pay by PayNow. We email you the details.</p></div><div><span class="n">STEP 3</span><b>Collect or get it delivered</b><p>Track your order in My account. We tell you when it is ready or on its way.</p></div></div>
+   <div class="trio"><div><span class="n">STEP 1</span><b>Pick a bundle</b><p>Choose how many keepsakes you want. Bigger bundles cost less per piece.</p></div><div><span class="n">STEP 2</span><b>Fill it with photos</b><p>Add and edit one photo at a time. Love one? Duplicate it into the next slot. Sign in and pay by PayNow.</p></div><div><span class="n">STEP 3</span><b>Collect or get it delivered</b><p>Track your order in My account. We tell you when it is ready or on its way.</p></div></div>
   </div></section>
   <section class="ssec"><div class="sw-in"><div class="band"><div><h2>At one of our events?</h2><p>Scan the QR code at the booth instead. Your keepsake is made on the spot and you collect it in minutes.</p></div><a class="sbtn dark" style="background:#fff;color:#1C1B3A" href="#activations">About event activations %%I:right%%</a></div></div></section>
  </main>
@@ -349,11 +362,11 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
  <main class="spage" id="sp-pricing" hidden>
   <section class="story-hero" style="padding-bottom:10px"><div class="sw-in">
    <span class="kick">Pricing</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Simple prices.<br><em>Start free.</em></h1>
-   <p class="lead">Every keepsake has one clear price. Choose a plan for what you want to do with Snavvo.</p>
+   <p class="lead">Pick a bundle and fill it with your photos. Choose a plan for what you want to do with Snavvo.</p>
   </div></section>
   <section class="ssec" style="padding-top:20px"><div class="sw-in"><div class="plans" id="planGrid"></div><p class="mut planfoot" id="planNote"></p></div></section>
   <section class="ssec" style="padding-top:0"><div class="sw-in">
-   <span class="kick">Keepsake prices</span><h2>Price per piece</h2>
+   <span class="kick">Shop bundles</span><h2>The more you make, the less each costs</h2>
    <div class="ptable" id="priceTable"></div>
    <p class="mut" style="margin-top:12px">Prices in Singapore dollars. Delivery fees are confirmed with your payment details. Event activations are quoted separately.</p>
   </div></section>

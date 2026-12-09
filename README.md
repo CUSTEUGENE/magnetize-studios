@@ -67,11 +67,11 @@ Never put the Supabase **service_role** key in Vercel or in this code. The app o
 | | |
 |---|---|
 | Logo | `assets/snavvo-logo.svg` (orange), `assets/snavvo-logo-ink.svg` (dark), `assets/snavvo-mark.svg` (camera icon, also the favicon). Source: `assets/snavvo-logo-source.pdf` |
-| Sun orange | `#FFA124`: logo, primary buttons (with ink text), highlights |
-| Ember | `#B85C00`: brand text, icons, links, active states |
-| Display orange | `#D97000`: large headline accents |
-| Ink | `#24170B`: text, dark buttons and dark sections |
-| Cream | `#FFF8EF`: page background, with `#FFF1DF` cards and `#F0DFC8` lines |
+| Sun orange | `#FFA124`: logo, primary buttons (with navy text), queue ticket, highlighter behind headline words |
+| Violet | `#5B3DF5`: brand text, icons, links, active states, and the gradient for bold sections (`#4B2FE0` → `#2B1A9A`) |
+| Navy ink | `#1C1B3A`: text and dark buttons |
+| Pink pop | `#FF5FA2`: small playful accents (quote marks, arrows) |
+| Background | `#FFFBF5` page, `#FFF2E0` peach cards, `#ECE6F4` lines |
 | Tagline | Snap it. Keep it. |
 
 ## Develop

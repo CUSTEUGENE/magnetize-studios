@@ -87,6 +87,24 @@ Default ladder: 1 for S$8 · 4 for S$24 (S$6 each) · 9 for S$45 (S$5) · 15 for
 
 Operators manage bundles in **Settings → Shop bundles**: name, number of photos, price, keepsakes allowed, badge and on/off. Bundles live in the public config (`app_config.data.bundles`). `place_order` checks online orders against them (bundle on sale, exact number of photos, allowed keepsakes) and sets the total from the config, so the price can't be changed in the browser. Migrations: `20261209030000_bundles.sql`, `20261210010000_bundle_extras.sql`.
 
+## Event Mode (Bazaar Booth and Live Station)
+
+Event Mode is fully separate from the online Shop. Event orders are **pickup only** and appear in the same Orders list, tagged with the event name.
+
+- **Two event types.**
+  - Bazaar Booth: guests buy at the booth.
+  - Live Station: a client books you and guests get keepsakes free, up to the package.
+- **Opening hours.** Each event has a date, an optional last day, and start and end times (Singapore time). The kiosk and the guest QR open at the start and close at the end every day, showing a "We open soon" or "Thanks for coming" screen. A guest in the middle of an order gets 10 more minutes. The server also refuses guest orders outside the hours, with 15 minutes' grace either side.
+- **iPad kiosk.** Events → iPad kiosk gives a link (`/#kiosk-<event>`) and QR to open on any number of iPads. No sign-in is needed.
+  - Each iPad works on its own, and every guest starts fresh.
+  - It resets after 2 minutes idle and keeps the screen awake.
+  - It shows a "scan to order on your phone" QR.
+  - Lock each iPad with Guided Access.
+- **Phone ordering.** Guests scan the event QR (`/#ev-<event>`) and track their number live.
+- **One guest, one order.** Each order is for one named guest, up to the event's "keepsakes per guest" (new events: 5 for Bazaar Booth, 2 for Live Station; 0 = no limit). A phone can have only one order being made at a time; it can order again once that one is ready. `place_order` enforces all of this for guests; staff are exempt.
+- **TV pickup screen.** `/#tv-<event>` (Events → TV screen) is a full-screen board showing "Preparing" and "Ready for pickup" numbers, refreshing every few seconds. New ready numbers pulse. It shows numbers only, no names, and a QR to order. Open it on a TV browser or a spare tablet.
+- Migration: `supabase/migrations/20261211010000_event_mode.sql` (`event_open`, `event_board`, event rules in `place_order`).
+
 ## Event activations tools
 
 These apply to booths, keepsake stations and walk-in orders only. The online Shop is not affected.

@@ -53,6 +53,8 @@ var CLOUD = (() => {
   C.on = true; C.sb = sb;
 
   // ---------- local identity for guests (lets a phone see only its own orders)
+  // Kiosk iPads: each guest gets a fresh token, so one guest never sees another's order.
+  C.newGuest = () => { try { localStorage.removeItem('mz_gtoken'); localStorage.removeItem('clk_mine') } catch (e) {} };
   C.token = () => {
     let t = null; try { t = localStorage.getItem('mz_gtoken') } catch (e) {}
     if (!t) {
@@ -176,6 +178,10 @@ var CLOUD = (() => {
     if (m.includes('CLAIM_INVALID')) return 'That claim code is not valid for this event.';
     if (m.includes('QUOTA')) return 'Your claim code covers fewer pieces. Remove some or pay at the booth.';
     if (m.includes('UPLOAD')) return 'Your photo could not be uploaded. Check your connection and try again.';
+    if (m.includes('EVENT_CLOSED')) return 'Ordering is closed right now. Please check the event times at the booth.';
+    if (m.includes('GUEST_LIMIT')) { const n = +(m.split('GUEST_LIMIT:')[1] || 0) || 0; return `Each guest can order up to ${n || 'a few'} keepsake${n === 1 ? '' : 's'}. Friends can order on their own phone or at the iPad.` }
+    if (m.includes('ONE_ORDER')) return 'You already have an order being made. You can order again once it is ready.';
+    if (m.includes('NAME_REQUIRED')) return 'Please enter your name so we can call you.';
     if (m.includes('BAD_BUNDLE')) return 'That bundle is no longer available. Please go back to the Shop and choose another.';
     if (m.includes('BUNDLE_SIZE')) { const n = +(m.split('BUNDLE_SIZE:')[1] || 0) || 0; return `This bundle needs ${n || 'more'} photos. Please fill every slot.` }
     if (m.includes('BUNDLE_ITEM')) return 'One of your keepsakes is not part of this bundle. Please remove it and try again.';
@@ -442,6 +448,8 @@ var CLOUD = (() => {
     } catch (e) { }
   }
   C.loadPlans = loadPlans;
+  // TV pickup board: order numbers and status only (no names), readable without signing in.
+  C.board = async ev => { const { data, error } = await sb.rpc('event_board', { p_event: ev }); if (error) throw error; return data || [] };
   async function bearer() { const { data: { session } } = await sb.auth.getSession(); return 'Bearer ' + (session && session.access_token) }
   // Stripe: returns the Checkout page URL. err.code 'NOT_CONFIGURED' when Stripe keys are not set yet.
   C.checkout = async body => {

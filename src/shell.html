@@ -169,7 +169,7 @@ body.kiosk .gwrap{grid-template-columns:minmax(0,480px)}
 </style>
 <section id="v-guest" class="view">
   <div class="stagebg"></div>
-  <div class="gwrap"><div class="phone" id="phone"></div>
+  <div class="gwrap"><div class="gcol"><div class="phone" id="phone"></div><p class="pby gpby">Powered by Custominations</p></div>
   <aside class="gside"><div class="panel"><span class="kicker">What guests see</span><h3>Scan, crop, decorate, collect</h3><p class="mut">This is the exact screen a guest gets after scanning your event QR on their own phone. No app, no account.</p><div class="qr" id="gqr"></div><p class="mut" id="gqrl" style="margin-top:8px"></p><button class="btn p block" id="prevBtn" style="margin-top:12px">%%I:phone%%Open full-screen guest view</button><p class="mut" style="margin-top:8px">Tip: open this page on your phone to test it the way guests will.</p></div>
   <div class="panel"><span class="kicker">Try it</span><ol><li>Tap <b>Start</b> and pick an item</li><li>Upload any photo and drag it into place</li><li>Tap <b>Decorate</b> to add a border, text or emoji</li><li>Place the order, then open <b>Booth</b></li></ol></div></aside></div>
 </section>
@@ -358,7 +358,7 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
 .mzl-card img{height:40px;align-self:flex-start}.mzl-card .form .btn{width:100%;justify-content:center;margin:0}.mzl-card h2{margin:6px 0 0}.mzl-card .form{display:flex;flex-direction:column;gap:12px;align-items:stretch}.mzl-card .fld input{width:100%;box-sizing:border-box}.mzl-back{text-align:center;font-size:14px;color:var(--mut,#676380)}
 #sideFoot .btn{width:100%}#syncMsg{display:block;color:#c2410c;margin-top:6px}
 body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{display:none!important}
-.pby{text-align:center;font-size:12px;color:var(--mut);margin:14px 0 4px;letter-spacing:.02em}.pby a{color:inherit}
+.gcol{min-width:0}.pby{text-align:center;font-size:12px;color:var(--mut);margin:14px 0 4px;letter-spacing:.02em}body.kiosk .gpby{display:none}.pby a{color:inherit}
 #custt select{padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .tierb{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#EEEAFF;color:#4527D9}.tierb.pro{background:#FFA124;color:#1C1B3A}.tierb.free{background:var(--card);color:var(--mut)}
 #pinpad{position:fixed;inset:0;background:rgba(20,18,50,.55);display:none;z-index:90;align-items:center;justify-content:center;backdrop-filter:blur(3px)}#pinpad.on{display:flex}

@@ -1198,7 +1198,7 @@ const shopPrice=p=>{const o=S.outlets[0]||{prices:{}};return (o.prices||{})[p.id
 function bundleArt(n){const k=Math.min(n,9),c=Math.ceil(Math.sqrt(k)),r=Math.ceil(k/c),gap=6,w=(120-gap*(c+1))/c,h=w,top=(120-(r*h+gap*(r-1)))/2;let out='';
  for(let t=0;t<k;t++){const row=Math.floor(t/c),inRow=row===r-1?k-row*c:c,left=(120-(inRow*w+gap*(inRow-1)))/2,x=left+(t-row*c)*(w+gap),y=top+row*(h+gap);out+=ph((t+n)%6,t%3===1?'rd':'sq',x,y,w)}
  return `<svg viewBox="0 0 120 120" aria-hidden="true">${out}${n>9?`<g transform="translate(96 96)"><circle r="20" fill="#1C1B3A"/><text y="6" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="16" fill="#fff">+${n-9}</text></g>`:''}</svg>`}
-function prodLine(b){const ps=b.prods.map(id=>PROD(id)).filter(p=>p&&!p.custom),round=ps.filter(p=>p.spec==='r70'),rest=ps.filter(p=>p.spec!=='r70');
+function prodLine(b){const ps=b.prods.map(id=>PROD(id)).filter(p=>p&&!p.custom),round=ps.filter(p=>p.spec==='r70').sort((a,b)=>['rdm','bad','mir','bot'].indexOf(a.id)-['rdm','bad','mir','bot'].indexOf(b.id)),rest=ps.filter(p=>p.spec!=='r70');
  const r=round.length>1?`Big round as ${round.map(p=>({rdm:'magnet',bad:'badge',mir:'mirror',bot:'opener'})[p.id]||p.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' or $1')}`:round.map(p=>p.name);return [...rest.map(p=>p.name),...[].concat(r)].map(esc).join(' · ')}
 function renderShop(){const ev=S.events.find(e=>e.type==='online'),bs=liveBundles(),base=bs[0];
  let held=null;try{held=JSON.parse(sessionStorage.getItem('snv_cart')||'null')}catch(e){}const hb=held&&held.bundle&&BUN(held.bundle);

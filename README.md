@@ -1,4 +1,6 @@
-# Magnetize Studios
+# Snavvo
+
+*Snap it. Keep it.*
 
 Live photo keepsake ordering for events and bazaars: a public website, a phone-first guest ordering flow with a frame designer, a booth dashboard with print sheets, and a franchise HQ.
 
@@ -40,7 +42,7 @@ Never put the Supabase **service_role** key in Vercel or in this code. The app o
 
 1. Open `https://your-site/#staff` and tap **Create a staff account**.
 2. **The first account ever created becomes the HQ admin.** Do this yourself, straight after deploying.
-3. The site starts clean, with one outlet ("Magnetize Studios", code MZ) and a walk-in shop. Rename it and add events under **Events** and **Franchise HQ**.
+3. The site starts clean, with one outlet ("Snavvo", code SNV) and a walk-in shop. Rename it and add events under **Events** and **Franchise HQ**.
 
 ### 4. Adding staff and franchisees
 
@@ -60,6 +62,18 @@ Never put the Supabase **service_role** key in Vercel or in this code. The app o
 - Order numbers, complimentary limits and claim codes are checked on the server, so they can't be bypassed from the browser.
 - **Franchise HQ → Privacy** deletes photos and mobile numbers older than your retention period, from the database and from storage.
 
+## Brand
+
+| | |
+|---|---|
+| Logo | `assets/snavvo-logo.svg` (orange), `assets/snavvo-logo-ink.svg` (dark), `assets/snavvo-mark.svg` (camera icon, also the favicon). Source: `assets/snavvo-logo-source.pdf` |
+| Sun orange | `#FFA124`: logo, primary buttons (with ink text), highlights |
+| Ember | `#B85C00`: brand text, icons, links, active states |
+| Display orange | `#D97000`: large headline accents |
+| Ink | `#24170B`: text, dark buttons and dark sections |
+| Cream | `#FFF8EF`: page background, with `#FFF1DF` cards and `#F0DFC8` lines |
+| Tagline | Snap it. Keep it. |
+
 ## Develop
 
 ```bash
@@ -73,7 +87,7 @@ Edit the files in `src/`, not `public/index.html`:
 | File | Contents |
 |---|---|
 | `src/shell.html` | App shell, styles, guest flow, booth, orders, events, HQ |
-| `src/site.html`, `src/site.js` | Landing and event-activation pages |
+| `src/site.html`, `src/site.js` | Landing, Our story and event-activation pages |
 | `src/designer.js` | Frame designer (fonts, Twemoji stickers, gestures) |
 | `src/cloud.js` | Supabase connection: logins, sync, photos, live updates |
 | `supabase/migrations/` | Database tables, security rules, server functions |

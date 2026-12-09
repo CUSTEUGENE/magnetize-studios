@@ -21,7 +21,7 @@ var CLOUD = (() => {
 
   // ---------- a clean start (no sample data) for a live site
   C.cleanStart = () => {
-    S.outlets = [{ id: 'hq', code: 'MZ', name: 'Magnetize Studios', domain: location.host, royalty: 0, staff: 1, prices: {} }];
+    S.outlets = [{ id: 'hq', code: 'SNV', name: 'Snavvo', domain: location.host, royalty: 0, staff: 1, prices: {} }];
     S.events = []; S.orders = []; S.sheets = []; S.enquiries = []; S.cur = 'hq'; S.ev = { hq: 'auto' };
     ensureWalkins();
   };
@@ -236,7 +236,7 @@ var CLOUD = (() => {
   function loginUI() {
     if ($('#mzLogin')) return $('#mzLogin');
     const d = document.createElement('div'); d.id = 'mzLogin';
-    d.innerHTML = `<div class="mzl-card"><img src="${LOGO}" alt="Magnetize Studios"><h2>Staff sign in</h2>
+    d.innerHTML = `<div class="mzl-card"><img src="${LOGO}" alt="Snavvo"><h2>Staff sign in</h2>
       <p class="mut" id="mzlMsg">Sign in to open the booth, orders and franchise dashboard.</p>
       <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
       <label class="fld">Password<input id="mzlPass" type="password" autocomplete="current-password" minlength="8" required></label>

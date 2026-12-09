@@ -53,10 +53,12 @@ s = s.replace('%%ICONJS%%', () => 'const ICONS=' + JSON.stringify(ICONS) + ';\nc
 s = s.replace(/%%I:(\w+)%%/g, (_, n) => svg(n));
 s = s.replace('#pinpad{position:fixed', () => EXTRA_CSS + '#pinpad{position:fixed');
 s = s.replaceAll('%%LOGOH%%', '%%LOGO%%');
-const left = s.replaceAll('%%LOGO%%', '').match(/%%[^%\s]*%%/g);
+const left = s.replaceAll('%%LOGO%%', '').replaceAll('%%MARK%%', '').match(/%%[^%\s]*%%/g);
 if (left) throw new Error('Unreplaced placeholders: ' + left.slice(0, 5).join(', '));
 const logo = 'data:image/png;base64,' + rd(join(root, 'assets/logo-horizontal.png')).toString('base64');
 s = s.replaceAll('%%LOGO%%', logo);
+const mark = 'data:image/svg+xml;base64,' + rd(join(root, 'assets/snavvo-mark.svg')).toString('base64');
+s = s.replaceAll('%%MARK%%', mark);
 mkdirSync(join(root, 'public'), {recursive: true});
 wr(join(root, 'public/index.html'), s);
 console.log('Built public/index.html', s.length, 'bytes');

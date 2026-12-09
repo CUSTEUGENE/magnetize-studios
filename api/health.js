@@ -21,6 +21,9 @@ module.exports = async (req, res) => {
       out.hqAdminExists = h && h.ok ? (await h.json()).length > 0 : false;
       const pr = await ok(fetch(`${url}/rest/v1/profiles?select=id&limit=1`, { headers: S }));
       out.customerProfiles = !!(pr && pr.ok);
+      const bp = await ok(fetch(`${url}/rest/v1/business_plans?select=outlet_id&limit=1`, { headers: S }));
+      out.businessPlans = !!(bp && bp.ok);
+      out.autoDelete = !!process.env.CRON_SECRET;
     }
   }
   res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');

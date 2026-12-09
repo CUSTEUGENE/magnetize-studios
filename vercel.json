@@ -44,5 +44,11 @@
       "source": "/admin",
       "destination": "/"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cleanup",
+      "schedule": "30 18 * * *"
+    }
   ]
 }

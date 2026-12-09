@@ -84,6 +84,18 @@ The online Shop is bundle-first, like a fast-food menu:
 
 Operators manage bundles in **Settings → Shop bundles**: name, number of photos, price, keepsakes allowed, badge and on/off. Bundles live in the public config (`app_config.data.bundles`). `place_order` checks online orders against them (bundle on sale, exact number of photos, allowed keepsakes) and sets the total from the config, so the price can't be changed in the browser. Migration: `supabase/migrations/20261209030000_bundles.sql`.
 
+## Event activations tools
+
+These apply to booths, keepsake stations and walk-in orders only. The online Shop is not affected.
+
+- **Plan per event business.** Each business (outlet) has an event plan in `business_plans` (Free, Basic or Pro). Anyone can read it; only HQ admins can change it, in **Settings → Event plan**.
+  - Free and Basic: guests get standard crop and fit to the keepsake size, plus photo quality checks.
+  - Pro: borders, banners, frame templates, guest decorations and custom machine templates.
+- **Machine templates** (Settings → Machine templates). Each template has an image size, a gap between images (2–3 mm is easiest to cut) and a paper size. Pro businesses can add custom templates for non-standard machines, with optional overlay artwork. Custom templates appear as keepsakes at that business's events. A database trigger refuses new custom templates for businesses that aren't on Pro.
+- **Print-ready PDF per order.** Open an event order and tap **Print-ready PDF**. Each keepsake is placed at its template's image size, with the template's gap and a thin cut guide.
+- **7-day photo clean-up.** Event photos (and the guest's mobile number) are deleted 7 days after the event's last day; walk-in orders, 7 days after the order. Guests see this notice before they upload, in the consent text and on their ticket. `api/cleanup.js` runs every night from Vercel Cron (`vercel.json`, 02:30 Singapore time). It needs `CRON_SECRET` set in Vercel. HQ admins can also run it from Settings.
+- Migration: `supabase/migrations/20261210000000_event_tools.sql`.
+
 ## Staff area
 
 - The operator portal lives at **`/admin`** (also `/#staff`). It is not linked anywhere on the public site; operators also get a button to it in My account.

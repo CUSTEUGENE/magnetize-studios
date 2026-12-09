@@ -78,7 +78,7 @@ var CLOUD = (() => {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, bundles: S.bundles || [], retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
+    return { pub: { outlets, events, bundles: S.bundles || [], machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
   }
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
@@ -88,6 +88,8 @@ var CLOUD = (() => {
     S.events = (p.events || []).map(e => ({ ...e, ...(ke[e.id] || {}) }));
     S.retention = p.retention || 30;
     if (Array.isArray(p.bundles)) S.bundles = p.bundles;
+    if (p.machines && typeof p.machines === 'object') S.machines = p.machines;
+    syncMachines();
     ensureWalkins();
     if (C.me && C.me.outlet_id && S.outlets.find(o => o.id === C.me.outlet_id)) S.cur = C.me.outlet_id;
     if (!S.outlets.find(o => o.id === S.cur)) S.cur = S.outlets[0].id;
@@ -423,6 +425,24 @@ var CLOUD = (() => {
     };
   };
 
+  // ---------- event plan per business (public read, HQ write) and photo clean-up
+  async function loadPlans() {
+    try { const { data, error } = await sb.from('business_plans').select('outlet_id,tier'); if (!error && data) { S.plans = {}; data.forEach(r => { S.plans[r.outlet_id] = r.tier }) } } catch (e) { }
+  }
+  C.setPlan = async (oid, tier) => {
+    const { error } = await sb.from('business_plans').upsert({ outlet_id: oid, tier, updated_at: new Date().toISOString() });
+    if (error) throw new Error(/permission|policy/i.test(error.message) ? 'Only HQ admins can change plans.' : error.message);
+    S.plans = S.plans || {}; S.plans[oid] = tier;
+  };
+  C.runCleanup = async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch('/api/cleanup', { method: 'POST', headers: { authorization: 'Bearer ' + (session && session.access_token) } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The clean-up service is not set up yet.');
+    if (j.purged) { const ids = new Set(j.ids || []); S.orders.forEach(o => { if (ids.has(o.id)) { o.purged = true; o.purgedAt = Date.now(); o.phone = ''; o.items.forEach(i => { i.img = null }) } }) }
+    return j.purged || 0;
+  };
+
   // ---------- start up (called once local data has loaded)
   C.boot = async () => {
     try {
@@ -437,6 +457,7 @@ var CLOUD = (() => {
         if (C.authFlow && !C.user) { C.authFlow = null; C.authError = 'This link has expired. Ask your HQ admin to send a new invite, or use “Forgot password?”.' }
       }
       if (C.user && !C.authFlow) { await loadMe(); await loadProfile() }
+      await loadPlans();
       if (cfgRow && cfgRow.data) { applyPub(cfgRow.data); sig.pub = JSON.stringify(cfgRow.data) }
       else { const mine = new Set(MINE.get()), keep = S.orders.filter(o => mine.has(o.id)); C.cleanStart(); S.orders = keep }
       if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push() }

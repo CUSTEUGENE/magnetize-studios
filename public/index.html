@@ -552,6 +552,7 @@ body.kiosk .gwrap{grid-template-columns:minmax(0,480px)}
 .ci{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:10px;margin-bottom:10px;animation:rise .3s ease both}
 .ci img{width:62px;height:62px;object-fit:cover;box-shadow:var(--sh1)}.ci b{display:block}
 .qty{display:flex;align-items:center;gap:2px;background:var(--panel);border-radius:12px;padding:3px;border:1px solid var(--line)}.qty button{width:32px;height:32px;border:0;background:none;cursor:pointer;border-radius:9px;display:grid;place-items:center}.qty button:hover{background:var(--card)}.qty span{min-width:22px;text-align:center;font-weight:800}
+.keepnote{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mut);margin:14px 2px 0;line-height:1.4}.keepnote svg.i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--brand)}
 .addmore{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:18px;padding:14px;background:none;cursor:pointer;font-weight:700;color:var(--brand)}
 /* bundle builder */
 .bhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.bhd .evchip{margin:0}
@@ -707,6 +708,7 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
     <h3 class="fsec">When and where</h3><div class="form">
     <label class="fld">Event name<input id="eName" required placeholder="e.g. ABC Bank Family Day"></label>
     <label class="fld">Date<input id="eDate" type="date"></label>
+    <label class="fld">Last day <span class="mut" style="font-weight:400">(if more than one day)</span><input id="eDateTo" type="date"></label>
     <label class="fld">Start time<input id="eStart" type="time" value="10:00"></label>
     <label class="fld">End time<input id="eEnd" type="time" value="12:00"></label>
     <label class="fld full">Venue / location<input id="eVenue" placeholder="e.g. Marina Bay Sands Expo, Hall B, booth 12"></label>
@@ -726,6 +728,7 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
     <label class="fld">Pack deal from (pieces)<input id="eDmin" type="number" min="0" value="3"></label>
     <label class="fld">Pack deal % off<input id="eDoff" type="number" min="0" max="80" value="10"></label></div></div>
     <h3 class="fsec">Design</h3>
+    <p class="mut pronote" id="eProNote" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Borders, banners, templates and guest decorations are on the <b>Pro</b> plan. Guests at this business's events get standard crop and fit.</p>
     <label class="tog"><input type="checkbox" id="eBanner">Give every keepsake an event banner (optional · design it after saving)</label>
     <label class="tog"><input type="checkbox" id="eDeco" checked>Guests can decorate their own keepsake</label>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" id="evCancel" style="flex:none">Cancel</button><button class="btn p" style="flex:none">Save event</button></div>
@@ -748,6 +751,11 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
   <div class="panel" style="margin-top:18px"><h2>Products and prices</h2><p class="mut"><span class="fr-only">Override a price for the selected outlet only.</span><span class="fr-off">These prices show on the Shop and Pricing pages and in every order.</span></p><div class="scroll"><table class="stack"><thead><tr><th>Product</th><th>Print spec</th><th class="n">Default</th><th><span class="fr-only">Outlet price (S$)</span><span class="fr-off">Price (S$)</span></th></tr></thead><tbody id="prodt"></tbody></table></div></div>
   <div class="panel" style="margin-top:18px" id="bunPanel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Shop bundles</h2><p class="mut">Customers choose a bundle first in the online Shop, then fill each slot with a photo. If they try to add more than the bundle holds, they are offered the next bigger bundle. Changes show on the Shop straight away.</p></div><button class="btn sm" id="bunAdd" style="flex:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add bundle</button></div>
   <div class="scroll" style="margin-top:10px"><table class="stack" id="bunTable"><thead><tr><th>Name</th><th class="n">Photos</th><th class="n">Price (S$)</th><th class="n">Per piece</th><th>Keepsakes allowed</th><th>Badge</th><th>On sale</th><th></th></tr></thead><tbody id="bunt"></tbody></table></div></div>
+  <div class="evsec"><span class="kicker">Event activations</span><h2>Booths and keepsake stations</h2><p class="mut">Tools for every business running Snavvo at events. The online Shop is not affected by these settings.</p></div>
+  <div class="panel" id="planPanel"><h2>Event plan</h2><p class="mut">Each business's plan decides which photo tools its guests get. Only HQ admins can change a plan.</p><div id="planBody" style="margin-top:12px"></div></div>
+  <div class="panel" style="margin-top:18px" id="mtPanel"><h2>Machine templates</h2><p class="mut">How each keepsake is laid out in the print-ready PDF for event orders. Match the image size to your machine's die. A 2–3 mm gap between images makes cutting easy.</p>
+  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Template</th><th class="n">Image size (mm)</th><th class="n">Gap (mm)</th><th>Paper</th><th class="n">Per page</th><th class="n">Price (S$)</th><th></th></tr></thead><tbody id="mtt"></tbody></table></div>
+  <div id="mtCustom" style="margin-top:16px"></div></div>
   <div class="fr-only"><h2 style="margin:26px 0 12px">Outlets</h2><div class="ocards" id="outc"></div></div>
   <div class="g2"><div class="panel fr-only"><h2 style="margin-bottom:12px">Add an outlet</h2>
   <form class="form" id="addo"><label class="fld">Outlet name<input id="on" required placeholder="e.g. Tampines Keepsakes"></label><label class="fld">Short code<input id="ocode" maxlength="4" placeholder="TPN"></label><label class="fld">Domain<input id="od" placeholder="tampines.yourbrand.sg"></label><label class="fld">Royalty %<input id="or" type="number" min="0" max="50" step="0.5" value="6"></label><button class="btn p"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create outlet</button></form></div>
@@ -755,7 +763,7 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
   <div class="panel" id="custPanel" hidden style="grid-column:1/-1"><h2>Customers and plans</h2><p class="mut">Everyone with a Snavvo account. HQ admins can change a customer's plan; paid features check the plan automatically.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Customer</th><th>Joined</th><th>Role</th><th>Plan</th></tr></thead><tbody id="custt"></tbody></table></div></div>
   <div class="panel" style="grid-column:1/-1"><h2>Event enquiries</h2><p class="mut">Quote requests from the Event activations page.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Received</th><th>Name</th><th>Company</th><th>Contact</th><th>Event</th><th class="n">Guests</th><th class="n">Hours</th><th>Notes</th></tr></thead><tbody id="enqt"></tbody></table></div></div>
   <div class="panel"><h2>Privacy and PDPA</h2><p class="mut">Guests see only their own orders. Staff see everything. Delete guest photos and mobile numbers once they are no longer needed.</p>
-  <div class="row" style="margin-top:12px"><label class="fld">Delete after (days)<input id="ret" type="number" min="1" max="365"></label><button class="btn" id="purge" style="flex:none;margin-top:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete older data now</button></div><p class="mut" id="purgeMsg"></p></div>
+  <div class="deal" id="autoDel" style="margin-top:12px"></div><div class="row" style="margin-top:12px"><label class="fld">Delete after (days)<input id="ret" type="number" min="1" max="365"></label><button class="btn" id="purge" style="flex:none;margin-top:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete older data now</button></div><p class="mut" id="purgeMsg"></p></div>
   <div class="panel"><h2>Kiosk mode</h2><p class="mut">Locks a tablet to the guest screen. It returns to the welcome screen after each order and needs the staff PIN to exit.</p>
   <div class="row" style="margin-top:12px"><label class="fld">Staff PIN<input id="pin" inputmode="numeric" maxlength="6"></label><button class="btn p" id="kiosk" style="flex:none;margin-top:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Start kiosk</button></div></div></div>
 </section>
@@ -794,6 +802,12 @@ body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{disp
 .gcol{min-width:0}.pby{text-align:center;font-size:12px;color:var(--mut);margin:14px 0 4px;letter-spacing:.02em}body.kiosk .gpby{display:none}.pby a{color:inherit}
 #custt select{padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .bunp{display:flex;flex-wrap:wrap;gap:6px;min-width:330px}.bunc{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;border:1.5px solid var(--line);font-size:13px;font-weight:700;cursor:pointer;color:var(--mut)}.bunc input{width:auto;min-height:0;margin:0;accent-color:var(--brand)}.bunc.on{border-color:var(--brand);color:var(--ink);background:light-dark(#F6F3FF,#1d1747)}.ibtn.armed{background:var(--red);color:#fff;border-color:var(--red)}
+.evsec{margin:34px 0 14px;padding-top:22px;border-top:2px dashed var(--line)}.evsec h2{margin:4px 0}.evsec .mut{margin:0}
+.planrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--card);margin-bottom:8px}.planrow select{width:auto;min-width:120px;flex:none}
+.plancmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.plancmp>div{padding:12px 14px;border-radius:14px;border:1px solid var(--line)}.plancmp p{margin:8px 0 0;font-size:13px;color:var(--mut)}@media(max-width:640px){.plancmp{grid-template-columns:1fr}}
+.mtart{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0/10px 10px}
+.mtadd{border:1px solid var(--line);border-radius:16px;padding:12px 14px}.mtadd summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.mtadd summary::-webkit-details-marker{display:none}.mtadd .form{margin-top:4px}
+.btn.locked{background:var(--card);color:var(--mut);box-shadow:none;border-color:var(--line)}.pronote{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card);margin:8px 0}.pronote svg.i{flex:none;width:16px;height:16px;margin-top:2px}
 .tierb{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#EEEAFF;color:#4527D9}.tierb.pro{background:#FFA124;color:#1C1B3A}.tierb.free{background:var(--card);color:var(--mut)}
 .wheel{position:relative;width:min(100%,240px);aspect-ratio:1;margin:14px auto 10px;touch-action:none}.wheel canvas{width:100%;height:100%;border-radius:50%;cursor:crosshair;box-shadow:var(--sh2)}
 .knob{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.3);pointer-events:none}
@@ -831,6 +845,7 @@ function slots(k){const out=[];
  if(k==='k37'){const D=37,G=8,x0=(210-(4*D+3*G))/2;for(let r=0;r<6;r++)for(let c=0;c<4;c++)out.push([x0+c*(D+G)+D/2,9+r*(D+G)+D/2]);}
  if(k==='sq61'){const P=65.17,G=5,x0=(210-(2*P+G))/2;for(let r=0;r<4;r++)for(let c=0;c<2;c++)out.push([x0+c*(P+G)+P/2,5+r*(P+G)+P/2]);}
  if(k==='r70'){const P=72,d=P+4,pt=Math.sqrt(d*d-(d/2)**2),x0=(210-(d*1.5+P))/2+P/2;for(let r=0;r<4;r++){(r%2?[d/2,d*1.5]:[0,d]).forEach(x=>out.push([x0+x,6+P/2+r*pt]));}}
+ if(!out.length&&String(k).startsWith('c_')&&typeof machineFor==='function'){const mt=machineFor(k);if(mt)return gridFor({...mt,page:'a4'}).slots}
  return out}
 // Feature flags. The franchise model (many outlets, royalties) stays in the code but is hidden while off.
 const FEATURES={franchise:false};
@@ -848,11 +863,37 @@ const BUN=id=>(S.bundles||[]).find(b=>b.id===id);
 const liveBundles=()=>(S.bundles||[]).filter(b=>b.active&&b.size>0).sort((a,b)=>a.size-b.size||a.price-b.price);
 const eachL=b=>money(Math.round(b.price/b.size*100)/100);
 const biggerBundle=(b,prods)=>liveBundles().find(x=>x.size>b.size&&prods.every(p=>x.prods.includes(p)));
+// ===== Event activations: plan per business, machine templates, print PDF, 7-day photo clean-up =====
+// The online Shop (event type 'online') keeps its own behaviour; none of these rules apply to it.
+const EVENT_KEEP_DAYS=7;
+const PLAN_NAMES={free:'Free',basic:'Basic',pro:'Pro'};
+const bizPlan=oid=>(S.plans&&S.plans[oid])||(oid==='hq'?'pro':'free');
+const evPro=ev=>!!ev&&!isOnline(ev)&&bizPlan(ev.outlet)==='pro';
+const decorOK=ev=>isOnline(ev)||evPro(ev);
+const PAGES={a4:[210,297,'A4'],a3:[297,420,'A3'],letter:[215.9,279.4,'US Letter']};
+function machineFor(k){const m=S.machines||{},sp=SPECS[k];if(!sp)return null;const c=(m.custom||[]).find(x=>'c_'+x.id===k);
+ if(c)return {img:sp.print,gap:+c.gap>=0?+c.gap:2.5,margin:c.margin??8,page:c.page||'a4',custom:true};const o=(m.std||{})[k]||{};return {img:+o.img||sp.print,gap:o.gap!=null?+o.gap:2.5,margin:o.margin??8,page:o.page||'a4'}}
+function gridFor(mt){const [W,H]=PAGES[mt.page]||PAGES.a4,m=mt.margin,top=m+11,bot=m+7,cols=Math.max(1,Math.floor((W-2*m+mt.gap)/(mt.img+mt.gap))),rows=Math.max(1,Math.floor((H-top-bot+mt.gap)/(mt.img+mt.gap))),gw=cols*mt.img+(cols-1)*mt.gap,x0=(W-gw)/2,out=[];
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push([x0+c*(mt.img+mt.gap)+mt.img/2,top+r*(mt.img+mt.gap)+mt.img/2]);return {W,H,cols,rows,slots:out}}
+const ART_IMG={};
+function syncMachines(){S.machines=S.machines||{};S.machines.std=S.machines.std||{};S.machines.custom=S.machines.custom||[];
+ Object.keys(SPECS).filter(k=>k.startsWith('c_')).forEach(k=>delete SPECS[k]);for(let i=PRODUCTS.length-1;i>=0;i--)if(PRODUCTS[i].custom)PRODUCTS.splice(i,1);
+ S.machines.custom.forEach(c=>{const k='c_'+c.id,img=Math.max(10,+c.img||58),face=Math.min(img,+c.face||img),cut=Math.min(img,+c.cut||face);
+  SPECS[k]={name:c.name,shape:c.shape==='rsq'?'rsq':'circle',print:img,cut,face,safe:Math.min(face,+c.safe||Math.round(face*.9*10)/10),radius:+c.radius||4,wraps:face<img,per:gridFor({img,gap:+c.gap>=0?+c.gap:2.5,margin:8,page:'a4'}).slots.length,custom:true,artKey:c.art?k:null};
+  if(c.art&&(!ART_IMG[k]||ART_IMG[k].src!==c.art)){const im=new Image();im.onload=()=>{try{if(typeof edc!=='undefined'&&edc&&g&&g.img)draw()}catch(e){}};im.src=c.art;ART_IMG[k]=im}
+  PRODUCTS.push({id:k,name:c.name,spec:k,price:Math.max(0,+c.price||0),sub:`${face} mm · custom`,custom:true,outlet:c.outlet})})}
+function drawArt(ctx,sp,cx,cy,s){const im=sp&&sp.artKey&&ART_IMG[sp.artKey];if(!im||!im.complete||!im.naturalWidth)return;const w=sp.print*s;ctx.save();ctx.beginPath();shapePath(ctx,sp,sp.print,cx,cy,s);ctx.clip();ctx.drawImage(im,cx-w/2,cy-w/2,w,w);ctx.restore()}
+// 7-day photo clean-up: counted from the end of the event (Singapore time), or from the order for walk-ins.
+function evEndsAt(ev){if(!ev||ev.walkin||!ev.date)return null;const d=ev.dateTo&&ev.dateTo>=ev.date?ev.dateTo:ev.date;const t=new Date(`${d}T${ev.end||'23:59'}:00+08:00`);return isNaN(t)?null:t.getTime()}
+function photoExpiry(o){const ev=evOf(o.event);if(!o||isOnline(ev)||(!ev&&o.fulfil))return null;const end=evEndsAt(ev),base=Math.max(end||0,o.t||0);return base+EVENT_KEEP_DAYS*864e5}
+const fmtDay=t=>new Date(t).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'});
+const keepNote=ev=>ev&&!ev.walkin&&ev.date?`Your photo is kept for ${EVENT_KEEP_DAYS} days after this event ends, then deleted automatically.`:`Your photo is kept for ${EVENT_KEEP_DAYS} days after your order, then deleted automatically.`;
+function purgeExpiredEvents(){if(CLOUD&&CLOUD.on)return 0;const now=Date.now();let n=0;S.orders.forEach(o=>{const x=photoExpiry(o);if(x&&x<now&&!o.purged){o.items.forEach(i=>{i.img=null});o.phone='';o.purged=true;o.purgedAt=now;n++}});if(n)save();return n}
 let S={outlets:[{id:'hq',code:'HQ',name:'Custominations HQ',domain:'live.custominations.sg',royalty:0,staff:2,prices:{}},{id:'east',code:'EST',name:'Sample franchisee',domain:'east.yourbrand.sg',royalty:6,staff:1,prices:{key:9}}],
  events:[{id:'e2',outlet:'hq',code:'E02',type:'station',name:'Sample: ABC Bank Dinner & Dance',date:new Date().toLocaleDateString('en-CA'),start:'18:00',end:'20:00',venue:'Sample venue, Ballroom 2',details:'Sample event. Set up by 5 pm. Banner with client logo.',client:'ABC Bank HR (sample)',contact:'Sample contact',hours:2,comp:150,perGuest:0,capture:'both',mode:'comp',dmin:0,doff:0,guestDecor:true,banner:false,design:null},
  {id:'e1',outlet:'hq',code:'E01',type:'bazaar',venue:'Sample: Community Club atrium',start:'10:00',end:'16:00',details:'',name:'Sample: Community Family Day',date:new Date().toLocaleDateString('en-CA'),mode:'both',claim:'FAMILY26',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null}],
- orders:[],sheets:[],enquiries:[],bundles:defBundles(),pin:'1234',retention:30,cur:'hq',ev:{hq:'auto'},v9:1};
-ensureWalkins();
+ orders:[],sheets:[],enquiries:[],bundles:defBundles(),plans:{hq:'pro',east:'free'},machines:{std:{},custom:[]},pin:'1234',retention:30,cur:'hq',ev:{hq:'auto'},v9:1};
+ensureWalkins();syncMachines();
 const DB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('clk',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
  async get(){const d=await this.open();return new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})},
  async put(v){const d=await this.open();d.transaction('kv','readwrite').objectStore('kv').put(v,'state')}};
@@ -865,12 +906,13 @@ const evOf=id=>S.events.find(e=>e.id===id);
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
 function ensureWalkins(){S.outlets.forEach(o=>{if(!S.events.find(e=>e.outlet===o.id&&e.walkin))S.events.unshift({id:'w-'+o.id,outlet:o.id,code:'W',type:'bazaar',walkin:true,name:'Walk-in shop',date:'',start:'',end:'',venue:'',details:'Used automatically whenever no event is running.',mode:'booth',claim:'',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null,products:null})});
  const o0=S.outlets[0];if(o0&&!S.events.find(e=>e.type==='online'))S.events.push({id:'online',outlet:o0.id,code:'ON',type:'online',name:'Online shop',date:'',start:'',end:'',venue:'',details:'Orders from the Shop page on the website. Paid by PayNow, then collected or delivered.',mode:'paynow',guestDecor:true,banner:false,design:null,products:null})}
-function liveEvent(oid){const now=new Date(),evs=S.events.filter(e=>e.outlet===oid&&!e.walkin&&e.date===todayStr());
- const at=(e,t,off)=>{if(!t)return null;const [h,m]=t.split(':').map(Number),d=new Date(e.date+'T00:00');d.setHours(h,m+off,0,0);return d};
+function liveEvent(oid){const now=new Date(),td=todayStr(),evs=S.events.filter(e=>e.outlet===oid&&!e.walkin&&e.date&&e.date<=td&&td<=(e.dateTo&&e.dateTo>e.date?e.dateTo:e.date));
+ const at=(e,t,off)=>{if(!t)return null;const [h,m]=t.split(':').map(Number),d=new Date(td+'T00:00');d.setHours(h,m+off,0,0);return d};
  const live=evs.find(e=>{const a=at(e,e.start,-30),b=at(e,e.end,60);return a&&b?now>=a&&now<=b:!e.start});
  return live||S.events.find(e=>e.outlet===oid&&e.walkin)||null}
 const curEv=()=>{const v=S.ev[S.cur];return (v&&v!=='auto'&&evOf(v))||liveEvent(S.cur)};
-const prodOn=(ev,p)=>!ev||!Array.isArray(ev.products)||ev.products.includes(p.id);
+const prodOn=(ev,p)=>{if(p.custom&&!(ev&&ev.outlet===p.outlet&&evPro(ev)))return false;return !ev||!Array.isArray(ev.products)||ev.products.includes(p.id)};
+const evProdList=oid=>PRODUCTS.filter(p=>!p.custom||p.outlet===oid);
 const price=(p,o=outlet())=>o.prices[p.id]??p.price;
 const fmtT=t=>new Date(t).toLocaleString('en-SG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function toast(m,ic='check'){const t=$('#toast');t.innerHTML=I(ic)+'<span></span>';t.lastChild.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2800)}
@@ -885,7 +927,7 @@ const isStation=ev=>!!(ev&&ev.type==='station');const isOnline=ev=>!!(ev&&ev.typ
 const evPieces=ev=>(CLOUD&&CLOUD.on&&!CLOUD.me)?CLOUD.evPieces(ev):S.orders.filter(o=>o.event===ev.id).reduce((s,o)=>s+pcsCount(o),0);
 const compLeft=ev=>Math.max(0,(ev.comp||0)-evPieces(ev));
 const MINE={k:'clk_mine',mem:[],get(){try{return JSON.parse(localStorage.getItem(this.k)||'[]')}catch(e){return this.mem}},add(id){const a=this.get();if(!a.includes(id)){a.push(id);try{localStorage.setItem(this.k,JSON.stringify(a))}catch(e){this.mem=a}}}};
-const evWhen=ev=>[ev.date,ev.start&&ev.end?`${ev.start}–${ev.end}`:''].filter(Boolean).join(' · ');
+const evWhen=ev=>[ev.date&&ev.dateTo&&ev.dateTo>ev.date?`${ev.date} to ${ev.dateTo}`:ev.date,ev.start&&ev.end?`${ev.start}–${ev.end}`:''].filter(Boolean).join(' · ');
 function shapePath(ctx,sp,size,cx,cy,s){const r=size/2*s;
  if(sp.shape==='circle'){ctx.moveTo(cx+r,cy);ctx.arc(cx,cy,r,0,Math.PI*2);return}
  const rad=sp.radius*size/sp.print*s,x=cx-r,y=cy-r,w=2*r;ctx.moveTo(x+rad,y);ctx.arcTo(x+w,y,x+w,y+w,rad);ctx.arcTo(x+w,y+w,x,y+w,rad);ctx.arcTo(x,y+w,x,y,rad);ctx.arcTo(x,y,x+w,y,rad);ctx.closePath()}
@@ -1232,7 +1274,7 @@ const gSteps=()=>bmode()?BSTEPS:STEPS;
 function step(s,dir='fwd'){g.step=s;g.dir=dir;renderGuest();const ph=$('#phone');if(ph&&ph.getBoundingClientRect().top<0)ph.scrollIntoView({block:'start'})}
 const E=320;let edc;
 const spNow=()=>SPECS[PROD(g.prod).spec];
-const gDesign=()=>g.design!==undefined&&g.design!==null?g.design:designFor(curEv());
+const gDesign=()=>{const ev=curEv();if(!decorOK(ev))return null;return g.design!==undefined&&g.design!==null?g.design:designFor(ev)};
 hooks.add(()=>{if(edc&&document.body.contains(edc)&&g.img)draw()});
 function guestPay(ev){if(!ev)return 'booth';if(isStation(ev))return 'comp';if(isOnline(ev))return 'paynow';return g.pay||(ev.mode==='prepaid'?'prepaid':'booth')}
 const pl=p=>isStation(curEv())?'Free':money(price(p));const totL=t=>t.pay==='booth'?money(t.total):PAYL[t.pay];
@@ -1251,8 +1293,8 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
   <h1 class="gt" style="font-size:30px">Turn your photo into a keepsake</h1><p class="gs">Made right here in minutes. No app, no sign-up.</p>
   <div class="how"><div>${I('camera')}Pick a photo</div><div>${I('spark')}Make it yours</div><div>${I('heart')}Collect it</div></div></div>`;
   foot=`<button class="btn p" id="gNext">Start ${I('right')}</button>`}
- if(g.step==='item'){const ons=PRODUCTS.filter(p=>prodOn(ev,p));if(g.prod&&!prodOn(ev,PROD(g.prod)))g.prod=null;if(ons.length===1)g.prod=ons[0].id;
-  body=`${g.staff?'':`<div class="gbrand"><img src="${LOGO}" alt="Snavvo"></div>`}<h2 class="gt">What would you like?</h2><p class="gs">${ev&&!ev.walkin?`<b>${esc(ev.name)}</b> · `:''}${ons.length===1?`This event offers the <b>${esc(ons[0].name)}</b>. Tap Next to add your photo.`:ons.length<PRODUCTS.length?'Available at this event. You can add more later.':'Pick one to start. You can add more later.'}</p><div class="prods">${PRODUCTS.map((p,i)=>{const on=prodOn(ev,p);return `<button class="prod${on?'':' off'}" data-p="${p.id}" aria-pressed="${g.prod===p.id}" ${on?'':'disabled aria-disabled="true"'} style="animation-delay:${i*50}ms"><span class="tick">${I('check')}</span><span class="pr">${on?pl(p):'Not available'}</span><div class="art">${shapeArt(SPECS[p.spec])}</div><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></button>`}).join('')}</div>`;
+ if(g.step==='item'){const LIST=PRODUCTS.filter(p=>!p.custom||(ev&&p.outlet===ev.outlet&&evPro(ev))),ons=LIST.filter(p=>prodOn(ev,p));if(g.prod&&!prodOn(ev,PROD(g.prod)))g.prod=null;if(ons.length===1)g.prod=ons[0].id;
+  body=`${g.staff?'':`<div class="gbrand"><img src="${LOGO}" alt="Snavvo"></div>`}<h2 class="gt">What would you like?</h2><p class="gs">${ev&&!ev.walkin?`<b>${esc(ev.name)}</b> · `:''}${ons.length===1?`This event offers the <b>${esc(ons[0].name)}</b>. Tap Next to add your photo.`:ons.length<LIST.length?'Available at this event. You can add more later.':'Pick one to start. You can add more later.'}</p><div class="prods">${LIST.map((p,i)=>{const on=prodOn(ev,p);return `<button class="prod${on?'':' off'}" data-p="${p.id}" aria-pressed="${g.prod===p.id}" ${on?'':'disabled aria-disabled="true"'} style="animation-delay:${i*50}ms"><span class="tick">${I('check')}</span><span class="pr">${on?pl(p):'Not available'}</span><div class="art">${shapeArt(SPECS[p.spec])}</div><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></button>`}).join('')}</div>`;
   foot=`<button class="btn p" id="gNext" ${g.prod?'':'disabled'}>Next: add photo ${I('right')}</button>`}
  if(g.step==='bundle'){const n=g.cart.length,full=n>=B.size,ons=PRODUCTS.filter(p=>B.prods.includes(p.id)&&prodOn(ev,p));if(!g.prod||!ons.find(p=>p.id===g.prod))g.prod=ons[0]?ons[0].id:null;
   const last=g.lastSlot!=null&&g.cart[g.lastSlot]?g.cart[g.lastSlot]:null,smaller=!full&&n?liveBundles().find(x=>x.size===n&&x.id!==B.id&&g.cart.every(c=>x.prods.includes(c.prod))):null,up=biggerBundle(B,g.cart.map(c=>c.prod));
@@ -1269,8 +1311,8 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
  if(g.step==='photo'){const p=PROD(g.prod);
   body=`<h2 class="gt">${g.img?'Position your photo':'Add your photo'}</h2><p class="gs">${esc(p.name)} · ${bm?`Photo ${g.cart.length+1} of ${B.size} in your ${esc(B.name)}`:pl(p)}</p>`+(g.img?`<div class="ed" id="ed"><canvas id="edc"></canvas></div><div class="edbar"><button class="ibtn" id="zo" aria-label="Zoom out">${I('minus')}</button><input type="range" id="zoom" min="1" max="4" step="0.01" aria-label="Zoom"><button class="ibtn" id="zi" aria-label="Zoom in">${I('plus')}</button><button class="ibtn" id="rot" aria-label="Rotate">${I('rotate')}</button><button class="ibtn" id="chg" aria-label="Change photo">${I('image')}</button></div>
    <div class="hint"><i></i>Keep faces inside the red line</div><div class="qa" id="qa"></div><div class="bctl" id="bctl"></div><p class="mut" style="margin:4px 0 0">Drag to move · pinch or slide to zoom${spNow().wraps?' · the pale edge wraps round the back':''}</p>
-   ${ev&&ev.guestDecor!==false?`<button class="deco" id="deco">${I('spark')}More: border, stickers, emoji, logo</button>`:''}`
-   :`<label class="drop"><span class="big">${I('camera')}</span><b>Take or choose a photo</b><span>From your camera or gallery</span><input type="file" accept="image/*" id="file"></label><p class="mut" style="text-align:center;margin:14px 0 6px">We check every photo for you:</p><div class="tips"><span class="chip">${I('spark')}Lighting</span><span class="chip">${I('zoom')}Sharpness</span><span class="chip">${I('image')}Print quality</span></div>`);
+   ${ev&&ev.guestDecor!==false&&decorOK(ev)?`<button class="deco" id="deco">${I('spark')}More: border, stickers, emoji, logo</button>`:''}`
+   :`<label class="drop"><span class="big">${I('camera')}</span><b>Take or choose a photo</b><span>From your camera or gallery</span><input type="file" accept="image/*" id="file"></label><p class="mut" style="text-align:center;margin:14px 0 6px">We check every photo for you:</p><div class="tips"><span class="chip">${I('spark')}Lighting</span><span class="chip">${I('zoom')}Sharpness</span><span class="chip">${I('image')}Print quality</span></div>${!isOnline(ev)?`<p class="keepnote">${I('lock')}<span>${keepNote(ev)}</span></p>`:''}`);
   foot=`<button class="btn p" id="gNext" ${g.img?'':'disabled'}>${I('cart')}${bm?'Add to my bundle':'Add to my order'}</button>`}
  if(g.step==='review'){const need=ev&&ev.dmin>0&&t.pay==='booth'?Math.max(0,ev.dmin-t.pcs):null;const modes=ev?(ev.mode==='both'?['booth','prepaid']:[ev.mode]):['booth'];
   body=bm?`<h2 class="gt">Review and place order</h2><p class="gs">${esc(B.name)} · ${t.pcs} of ${B.size} keepsakes</p><div class="bsum"><div class="bthumbs">${g.cart.map(c=>`<img src="${c.img}" alt="" style="${clipStyle(SPECS[c.spec])}">`).join('')}</div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span><b>${esc(B.name)}</b><span class="mut" style="display:block">${B.size} keepsake${B.size>1?'s':''} · ${eachL(B)} each</span></span><b style="font-size:20px;flex:none">${money(B.price)}</b></div></div>
@@ -1289,7 +1331,7 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
   body+=`<h3 style="margin:22px 0 8px">Your details</h3><p class="mut" style="margin:-4px 0 10px">So we can call you when it's ready.</p><div class="row"><label class="fld">Name<input id="nm" value="${esc(g.name)}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Your name"></label><label class="fld">Mobile<input id="mb" type="tel" value="${esc(g.phone)}" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="8123 4567"></label></div>
   ${isStation(ev)?`<div class="deal got" style="margin-top:18px">${I('heart')} These keepsakes are complimentary${ev.client?', courtesy of '+esc(ev.client):''}.</div>`:`<h3 style="margin:20px 0 10px">How would you like to pay?</h3><div class="paycards">${modes.map(m=>`<button class="pay" data-pay="${m}" aria-pressed="${t.pay===m}"><span class="ic">${I(m==='booth'?'money':'tag')}</span><span><b>${m==='booth'?'Pay at the booth':'Prepaid by organiser'}</b><small>${m==='booth'?'Cash or PayNow when your number is called':'Enter your event claim code'}</small></span><span class="rd"></span></button>`).join('')}</div>`}
   ${t.pay==='prepaid'?`<label class="fld" style="margin-top:12px">Claim code<input id="cc" value="${esc(g.code)}" autocapitalize="characters" placeholder="From your invitation"></label><p class="mut">Covers up to ${ev.quota} piece${ev.quota>1?'s':''} per guest.</p>`:''}
-  ${g.staff?`<p class="mut" style="margin-top:14px">${I('check')} Staff capture: consent is collected at the booth. Name is optional.</p>`:`<label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photo, name and mobile number are used only to make and hand over my keepsake${isStation(ev)?', and that a copy of my keepsake photo is shared with the event organiser as a record of the event':''}. They are deleted within ${S.retention||30} days.</span></label>`}<p class="err" id="ferr"></p>`;
+  ${g.staff?`<p class="mut" style="margin-top:14px">${I('check')} Staff capture: consent is collected at the booth. Name is optional.</p>`:`<label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photo, name and mobile number are used only to make and hand over my keepsake${isStation(ev)?', and that a copy of my keepsake photo is shared with the event organiser as a record of the event':''}. Photos are deleted automatically ${EVENT_KEEP_DAYS} days after ${ev&&!ev.walkin&&ev.date?'the event ends':'your order'}.</span></label>`}<p class="err" id="ferr"></p>`;
   foot=`<div class="tot"><span class="mut">Total</span><b>${totL(t)}</b></div><button class="btn p" id="gNext" ${g.cart.length?'':'disabled'}>${I('check')}Place order</button>`}}
  ph.innerHTML=head+`<div class="gbody ${g.dir}">${body}</div><div class="gfoot">${foot}</div>`;
  const bk=$('#gBack');if(bk)bk.onclick=()=>{if(bm){if(g.step==='bundle'){saveCart();location.hash='shop';return}if(g.step==='photo'&&g.img){g.img=null;return renderGuest()}return step('bundle','back')}const i=STEPS.indexOf(g.step);if(i===0&&document.body.classList.contains('fromsite')){location.hash=document.body.classList.contains('online')?'shop':'home';return}if(g.step==='photo'&&!g.img&&document.body.classList.contains('online')&&!g.cart.length){location.hash='shop';return}if(g.step==='photo'&&g.img){g.img=null;return renderGuest()}if(g.step==='review')return step('item','back');step(i<=0?'welcome':STEPS[i-1],'back')};
@@ -1323,7 +1365,7 @@ function renderDone(){const od=S.orders.find(x=>x.id===g.done),ph=$('#phone');if
  const rd=od.status==='ready';if(g.lastSt&&g.lastSt!==od.status&&rd)readyAlert(od);g.lastSt=od.status;
  ph.innerHTML=`<div class="gbody" style="padding-top:20px">${rd?`<div class="readyhd">${I('check')}<b>Ready for pickup!</b><span>Come to the booth and show this screen</span></div>`:`<div style="text-align:center"><span class="chip st-ready">${I('check')}Order placed</span></div>`}
  <div class="ticket${rd?' ready':''}"><div class="ref">${rd?'Collect with number':'Your queue number'}</div><div class="qno">#${pad(od.no)}</div><div class="ref">${esc(od.name)} · ${pcsCount(od)} keepsake${pcsCount(od)>1?'s':''}</div><hr><div class="ref">Order ${esc(od.ref)}</div></div>
- <div class="track">${['Received','Printing','Ready','Collected'].map((l,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'now':''}"><span class="dot">${i<=idx?I('check'):''}</span>${l}</div>`).join('')}</div>
+ ${(()=>{const x=photoExpiry(od);return x?`<p class="keepnote" style="justify-content:center;margin:4px 0 10px">${I('lock')}<span>Your photo is deleted automatically on ${fmtDay(x)}.</span></p>`:''})()}<div class="track">${['Received','Printing','Ready','Collected'].map((l,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'now':''}"><span class="dot">${i<=idx?I('check'):''}</span>${l}</div>`).join('')}</div>
  <p style="text-align:center;margin:14px 6px">${od.status==='ready'?`<b>Your keepsake${pcsCount(od)>1?'s are':' is'} ready.</b>${od.pay==='booth'&&!od.paid?` Please pay <b>${money(od.total)}</b> when you collect.`:''}`:od.status==='collected'?'Collected. Enjoy your keepsake!':od.pay==='booth'&&!od.paid?`Please pay <b>${money(od.total)}</b> at the booth when we call <b>#${pad(od.no)}</b>.`:'We will call your number when it is ready. This screen updates by itself.'}</p></div>
  <div class="gfoot">${g.staff?'':`<button class="btn" id="tomine" style="flex:none">${I('cart')}My orders</button>`}<button class="btn p" id="again">${I(g.staff?'camera':'plus')}${g.staff?'Next photo':'Start a new order'}</button></div>`;
  $('#again').onclick=()=>{resetGuest();step('item')};const tm=$('#tomine');if(tm)tm.onclick=()=>step('mine','back')}
@@ -1383,7 +1425,7 @@ function renderQA(){const box=$('#qa');if(!box||!g.qa)return;const q=g.adjQa||g.
   b.disabled=true;setTimeout(()=>{g.img=processImg(g.orig,g.adj);g.adjQa=(g.adj.auto||g.adj.bright||g.adj.sharp)?analyse(g.img):null;draw();renderQA()},20)});updRes()}
 const BSW=['#5B3DF5','#1f3a68','#c0392b','#e2432f','#d4a017','#f06292','#2e7d32','#111111','#ffffff'];
 const bText=d=>d.items.find(i=>i.kind==='text'&&(i.y>.7||i.y<.3));
-function bannerCtl(){const box=$('#bctl');if(!box)return;const d=gDesign(),on=!!(d&&d.layout==='banner'),t=on&&bText(d);
+function bannerCtl(){const box=$('#bctl');if(!box)return;if(!decorOK(curEv())){box.innerHTML='';return}const d=gDesign(),on=!!(d&&d.layout==='banner'),t=on&&bText(d);
  box.innerHTML=`<label class="tog" style="margin:14px 0 8px"><input type="checkbox" id="bOn" ${on?'checked':''}><b>Add a banner</b><span class="mut" style="font-weight:400">optional</span></label>
  ${on?`<div class="bpanel"><label class="fld">Banner text<input id="bTx" value="${esc(t?t.text:'')}" maxlength="40" placeholder="e.g. Birthday 2026" enterkeyhint="done"></label>
  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><div class="seg" style="flex:none"><button data-bp="top" aria-pressed="${d.pos==='top'}">Top</button><button data-bp="bottom" aria-pressed="${d.pos!=='top'}">Bottom</button></div>
@@ -1399,13 +1441,13 @@ function bannerCtl(){const box=$('#bctl');if(!box)return;const d=gDesign(),on=!!
 function zoomBy(f){g.ox=E/2+(g.ox-E/2)*f;g.oy=E/2+(g.oy-E/2)*f;g.z*=f;const zr=$('#zoom');if(zr)zr.value=(Math.max(g.z,cover())/cover()).toFixed(2)}
 function drawPhoto(ctx,k){const w=g.img.width*g.z*k,h=g.img.height*g.z*k;ctx.drawImage(g.img,g.ox*k-w/2,g.oy*k-h/2,w,h)}
 function draw(){const sp=spNow(),ctx=edc.getContext('2d'),dpr=edc.width/E,s=E/sp.print;
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,E,E);drawPhoto(ctx,1);renderDesign(ctx,sp,gDesign(),E/2,E/2,s);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,E,E);drawPhoto(ctx,1);renderDesign(ctx,sp,gDesign(),E/2,E/2,s);drawArt(ctx,sp,E/2,E/2,s);
  ctx.beginPath();ctx.rect(0,0,E,E);shapePath(ctx,sp,sp.print,E/2,E/2,s);ctx.fillStyle='rgba(28,27,58,.86)';ctx.fill('evenodd');
  if(sp.face<sp.print){ctx.beginPath();shapePath(ctx,sp,sp.print,E/2,E/2,s);shapePath(ctx,sp,sp.face,E/2,E/2,s);ctx.fillStyle='rgba(255,255,255,.38)';ctx.fill('evenodd')}
  ctx.beginPath();shapePath(ctx,sp,sp.safe,E/2,E/2,s);ctx.setLineDash([7,5]);ctx.lineWidth=2.5;ctx.strokeStyle='#e2432f';ctx.stroke();ctx.setLineDash([]);
  g.dpi=(E/g.z)/(sp.print/25.4);updRes()}
 function addToCart(){if(!g.img)return;if(bmode()&&g.cart.length>=BUN(g.bundle).size)return upsell(addToCart);const sp=spNow(),O=Math.round(sp.print/25.4*300),c=document.createElement('canvas');c.width=c.height=O;
- const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,O,O);x.save();x.beginPath();shapePath(x,sp,sp.print,O/2,O/2,O/sp.print);x.clip();drawPhoto(x,O/E);x.restore();renderDesign(x,sp,gDesign(),O/2,O/2,O/sp.print);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,O,O);x.save();x.beginPath();shapePath(x,sp,sp.print,O/2,O/2,O/sp.print);x.clip();drawPhoto(x,O/E);x.restore();renderDesign(x,sp,gDesign(),O/2,O/2,O/sp.print);drawArt(x,sp,O/2,O/2,O/sp.print);
  buzz(20);g.cart.push({prod:g.prod,spec:PROD(g.prod).spec,qty:1,img:c.toDataURL('image/jpeg',.9)});g.img=null;
  if(bmode()){const b=BUN(g.bundle);g.lastSlot=g.cart.length-1;saveCart();return step('bundle')}
  toast('Added to your order','cart');step('review')}
@@ -1509,15 +1551,38 @@ function renderOrders(){const evs=S.events.filter(e=>e.outlet===S.cur),fe=$('#fE
  const by={};list.forEach(o=>o.items.forEach(i=>{by[i.pname]=by[i.pname]||{n:0,r:0};by[i.pname].n+=i.qty;by[i.pname].r+=o.pay!=='booth'?0:i.unit*i.qty}));const mx=Math.max(1,...Object.values(by).map(v=>v.n));
  $('#byprod').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div><span>${esc(k)}</span><span class="tr"><span style="width:${v.n/mx*100}%"></span></span><span class="n">${v.n} pcs · ${money(v.r)}</span></div>`).join(''):'<p class="mut">No sales yet.</p>'}
 ['#q','#fEv','#fSt'].forEach(s=>$(s).addEventListener('input',renderOrders));
+// Print-ready PDF for one event order. Each keepsake is placed at its machine template's image size,
+// with the template's gap between images (2–3 mm makes cutting easy) and a thin cut guide.
+const pdfTxt=t=>String(t||'').replace(/[^\x20-\x7E]/g,'').trim();
+async function orderPdf(o){const J=window.jspdf;if(!J){toast('PDF library did not load. Check your connection.','x');return false}
+ if(o.purged){toast(`This order's photos were deleted after ${EVENT_KEEP_DAYS} days.`,'x');return false}
+ if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs([o])}
+ const pcs=pieceCodes(o);if(pcs.some(p=>!p.it.img)){toast('Some photos could not be loaded. Try again in a moment.','x');return false}
+ const ev=evOf(o.event),groups={};pcs.forEach(p=>(groups[p.it.spec]=groups[p.it.spec]||[]).push(p));
+ let doc=null,pageNo=0;const total=Object.entries(groups).reduce((n,[k,l])=>n+Math.ceil(l.length/gridFor(machineFor(k)).slots.length),0),marks=[];
+ for(const [k,list] of Object.entries(groups)){const sp=SPECS[k],mt=machineFor(k),gr=gridFor(mt),per=gr.slots.length,sc=mt.img/sp.print,P=mt.img;
+  for(let pg=0;pg*per<list.length;pg++){pageNo++;const fmt=[gr.W,gr.H];if(!doc)doc=new J.jsPDF({unit:'mm',format:fmt,orientation:'portrait'});else doc.addPage(fmt,'portrait');
+   doc.setTextColor(30);doc.setFontSize(10);doc.text(pdfTxt(`${o.ref}  |  ${o.name}  |  ${pcsCount(o)} keepsake${pcsCount(o)>1?'s':''}`),mt.margin,mt.margin+3);
+   doc.setFontSize(7);doc.setTextColor(110);doc.text(pdfTxt(`${ev?ev.name+'  |  ':''}${sp.name}  |  image ${P} mm  |  gap ${mt.gap} mm  |  page ${pageNo} of ${total}`),mt.margin,mt.margin+7.5);
+   list.slice(pg*per,(pg+1)*per).forEach((pc,i)=>{const [cx,cy]=gr.slots[i];
+    doc.saveGraphicsState();if(sp.shape==='circle')doc.circle(cx,cy,P/2,null);else doc.roundedRect(cx-P/2,cy-P/2,P,P,sp.radius*sc,sp.radius*sc,null);doc.clip();doc.discardPath();
+    doc.addImage(pc.it.img,/^data:image\/png/.test(pc.it.img)?'PNG':'JPEG',cx-P/2,cy-P/2,P,P);doc.restoreGraphicsState();
+    const C=sp.cut*sc;doc.setDrawColor(150);doc.setLineWidth(.12);if(sp.shape==='circle')doc.circle(cx,cy,C/2,'S');else{const r=sp.radius*C/sp.print;doc.roundedRect(cx-C/2,cy-C/2,C,C,r,r,'S')}
+    marks.push([pc.code,`${o.ref} PDF p${pageNo} #${i+1}`])});
+   doc.setFontSize(6.5);doc.setTextColor(120);doc.text(pdfTxt(`Print at 100% / Actual size (no scaling). Thin grey lines are cut guides.  |  Snavvo`),mt.margin,gr.H-mt.margin+2)}}
+ if(!doc)return false;const ok=await download(`${o.ref}_print.pdf`,doc.output('blob'));if(!ok)return false;
+ marks.forEach(([c,l])=>{o.printed[c]=l});if(o.status==='new')o.status='printing';save();renderAll();toast(`${o.ref}: print-ready PDF saved.`,'printer');return true}
 function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
  $('#dIn').innerHTML=`<div class="row" style="justify-content:space-between;align-items:start"><div style="flex:1"><span class="kicker">Order</span><h2 style="font-size:26px">${esc(o.ref)}</h2></div><button class="ibtn" id="dClose" aria-label="Close" style="flex:none">${I('x')}</button></div>
  <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:6px"><span class="chip st-${o.status}" style="flex:none">${STL[o.status]}</span><span class="chip" style="flex:none">Queue #${pad(o.no)}</span><span class="chip" style="flex:none">${fmtT(o.t)}</span></div>
- <div class="panel" style="box-shadow:none;background:var(--card);border:0"><b>${esc(o.name)}</b> · ${esc(o.phone||'no mobile')}<div class="mut">${esc(ev?ev.name:'No event')} · consent given</div>${o.email?`<div>${I('mail')} ${esc(o.email)}</div>`:''}${o.bundle?`<div style="margin-top:4px">${I('tag')} <b>${esc(o.bundle.name)}</b> bundle · ${o.bundle.size} for ${money(o.bundle.price)}</div>`:''}${o.fulfil?`<div style="margin-top:4px"><b>${o.fulfil.method==='delivery'?'Delivery':'Self-collect'}</b>${o.fulfil.method==='delivery'?` · ${esc(o.fulfil.address)} ${esc(o.fulfil.postal)}`:''}</div>`:''}<div style="margin-top:6px">${o.pay!=='booth'&&o.pay!=='paynow'?PAYL[o.pay]:`Subtotal ${money(o.sub)}${o.deal?` · deal −${money(o.deal)}`:''} · <b>${money(o.total)}</b> ${o.paid?'paid':'unpaid'}`}</div></div>
+ <div class="panel" style="box-shadow:none;background:var(--card);border:0"><b>${esc(o.name)}</b> · ${esc(o.phone||'no mobile')}<div class="mut">${esc(ev?ev.name:'No event')} · consent given</div>${(()=>{const x=photoExpiry(o);return o.purged?`<div class="mut">${I('trash')} Photos deleted${o.purgedAt?' on '+fmtDay(o.purgedAt):''}</div>`:x?`<div class="mut">${I('lock')} Photos auto-delete on ${fmtDay(x)}</div>`:''})()}${o.email?`<div>${I('mail')} ${esc(o.email)}</div>`:''}${o.bundle?`<div style="margin-top:4px">${I('tag')} <b>${esc(o.bundle.name)}</b> bundle · ${o.bundle.size} for ${money(o.bundle.price)}</div>`:''}${o.fulfil?`<div style="margin-top:4px"><b>${o.fulfil.method==='delivery'?'Delivery':'Self-collect'}</b>${o.fulfil.method==='delivery'?` · ${esc(o.fulfil.address)} ${esc(o.fulfil.postal)}`:''}</div>`:''}<div style="margin-top:6px">${o.pay!=='booth'&&o.pay!=='paynow'?PAYL[o.pay]:`Subtotal ${money(o.sub)}${o.deal?` · deal −${money(o.deal)}`:''} · <b>${money(o.total)}</b> ${o.paid?'paid':'unpaid'}`}</div></div>
+ ${!isOnline(ev)&&!o.purged?`<button class="btn p block" id="dPdf" style="margin-top:14px">${I('printer')}Print-ready PDF for this order</button><p class="mut" style="margin:6px 0 0;font-size:13px">Laid out with the gap and image size from Settings → Machine templates.</p>`:''}
  <h3 style="margin-top:18px">Pieces</h3><div class="pcs">${pieceCodes(o).map(p=>`<div class="pc"><img src="${p.it.img||BLANK}" alt="" style="${clipStyle(SPECS[p.it.spec])}"><code>${esc(p.code)}</code><div>${esc(p.it.pname)}</div><div class="mut">${o.printed[p.code]?'Sheet '+esc(o.printed[p.code]):'Not printed yet'}</div>${o.printed[p.code]?`<button class="btn sm" data-re="${esc(p.code)}" style="margin-top:6px">${I('rotate')}Reprint</button>`:''}</div>`).join('')}</div>
  <h3>Status</h3><div class="seg" style="margin:8px 0 12px">${['new','printing','ready','collected'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${STL[s]}</button>`).join('')}</div>${o.pay==='booth'||o.pay==='paynow'?`<button class="btn" data-pd>${I('money')}${o.paid?'Mark unpaid':'Mark paid'}</button>`:''}`;
  $('#drawer').classList.add('on');$('#dClose').onclick=()=>$('#drawer').classList.remove('on');
  $$('#dIn [data-s]').forEach(b=>b.onclick=()=>{o.status=b.dataset.s;save();renderAll();openDrawer(id)});
  const pd=$('#dIn [data-pd]');if(pd)pd.onclick=()=>{o.paid=!o.paid;save();renderAll();openDrawer(id)};
+ const dp=$('#dPdf');if(dp)dp.onclick=async()=>{dp.disabled=true;try{await orderPdf(o)}finally{if(dp.isConnected)dp.disabled=false}openDrawer(id)};
  $$('#dIn [data-re]').forEach(b=>b.onclick=()=>{delete o.printed[b.dataset.re];if(o.status!=='new')o.status='new';save();renderAll();openDrawer(id);toast(b.dataset.re+' is back in the print queue.','printer')})}
 $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
 $('#csv').onclick=()=>{const rows=[['piece_code','order_ref','queue_no','event','guest','mobile','product','spec','sheet','payment','paid','status','time']];
@@ -1553,11 +1618,12 @@ let evType='bazaar';function setType(t){evType=t;$$('[data-ty]').forEach(b=>b.se
 $$('[data-ty]').forEach(b=>b.onclick=()=>setType(b.dataset.ty));
 const hrs=()=>{const [a,b]=[$('#eStart').value,$('#eEnd').value].map(v=>{const [h,m]=(v||'0:0').split(':').map(Number);return h+m/60});return b>a?Math.round((b-a)*2)/2:0};
 ['#eStart','#eEnd'].forEach(k=>$(k).addEventListener('change',()=>{const h=hrs();if(h)$('#eHours').value=h}));
-let evProds=null;function renderProdTog(){$('#eProds').innerHTML=PRODUCTS.map(p=>{const on=!evProds||evProds.includes(p.id);return `<label class="pt ${on?'on':''}"><span class="art">${shapeArt(SPECS[p.spec],40)}</span><span><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span><span class="tog" style="margin:0"><input type="checkbox" data-ep="${p.id}" ${on?'checked':''} aria-label="${esc(p.name)} available"></span></label>`}).join('');
- $$('[data-ep]').forEach(c=>c.onchange=()=>{const cur=evProds||PRODUCTS.map(p=>p.id);let nx=c.checked?[...new Set([...cur,c.dataset.ep])]:cur.filter(x=>x!==c.dataset.ep);if(!nx.length){c.checked=true;toast('Keep at least one product switched on.','x');return}evProds=nx.length===PRODUCTS.length?null:PRODUCTS.map(p=>p.id).filter(x=>nx.includes(x));renderProdTog()})}
+let evProds=null;function renderProdTog(){const PL=evProdList(S.cur);$('#eProds').innerHTML=PL.map(p=>{const on=!evProds||evProds.includes(p.id);return `<label class="pt ${on?'on':''}"><span class="art">${shapeArt(SPECS[p.spec],40)}</span><span><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span><span class="tog" style="margin:0"><input type="checkbox" data-ep="${p.id}" ${on?'checked':''} aria-label="${esc(p.name)} available"></span></label>`}).join('');
+ $$('[data-ep]').forEach(c=>c.onchange=()=>{const cur=evProds||PL.map(p=>p.id);let nx=c.checked?[...new Set([...cur,c.dataset.ep])]:cur.filter(x=>x!==c.dataset.ep);if(!nx.length){c.checked=true;toast('Keep at least one product switched on.','x');return}evProds=nx.length===PL.length?null:PL.map(p=>p.id).filter(x=>nx.includes(x));renderProdTog()})}
 function openEvForm(e){editing=e?e.id:null;evProds=e&&Array.isArray(e.products)?[...e.products]:null;$('#efTitle').textContent=e?'Edit event':'New event';$('#evform').reset();setType(e?e.type||'bazaar':'bazaar');
- if(e){$('#eName').value=e.name;$('#eDate').value=e.date||'';$('#eStart').value=e.start||'';$('#eEnd').value=e.end||'';$('#eVenue').value=e.venue||'';$('#eDetails').value=e.details||'';$('#eClient').value=e.client||'';$('#eContact').value=e.contact||'';$('#eHours').value=e.hours||2;$('#eComp').value=e.comp||150;$('#ePer').value=e.perGuest||0;$('#eCap').value=e.capture||'both';
+ if(e){$('#eName').value=e.name;$('#eDate').value=e.date||'';$('#eDateTo').value=e.dateTo||'';$('#eStart').value=e.start||'';$('#eEnd').value=e.end||'';$('#eVenue').value=e.venue||'';$('#eDetails').value=e.details||'';$('#eClient').value=e.client||'';$('#eContact').value=e.contact||'';$('#eHours').value=e.hours||2;$('#eComp').value=e.comp||150;$('#ePer').value=e.perGuest||0;$('#eCap').value=e.capture||'both';
   $('#eMode').value=e.mode||'booth';$('#eCode').value=e.claim||'';$('#eQuota').value=e.quota||2;$('#eDmin').value=e.dmin??3;$('#eDoff').value=e.doff??10;$('#eDeco').checked=!!e.guestDecor;$('#eBanner').checked=!!e.banner&&!!e.design}
+ {const pro=bizPlan(S.cur)==='pro';['#eDeco','#eBanner'].forEach(q=>{const el=$(q);el.disabled=!pro;if(!pro)el.checked=false;el.closest('.tog').style.opacity=pro?'':'.5'});$('#eProNote').hidden=pro}
  renderProdTog();$('#typeRow').hidden=!!(e&&e.walkin);$('#evPanel').classList.add('on');$('#evPanel').scrollIntoView({behavior:'smooth',block:'center'});$('#eName').focus()}
 $('#newEv').onclick=()=>openEvForm(null);$('#evCancel').onclick=()=>$('#evPanel').classList.remove('on');
 function renderEvents(){const evs=S.events.filter(e=>e.outlet===S.cur).sort((a,b)=>(b.walkin?1:0)-(a.walkin?1:0)||String(b.date).localeCompare(String(a.date))),o=outlet(),le=liveEvent(S.cur);
@@ -1569,17 +1635,17 @@ function renderEvents(){const evs=S.events.filter(e=>e.outlet===S.cur).sort((a,b
   return `<div class="panel evc" style="animation-delay:${i*60}ms"><canvas width="264" height="264" data-th="${e.id}"></canvas><div><span class="kicker">${e.walkin?'Default':isStation(e)?'Keepsake station':'Bazaar'} · ${esc(e.code)}${le&&le.id===e.id?' · <span style="color:#11804a">LIVE NOW</span>':''}</span><h2>${esc(e.name)}</h2><p class="mut" style="margin:4px 0 0">${e.walkin?'Opens from the shop QR whenever no event is running. Edit its prices, products and deal like any event.':`${I('cal')} ${esc(evWhen(e)||'No date')}${e.venue?' · '+esc(e.venue):''}${e.client?' · '+esc(e.client):''}`}</p>
   <div class="tags">${isStation(e)?`<span class="chip">${I('heart')}${e.comp} complimentary${e.hours?' · '+e.hours+' h':''}</span><span class="chip">${I('camera')}${{both:'Guests + staff',guest:'Guests scan',staff:'Staff capture'}[e.capture||'both']}</span>`:`<span class="chip">${I('money')}${e.mode==='both'?'Booth or prepaid':e.mode==='prepaid'?'Prepaid':'Pay at booth'}</span>`}${e.claim?`<span class="chip">${I('tag')}Code ${esc(e.claim)} · ${e.quota}/guest</span>`:''}${e.dmin>0?`<span class="chip">${I('spark')}${e.doff}% off ${e.dmin}+</span>`:''}<span class="chip">${I('tag')}${!Array.isArray(e.products)?'All products':e.products.length===1?esc(PROD(e.products[0]).name)+' only':e.products.length+' of '+PRODUCTS.length+' products'}</span><span class="chip">${I('palette')}${designFor(e)?'Event banner on':'No event banner'}${e.guestDecor?' · guests decorate':''}</span></div>
   <div class="nums"><span><b>${os.length}</b>${isStation(e)?'guests':'orders'}</span><span><b>${pc}</b>${isStation(e)?'of '+e.comp+' made':'pieces'}</span>${isStation(e)?'':`<span><b>${claimed}</b>prepaid claimed</span><span><b>${money(os.reduce((s,o)=>s+o.total,0))}</b>sales</span>`}</div>
-  ${e.details?`<p class="mut" style="margin:-4px 0 12px">${esc(e.details)}</p>`:''}<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${[['p',`data-edz="${e.id}"`,'palette','Design frame'],['',`data-ego="${e.id}"`,'phone','Guest view'],['',`data-epo="${e.id}"`,'qr','QR poster'],['',`data-ezp="${e.id}"`,'download','Proof pack'],['ghost',`data-eed="${e.id}"`,'pen','Edit'],...(e.walkin?[]:[['ghost danger',`data-edel="${e.id}"`,'trash','Delete']])].map(([c,a,ic,l])=>`<button class="btn sm ${c}" ${a} style="flex:none">${I(ic)}<span>${l}</span></button>`).join('')}</div></div>
+  ${e.details?`<p class="mut" style="margin:-4px 0 12px">${esc(e.details)}</p>`:''}<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${[['p'+(decorOK(e)?'':' locked'),`data-edz="${e.id}"`,decorOK(e)?'palette':'lock',decorOK(e)?'Design frame':'Design frame · Pro'],['',`data-ego="${e.id}"`,'phone','Guest view'],['',`data-epo="${e.id}"`,'qr','QR poster'],['',`data-ezp="${e.id}"`,'download','Proof pack'],['ghost',`data-eed="${e.id}"`,'pen','Edit'],...(e.walkin?[]:[['ghost danger',`data-edel="${e.id}"`,'trash','Delete']])].map(([c,a,ic,l])=>`<button class="btn sm ${c}" ${a} style="flex:none">${I(ic)}<span>${l}</span></button>`).join('')}</div></div>
   <div class="qr">${qrSvg(evUrl(e))}</div></div>`}).join(''):`<div class="empty">${I('cal')}<span>No events yet.</span><button class="btn p" onclick="document.getElementById('newEv').click()">Create your first event</button></div>`;
  $$('[data-ego]').forEach(b=>b.onclick=()=>{S.ev[S.cur]=b.dataset.ego;save();resetGuest();go('guest')});
  $$('[data-eed]').forEach(b=>b.onclick=()=>openEvForm(evOf(b.dataset.eed)));
  $$('[data-edel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.lastChild.textContent='Tap again to delete';b.style.color='#e2432f';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.lastChild.textContent='Delete';b.style.color=''}},3000);return}const id=b.dataset.edel;S.events=S.events.filter(x=>x.id!==id);Object.keys(S.ev).forEach(k=>{if(S.ev[k]===id)S.ev[k]='auto'});save();renderAll();toast('Event deleted. Its past orders stay in Orders.','trash')});
  $$('[data-epo]').forEach(b=>b.onclick=()=>poster(evOf(b.dataset.epo)));$$('[data-ezp]').forEach(b=>b.onclick=()=>proofPack(evOf(b.dataset.ezp)));
- $$('[data-edz]').forEach(b=>b.onclick=()=>{const ev=evOf(b.dataset.edz);openDesigner({design:designFor(ev),specKey:'r70',title:ev.name,onSave:dd=>{ev.design=dd;ev.banner=!!dd;delete ev.frame;save();renderAll();toast('Frame saved. It prints on every keepsake at this event.','palette')}})});
+ $$('[data-edz]').forEach(b=>b.onclick=()=>{const ev=evOf(b.dataset.edz);if(!decorOK(ev)){toast('Borders and templates are on the Pro plan. Ask your HQ admin to upgrade this business.','lock');return}openDesigner({design:designFor(ev),specKey:'r70',title:ev.name,onSave:dd=>{ev.design=dd;ev.banner=!!dd;delete ev.frame;save();renderAll();toast('Frame saved. It prints on every keepsake at this event.','palette')}})});
  drawThumbs()}
 function drawThumbs(){$$('[data-th]').forEach(c=>thumb(c,SPECS.r70,designFor(evOf(c.dataset.th))))}
 hooks.add(()=>{if(view==='events')drawThumbs()});
-$('#evform').onsubmit=e=>{e.preventDefault();const st=evType==='station';const v={type:evType,name:$('#eName').value.trim(),date:$('#eDate').value,start:$('#eStart').value,end:$('#eEnd').value,venue:$('#eVenue').value.trim(),details:$('#eDetails').value.trim(),client:$('#eClient').value.trim(),contact:$('#eContact').value.trim(),hours:+$('#eHours').value||0,comp:Math.max(1,+$('#eComp').value||150),perGuest:+$('#ePer').value||0,capture:$('#eCap').value,mode:st?'comp':$('#eMode').value,claim:st?'':$('#eCode').value.trim().toUpperCase(),quota:Math.max(1,+$('#eQuota').value||1),dmin:st?0:+$('#eDmin').value||0,doff:+$('#eDoff').value||0,guestDecor:$('#eDeco').checked,banner:$('#eBanner').checked,products:evProds?[...evProds]:null};
+$('#evform').onsubmit=e=>{e.preventDefault();const st=evType==='station';const v={type:evType,name:$('#eName').value.trim(),date:$('#eDate').value,dateTo:$('#eDateTo').value&&$('#eDateTo').value>$('#eDate').value?$('#eDateTo').value:'',start:$('#eStart').value,end:$('#eEnd').value,venue:$('#eVenue').value.trim(),details:$('#eDetails').value.trim(),client:$('#eClient').value.trim(),contact:$('#eContact').value.trim(),hours:+$('#eHours').value||0,comp:Math.max(1,+$('#eComp').value||150),perGuest:+$('#ePer').value||0,capture:$('#eCap').value,mode:st?'comp':$('#eMode').value,claim:st?'':$('#eCode').value.trim().toUpperCase(),quota:Math.max(1,+$('#eQuota').value||1),dmin:st?0:+$('#eDmin').value||0,doff:+$('#eDoff').value||0,guestDecor:$('#eDeco').checked,banner:$('#eBanner').checked,products:evProds?[...evProds]:null};
  if(!v.name)return;const isNew=!editing;if(editing){const ex=evOf(editing);if(ex.walkin){v.type='bazaar';v.mode=v.mode==='comp'?'booth':v.mode}Object.assign(ex,v)}else{const n=S.events.filter(x=>x.outlet===S.cur).length+1,id='e'+Date.now().toString(36);S.events.push({id,outlet:S.cur,code:'E'+pad(n,2),...v});S.ev[S.cur]=id}
  editing=null;$('#evPanel').classList.remove('on');save();renderAll();toast(isNew?'Event created. Tap Design frame to brand it.':'Event updated.','cal')};
 function poster(e,url){const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
@@ -1592,12 +1658,66 @@ function poster(e,url){const c=document.createElement('canvas');c.width=1240;c.h
   x.fillStyle='#fff';x.font='700 46px Figtree,sans-serif';x.fillText('No app needed · ready in minutes',620,1640);c.toBlob(b=>download(`QR_poster_${e.code}.png`,b),'image/png')};lg.src=LOGO}
 
 // ===== HQ =====
+const isHQ=()=>!(CLOUD&&CLOUD.on)||!!(CLOUD.me&&CLOUD.me.role==='hq');
+function renderPlans(){const box=$('#planBody');if(!box)return;const list=FEATURES.franchise?S.outlets:[outlet()],hq=isHQ();
+ box.innerHTML=list.map(o=>{const t=bizPlan(o.id);return `<div class="planrow"><div><b>${esc(o.name)}</b><div class="mut" style="font-size:13px">${t==='pro'?'Guests get borders, banners and frame templates. Custom machine templates are on.':'Guests get standard crop and fit to the keepsake size.'}</div></div>
+  ${hq?`<select data-plan="${esc(o.id)}" aria-label="Plan for ${esc(o.name)}">${Object.entries(PLAN_NAMES).map(([k,l])=>`<option value="${k}"${k===t?' selected':''}>${l}</option>`).join('')}</select>`:`<span class="tierb ${t==='pro'?'pro':t==='free'?'free':''}">${PLAN_NAMES[t]}</span>`}</div>`}).join('')+
+  `<div class="plancmp"><div><span class="tierb free">Free</span> <span class="tierb">Basic</span><p>Standard crop and fit to the magnet or keychain size, photo quality checks, print-ready PDF.</p></div><div><span class="tierb pro">Pro</span><p>Everything in Basic, plus borders, banners and frame templates, guest decorations, and custom machine templates for non-standard sizes.</p></div></div>`;
+ $$('[data-plan]').forEach(sel=>sel.onchange=async()=>{const oid=sel.dataset.plan,t=sel.value;sel.disabled=true;
+  try{if(CLOUD&&CLOUD.on)await CLOUD.setPlan(oid,t);S.plans=S.plans||{};S.plans[oid]=t;save();toast(`${(S.outlets.find(x=>x.id===oid)||{}).name} is now on ${PLAN_NAMES[t]}.`,'tag')}catch(e){toast('Could not change the plan: '+(e.message||e),'x')}
+  sel.disabled=false;renderAll()})}
+function renderMachines(){const t=$('#mtt');if(!t)return;syncMachines();const pro=bizPlan(S.cur)==='pro',mine=S.machines.custom.filter(c=>c.outlet===S.cur);
+ const keys=[...Object.keys(SPECS).filter(k=>!SPECS[k].custom),...mine.map(c=>'c_'+c.id)];
+ t.innerHTML=keys.map(k=>{const sp=SPECS[k],mt=machineFor(k),c=sp.custom?mine.find(x=>'c_'+x.id===k):null,per=gridFor(mt).slots.length;
+  return `<tr data-mk="${k}"><td data-l="Template"><div class="row" style="flex-wrap:nowrap;gap:10px">${c&&c.art?`<img src="${c.art}" alt="" class="mtart">`:`<span style="flex:none">${shapeArt(sp,36)}</span>`}<span><b>${esc(sp.name)}</b>${sp.custom?' <span class="tierb pro">Custom</span>':''}<div class="mut" style="font-size:12px">${sp.shape==='circle'?'Circle':'Rounded square'} · front ${sp.face} mm${sp.wraps?' · wraps':''}</div></span></div></td>
+  <td data-l="Image size" class="n"><input type="number" data-mf="img" min="10" max="150" step="0.1" value="${mt.img}" aria-label="Image size in mm" style="width:84px;min-width:84px"></td>
+  <td data-l="Gap" class="n"><input type="number" data-mf="gap" min="0" max="10" step="0.5" value="${mt.gap}" aria-label="Gap in mm" style="width:74px;min-width:74px"></td>
+  <td data-l="Paper"><select data-mf="page" aria-label="Paper size">${Object.entries(PAGES).map(([pk,v])=>`<option value="${pk}"${pk===mt.page?' selected':''}>${v[2]}</option>`).join('')}</select></td>
+  <td data-l="Per page" class="n">${per}</td>
+  <td data-l="Price" class="n">${c?`<input type="number" data-mf="price" min="0" step="0.5" value="${c.price}" aria-label="Price" style="width:84px;min-width:84px">`:'<span class="mut">Products table</span>'}</td>
+  <td class="n">${c?`<button class="ibtn danger" data-mdel="${esc(c.id)}" aria-label="Delete ${esc(c.name)}" title="Delete">${I('trash')}</button>`:''}</td></tr>`}).join('');
+ $$('#mtt [data-mf]').forEach(inp=>inp.onchange=()=>{const k=inp.closest('tr').dataset.mk,f=inp.dataset.mf,sp=SPECS[k],c=sp.custom?S.machines.custom.find(x=>'c_'+x.id===k):null;let v=inp.value;
+  if(f==='img'){v=Math.round(+v*10)/10;if(!(v>=10&&v<=150)){toast('Image size must be 10 to 150 mm.','x');return renderMachines()}}
+  if(f==='gap'){v=Math.round(+v*10)/10;if(!(v>=0&&v<=10)){toast('Gap must be 0 to 10 mm.','x');return renderMachines()}}
+  if(f==='price'){v=Math.max(0,Math.round(+v*100)/100)}
+  if(c){if(f==='img'){const r=v/c.img;c.face=Math.round(c.face*r*10)/10;c.cut=Math.round(c.cut*r*10)/10;c.safe=c.safe?Math.round(c.safe*r*10)/10:0}c[f]=v}else{S.machines.std[k]={...(S.machines.std[k]||{}),[f]:v}}
+  syncMachines();save();renderMachines();toast(f==='gap'&&(v<2||v>3)?'Saved. Tip: a 2–3 mm gap is easiest to cut.':'Machine template saved.','layout')});
+ $$('#mtt [data-mdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.classList.add('armed');b.innerHTML=I('check');toast('Tap the tick to delete this template.','trash');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.classList.remove('armed');b.innerHTML=I('trash')}},4000);return}
+  S.machines.custom=S.machines.custom.filter(x=>x.id!==b.dataset.mdel);syncMachines();save();renderAll();toast('Template deleted. Past orders keep their photos.','trash')});
+ const cb=$('#mtCustom');
+ cb.innerHTML=pro?`<details class="mtadd"${mine.length?'':' open'}><summary>${I('plus')}<b>Add a custom machine template</b><span class="tierb pro">Pro</span></summary>
+  <p class="mut" style="margin:6px 0 12px">For machines with non-standard sizes. Measure your die: the image size is the full printed circle or square (including any part that wraps round the back), the front is what shows, and the cut line is where you cut. Optional artwork is a PNG with a see-through centre, laid over every photo.</p>
+  <form class="form" id="mtForm"><label class="fld">Name<input id="mtName" required maxlength="40" placeholder="e.g. 44 mm round magnet"></label>
+  <label class="fld">Shape<select id="mtShape"><option value="circle">Circle</option><option value="rsq">Rounded square</option></select></label>
+  <label class="fld">Image size (mm)<input id="mtImg" type="number" min="10" max="150" step="0.1" required placeholder="e.g. 50"></label>
+  <label class="fld">Visible front (mm)<input id="mtFace" type="number" min="5" max="150" step="0.1" required placeholder="e.g. 44"></label>
+  <label class="fld">Cut line (mm)<input id="mtCut" type="number" min="5" max="150" step="0.1" placeholder="Same as image size"></label>
+  <label class="fld">Gap between images (mm)<input id="mtGap" type="number" min="0" max="10" step="0.5" value="2.5"></label>
+  <label class="fld">Paper<select id="mtPage">${Object.entries(PAGES).map(([pk,v])=>`<option value="${pk}">${v[2]}</option>`).join('')}</select></label>
+  <label class="fld">Price per piece (S$)<input id="mtPrice" type="number" min="0" step="0.5" value="10"></label>
+  <label class="fld full">Template artwork (optional PNG, JPG or SVG)<input id="mtArt" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
+  <p class="err full" id="mtErr"></p><button class="btn p">${I('plus')}Add template</button></form></details>`
+  :`<div class="deal">${I('lock')} <b>Custom machine templates are on the Pro plan.</b> Pro businesses can add their own machine sizes and template artwork for events.</div>`;
+ const f=$('#mtForm');if(f)f.onsubmit=async e=>{e.preventDefault();const err=m=>{$('#mtErr').textContent=m},num=q=>+$(q).value;
+  const name=$('#mtName').value.trim(),img=Math.round(num('#mtImg')*10)/10,face=Math.round(num('#mtFace')*10)/10,cut=$('#mtCut').value?Math.round(num('#mtCut')*10)/10:img,gap=Math.round(num('#mtGap')*10)/10;
+  if(!name)return err('Give the template a name.');if(!(img>=10&&img<=150))return err('Image size must be 10 to 150 mm.');if(!(face>0&&face<=img))return err('The visible front must be no bigger than the image size.');
+  if(!(cut>=face&&cut<=img))return err('The cut line must sit between the visible front and the image size.');if(!(gap>=0&&gap<=10))return err('Gap must be 0 to 10 mm.');
+  let art=null;const fl=$('#mtArt').files[0];if(fl){if(fl.size>8e6)return err('That artwork file is too large (8 MB max).');try{art=await artData(fl)}catch(x){return err('Could not read that artwork file.')}}
+  S.machines.custom.push({id:'m'+Date.now().toString(36),outlet:S.cur,name,shape:$('#mtShape').value,img,face,cut,safe:Math.round(face*.9*10)/10,radius:4,gap,page:$('#mtPage').value,margin:8,price:Math.max(0,num('#mtPrice')||0),art});
+  syncMachines();save();renderAll();toast(`${name} added. Switch it on for an event under Events → Edit.`,'layout')}}
+// Template artwork: scaled to at most 1000 px and kept as a PNG (or WebP if the PNG is too big).
+function artData(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{let n=1000;for(;;){const k=Math.min(1,n/Math.max(im.width||n,im.height||n)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.width||n)*k));c.height=Math.max(1,Math.round((im.height||n)*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let d=c.toDataURL('image/png');if(d.length>700e3)d=c.toDataURL('image/webp',.85);if(d.length<=700e3||n<=300)return d.length<=900e3?res(d):rej(new Error('too big'));n=Math.round(n*.75)}};im.src=fr.result};fr.readAsDataURL(file)})}
+function renderAutoDel(){const box=$('#autoDel');if(!box)return;const now=Date.now(),ev=S.orders.filter(o=>photoExpiry(o)),soon=ev.filter(o=>!o.purged&&photoExpiry(o)-now<2*864e5).length,gone=ev.filter(o=>o.purged).length,cloud=CLOUD&&CLOUD.on;
+ box.innerHTML=`${I('lock')} <b>Event photos delete themselves.</b> Photos from booths and keepsake stations are deleted ${EVENT_KEEP_DAYS} days after each event ends (walk-in orders: ${EVENT_KEEP_DAYS} days after the order), together with the guest's mobile number. Guests see this notice before they upload. ${cloud?'The clean-up runs every night.':'The clean-up runs whenever this app is open.'}
+  <div class="mut" style="margin-top:6px">${soon} order${soon===1?'':'s'} due within 2 days · ${gone} already deleted. Shop orders follow the setting below.</div>${isHQ()?`<button class="btn sm" id="runClean" style="margin-top:10px">${I('trash')}Run clean-up now</button>`:''}`;
+ const b=$('#runClean');if(b)b.onclick=async()=>{b.disabled=true;try{const n=cloud?await CLOUD.runCleanup():purgeExpiredEvents();toast(n?`Deleted photos from ${n} order${n>1?'s':''}.`:'Nothing is due for deletion yet.','trash');renderAll()}catch(e){toast('Clean-up failed: '+(e.message||e),'x')}finally{if(b.isConnected)b.disabled=false}}}
 function renderBundles(){const t=$('#bunt');if(!t)return;S.bundles=S.bundles||[];
  t.innerHTML=S.bundles.length?S.bundles.map((b,i)=>`<tr data-bi="${i}"><td data-l="Name"><input data-bk="name" value="${esc(b.name)}" maxlength="40" aria-label="Bundle name" style="min-width:140px"></td>
   <td data-l="Photos" class="n"><input data-bk="size" type="number" min="1" max="60" step="1" value="${b.size}" aria-label="Number of photos" style="width:76px;min-width:76px"></td>
   <td data-l="Price (S$)" class="n"><input data-bk="price" type="number" min="0" step="0.5" value="${b.price}" aria-label="Bundle price" style="width:96px;min-width:96px"></td>
   <td data-l="Per piece" class="n">${b.size>0?eachL(b):'—'}</td>
-  <td data-l="Allowed"><div class="bunp">${PRODUCTS.map(p=>`<label class="bunc${b.prods.includes(p.id)?' on':''}"><input type="checkbox" data-bpk="${p.id}" ${b.prods.includes(p.id)?'checked':''}>${esc(p.name)}</label>`).join('')}</div></td>
+  <td data-l="Allowed"><div class="bunp">${PRODUCTS.filter(p=>!p.custom).map(p=>`<label class="bunc${b.prods.includes(p.id)?' on':''}"><input type="checkbox" data-bpk="${p.id}" ${b.prods.includes(p.id)?'checked':''}>${esc(p.name)}</label>`).join('')}</div></td>
   <td data-l="Badge"><input data-bk="badge" value="${esc(b.badge||'')}" maxlength="24" placeholder="e.g. Most popular" aria-label="Badge" style="min-width:120px"></td>
   <td data-l="On sale"><label class="tog" style="margin:0"><input type="checkbox" data-bk="active" ${b.active?'checked':''} aria-label="On sale"></label></td>
   <td class="n"><button class="ibtn danger" data-bdel="${i}" aria-label="Delete ${esc(b.name)}" title="Delete">${I('trash')}</button></td></tr>`).join(''):`<tr><td colspan="8"><div class="empty">${I('tag')}<span>No bundles yet. The Shop shows nothing to buy until you add one.</span></div></td></tr>`;
@@ -1611,10 +1731,10 @@ function renderBundles(){const t=$('#bunt');if(!t)return;S.bundles=S.bundles||[]
  $$('#bunt [data-bpk]').forEach(cb=>cb.onchange=()=>{const b=S.bundles[+cb.closest('tr').dataset.bi],id=cb.dataset.bpk;if(cb.checked){if(!b.prods.includes(id))b.prods.push(id)}else{if(b.prods.length<=1){toast('Allow at least one keepsake.','x');return renderBundles()}b.prods=b.prods.filter(x=>x!==id)}done()});
  $$('#bunt [data-bdel]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.armed){const b=S.bundles.splice(+btn.dataset.bdel,1)[0];done(`${b.name} deleted.`);return}btn.dataset.armed=1;btn.classList.add('armed');btn.innerHTML=I('check');btn.title='Tap again to delete';toast('Tap the tick to delete this bundle.','trash');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.classList.remove('armed');btn.innerHTML=I('trash')}},4000)})}
 $('#bunAdd').onclick=()=>{S.bundles=S.bundles||[];const big=S.bundles.reduce((m,b)=>Math.max(m,b.size),0),size=big?Math.min(60,big+3):1;S.bundles.push({id:'b'+Date.now().toString(36),name:`${size} pack`,size,price:size*6,prods:PRODUCTS.slice(0,3).map(p=>p.id),active:false,badge:''});save();renderBundles();toast('Bundle added. Set its price, then switch it on.','plus');const r=$$('#bunt tr');const last=r[r.length-1];if(last){const n=last.querySelector('[data-bk=name]');if(n){n.focus();n.select()}}};
-function renderHQ(){renderBundles();if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers()}const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
+function renderHQ(){renderBundles();renderPlans();renderMachines();renderAutoDel();if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers()}const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
  $('#hqstats').innerHTML=(FEATURES.franchise?kpi('store','Outlets',S.outlets.length):'')+kpi('cal','Events',S.events.length)+kpi('heart','Pieces made',all.reduce((s,x)=>s+pcsCount(x),0))+kpi('money',FEATURES.franchise?'Network revenue':'Revenue',money(rev))+(FEATURES.franchise?kpi('tag','Royalty due',money(S.outlets.reduce((s,ou)=>s+all.filter(x=>x.outlet===ou.id).reduce((a,x)=>a+x.total,0)*ou.royalty/100,0))):'');
  $('#spect').innerHTML=Object.values(SPECS).map(s=>`<tr><td><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="flex:none">${shapeArt(s,40)}</span><span><b>${esc(s.name)}</b><div class="mut">${s.shape==='circle'?'Circle':'Rounded square, '+s.radius+' mm corners'}</div></span></div></td><td class="n">${s.print} mm</td><td class="n">${s.cut} mm</td><td class="n">${s.face} mm ${s.wraps?'wraps':'flat'}</td><td class="n">${s.safe} mm</td><td class="n">${s.per}</td></tr>`).join('');
- $('#prodt').innerHTML=PRODUCTS.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="mut">${esc(p.sub)}</div></td><td>${esc(SPECS[p.spec].name)}</td><td class="n">${money(p.price)}</td><td><input type="number" min="0" step="0.5" data-pr="${p.id}" value="${price(p,o)}" aria-label="${esc(p.name)} price" style="max-width:130px"></td></tr>`).join('');
+ $('#prodt').innerHTML=PRODUCTS.filter(p=>!p.custom).map(p=>`<tr><td><b>${esc(p.name)}</b><div class="mut">${esc(p.sub)}</div></td><td>${esc(SPECS[p.spec].name)}</td><td class="n">${money(p.price)}</td><td><input type="number" min="0" step="0.5" data-pr="${p.id}" value="${price(p,o)}" aria-label="${esc(p.name)} price" style="max-width:130px"></td></tr>`).join('');
  $$('[data-pr]').forEach(i=>i.onchange=()=>{const v=+i.value,p=PROD(i.dataset.pr);if(v===p.price)delete o.prices[p.id];else o.prices[p.id]=v;save();toast(`${p.name} price saved for ${o.name}.`,'tag')});
  $('#outc').innerHTML=S.outlets.map(x=>{const s=all.filter(r=>r.outlet===x.id).reduce((a,r)=>a+r.total,0);return `<div class="panel ocard"><div class="row" style="justify-content:space-between"><span class="code" style="flex:none">${esc(x.code)}</span>${x.id===S.cur?'<span class="chip st-ready" style="flex:none">Open now</span>':''}</div><h2 style="margin:6px 0 2px">${esc(x.name)}</h2><div class="mut">${esc(x.domain||'No domain yet')}</div>
   <div class="nums" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"><div><span class="mut">Events</span><b style="display:block;font-size:20px">${S.events.filter(e=>e.outlet===x.id).length}</b></div><div><span class="mut">Staff seats</span><b style="display:block;font-size:20px">${x.staff}</b></div><div><span class="mut">Sales</span><b style="display:block;font-size:20px">${money(s)}</b></div><div><span class="mut">Royalty ${x.royalty}%</span><b style="display:block;font-size:20px">${money(s*x.royalty/100)}</b></div></div>
@@ -1654,6 +1774,7 @@ function startOnline(bid){const ev=S.events.find(e=>e.type==='online');if(!ev){l
  location.replace('#shop')}
 function fromHash(){const h=location.hash.slice(1);if(h.startsWith('shop-')){const o=S.outlets.find(x=>x.id===h.slice(5));if(o){S.cur=o.id;S.ev[o.id]='auto';guestMode(false)}return}if(h.startsWith('ev-')){const e=evOf(h.slice(3));if(e){S.cur=e.outlet;S.ev[e.outlet]=e.id;guestMode(false)}}}
 window.addEventListener('hashchange',route);
+setInterval(()=>{if(purgeExpiredEvents()&&view!=='guest')renderAll()},36e5);
 setInterval(()=>{if(view!=='guest')return;if(g.step==='done'){const od=S.orders.find(x=>x.id===g.done);if(od&&od.status!==g.lastSt)renderDone()}else if(g.step==='mine'){const sig=MINE.get().map(id=>(S.orders.find(o=>o.id===id)||{}).status).join();if(sig!==g.mineSig){g.mineSig=sig;renderMine()}}},1500);
 const bc='BroadcastChannel' in window?new BroadcastChannel('clk-sync'):null;
 if(bc)bc.onmessage=()=>(CLOUD&&CLOUD.on&&CLOUD.me)?null:DB.get().then(v=>{if(!v)return;const keep={cur:S.cur,ev:S.ev};Object.assign(S,v,keep);if(view!=='guest')renderAll();else{renderCtx();if(g.step==='done'||g.step==='mine'){const od=S.orders.find(x=>x.id===g.done);if(g.step==='mine'||!od||od.status!==g.lastSt)renderGuest()}}}).catch(()=>{});
@@ -1737,7 +1858,7 @@ var CLOUD = (() => {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, bundles: S.bundles || [], retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
+    return { pub: { outlets, events, bundles: S.bundles || [], machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
   }
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
@@ -1747,6 +1868,8 @@ var CLOUD = (() => {
     S.events = (p.events || []).map(e => ({ ...e, ...(ke[e.id] || {}) }));
     S.retention = p.retention || 30;
     if (Array.isArray(p.bundles)) S.bundles = p.bundles;
+    if (p.machines && typeof p.machines === 'object') S.machines = p.machines;
+    syncMachines();
     ensureWalkins();
     if (C.me && C.me.outlet_id && S.outlets.find(o => o.id === C.me.outlet_id)) S.cur = C.me.outlet_id;
     if (!S.outlets.find(o => o.id === S.cur)) S.cur = S.outlets[0].id;
@@ -2082,6 +2205,24 @@ var CLOUD = (() => {
     };
   };
 
+  // ---------- event plan per business (public read, HQ write) and photo clean-up
+  async function loadPlans() {
+    try { const { data, error } = await sb.from('business_plans').select('outlet_id,tier'); if (!error && data) { S.plans = {}; data.forEach(r => { S.plans[r.outlet_id] = r.tier }) } } catch (e) { }
+  }
+  C.setPlan = async (oid, tier) => {
+    const { error } = await sb.from('business_plans').upsert({ outlet_id: oid, tier, updated_at: new Date().toISOString() });
+    if (error) throw new Error(/permission|policy/i.test(error.message) ? 'Only HQ admins can change plans.' : error.message);
+    S.plans = S.plans || {}; S.plans[oid] = tier;
+  };
+  C.runCleanup = async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch('/api/cleanup', { method: 'POST', headers: { authorization: 'Bearer ' + (session && session.access_token) } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The clean-up service is not set up yet.');
+    if (j.purged) { const ids = new Set(j.ids || []); S.orders.forEach(o => { if (ids.has(o.id)) { o.purged = true; o.purgedAt = Date.now(); o.phone = ''; o.items.forEach(i => { i.img = null }) } }) }
+    return j.purged || 0;
+  };
+
   // ---------- start up (called once local data has loaded)
   C.boot = async () => {
     try {
@@ -2096,6 +2237,7 @@ var CLOUD = (() => {
         if (C.authFlow && !C.user) { C.authFlow = null; C.authError = 'This link has expired. Ask your HQ admin to send a new invite, or use “Forgot password?”.' }
       }
       if (C.user && !C.authFlow) { await loadMe(); await loadProfile() }
+      await loadPlans();
       if (cfgRow && cfgRow.data) { applyPub(cfgRow.data); sig.pub = JSON.stringify(cfgRow.data) }
       else { const mine = new Set(MINE.get()), keep = S.orders.filter(o => mine.has(o.id)); C.cleanStart(); S.orders = keep }
       if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push() }
@@ -2112,7 +2254,7 @@ var CLOUD = (() => {
 
 document.body.classList.toggle('franchise',FEATURES.franchise);if(!FEATURES.franchise)$$('[data-fr-label]').forEach(e=>e.textContent='Settings');
 go('guest');
-DB.get().then(v=>{if(v&&v.outlets){S=Object.assign(S,v);if(!S.v8){S.events.forEach(e=>{if(/^Sample:/.test(e.name)){e.design=null;e.banner=false;delete e.frame;e.guestDecor=true}});S.v8=1;save()}if(!S.v9){Object.keys(S.ev).forEach(k=>S.ev[k]='auto');S.v9=1}if(!Array.isArray(S.bundles))S.bundles=defBundles();ensureWalkins();save()}}).catch(()=>{}).then(()=>CLOUD&&CLOUD.on?CLOUD.boot():null).then(()=>{renderAll();route()}).catch(()=>{route()});
+DB.get().then(v=>{if(v&&v.outlets){S=Object.assign(S,v);if(!S.v8){S.events.forEach(e=>{if(/^Sample:/.test(e.name)){e.design=null;e.banner=false;delete e.frame;e.guestDecor=true}});S.v8=1;save()}if(!S.v9){Object.keys(S.ev).forEach(k=>S.ev[k]='auto');S.v9=1}if(!Array.isArray(S.bundles))S.bundles=defBundles();if(!S.plans)S.plans={hq:'pro'};syncMachines();purgeExpiredEvents();ensureWalkins();save()}}).catch(()=>{}).then(()=>CLOUD&&CLOUD.on?CLOUD.boot():null).then(()=>{renderAll();route()}).catch(()=>{route()});
 }
 </script>
 </body>

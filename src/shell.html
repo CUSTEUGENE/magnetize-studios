@@ -53,8 +53,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<script>(function(){var h=location.hash.slice(1);document.body.classList.add(h===''||h==='home'||h==='activations'||h==='story'?'sitemode':'booting')})()</script>
-<style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}</style>
+<script>(function(){var h=location.hash.slice(1),admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(h===''||h==='home'||h==='activations'||h==='story')?'sitemode':'booting')})()</script>
+<style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}body.locked .side,body.locked .gside,body.locked #v-booth,body.locked #v-orders,body.locked #v-events,body.locked #v-hq,body.locked #serve,body.locked #lock{display:none!important}body.locked:not(.guestmode) .app{visibility:hidden}</style>
 
 <style>
 .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
@@ -354,7 +354,7 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
 .dzpanel .seg{margin-bottom:6px}.dzpanel .fld{margin-top:12px}
 #mzLogin{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;background:radial-gradient(60% 50% at 20% 10%,rgba(255,161,36,.35),transparent 70%),var(--bg)}#mzLogin.on{display:grid}
 .mzl-card{width:min(400px,100%);background:var(--panel);border-radius:24px;padding:30px 26px;box-shadow:0 30px 70px -30px rgba(28,27,58,.45),0 0 0 1px var(--line);display:flex;flex-direction:column;gap:12px}
-.mzl-card img{height:40px;align-self:flex-start}.mzl-card .form .btn{width:100%;justify-content:center;margin:0}.mzl-card h2{margin:6px 0 0}.mzl-card .form{display:flex;flex-direction:column;gap:12px}.mzl-back{text-align:center;font-size:14px;color:var(--mut,#676380)}
+.mzl-card img{height:40px;align-self:flex-start}.mzl-card .form .btn{width:100%;justify-content:center;margin:0}.mzl-card h2{margin:6px 0 0}.mzl-card .form{display:flex;flex-direction:column;gap:12px;align-items:stretch}.mzl-card .fld input{width:100%;box-sizing:border-box}.mzl-back{text-align:center;font-size:14px;color:var(--mut,#676380)}
 #sideFoot .btn{width:100%}#syncMsg{display:block;color:#c2410c;margin-top:6px}
 #pinpad{position:fixed;inset:0;background:rgba(20,18,50,.55);display:none;z-index:90;align-items:center;justify-content:center;backdrop-filter:blur(3px)}#pinpad.on{display:flex}
 #pinpad .in{background:var(--panel);border-radius:24px;padding:24px;width:min(340px,92vw);text-align:center;animation:pop .3s;box-shadow:var(--sh2)}
@@ -446,7 +446,7 @@ function renderCtx(){$('#outlet').innerHTML=S.outlets.map(o=>`<option value="${e
 $('#outlet').onchange=e=>{S.cur=e.target.value;if(!S.ev[S.cur])S.ev[S.cur]='auto';save();resetGuest();renderAll()};
 $('#event').onchange=e=>{S.ev[S.cur]=e.target.value;save();resetGuest();renderAll()};
 let view='guest';
-function go(v){view=v;$$('.nav [data-v]').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+function go(v){if(v!=='guest'&&!CLOUD.staffOK()){CLOUD.showLogin();return}view=v;$$('.nav [data-v]').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  ['guest','booth','orders','events','hq'].forEach(k=>{const el=$('#v-'+k);el.hidden=k!==v;if(k===v){el.style.animation='none';el.offsetHeight;el.style.animation=''}});renderAll();window.scrollTo({top:0})}
 $$('.nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
@@ -789,10 +789,10 @@ $('#pinOk').onclick=()=>{if($('#pinIn').value===S.pin){document.body.classList.r
 $('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
 
 function renderAll(){renderCtx();({guest:renderGuest,booth:renderBooth,orders:renderOrders,events:renderEvents,hq:renderHQ})[view]();renderServe()}
-function route(){document.body.classList.remove('booting');const h=location.hash.slice(1);
+function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=location.hash.slice(1);if(!h&&/^\/admin\/?$/.test(location.pathname))h='staff';if(CLOUD.authFlow){CLOUD.showLogin('setpw');return}CLOUD.hideLogin();
  if(h===''||h==='home'){showSite('home');return}if(h==='activations'){showSite('act');return}if(h==='story'){showSite('story');return}
- hideSite();if(h==='start'){S.ev[S.cur]=S.ev[S.cur]||'auto';g.staff=false;guestMode(false);document.body.classList.add('fromsite');return}
- if(h==='staff'){if(CLOUD&&CLOUD.on&&!CLOUD.me){CLOUD.showLogin();return}CLOUD&&CLOUD.on&&CLOUD.hideLogin();document.body.classList.remove('guestmode','preview','kiosk','fromsite');go(view==='guest'?'booth':view);return}
+ CLOUD.hideLogin();hideSite();if(h==='start'){S.ev[S.cur]=S.ev[S.cur]||'auto';g.staff=false;guestMode(false);document.body.classList.add('fromsite');return}
+ if(h==='staff'){if(!CLOUD.staffOK()){CLOUD.showLogin();return}CLOUD.hideLogin();document.body.classList.remove('guestmode','preview','kiosk','fromsite');go(view==='guest'?'booth':view);return}
  fromHash()}
 function fromHash(){const h=location.hash.slice(1);if(h.startsWith('shop-')){const o=S.outlets.find(x=>x.id===h.slice(5));if(o){S.cur=o.id;S.ev[o.id]='auto';guestMode(false)}return}if(h.startsWith('ev-')){const e=evOf(h.slice(3));if(e){S.cur=e.outlet;S.ev[e.outlet]=e.id;guestMode(false)}}}
 window.addEventListener('hashchange',route);

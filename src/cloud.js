@@ -3,9 +3,46 @@
 // Without them the app runs exactly as the prototype: everything stays in this browser.
 var CLOUD = (() => {
   const cfg = window.MZ_CONFIG || {};
-  const C = { on: false, me: null, user: null, pieces: {}, img: {} };
+  const C = { on: false, me: null, user: null, pieces: {}, img: {}, authFlow: null };
+  // Without Supabase the staff area only opens on this computer during development (localhost).
+  const devHost = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  C.staffOK = () => C.on ? !!C.me : devHost;
+  C.lockUI = () => document.body.classList.toggle('locked', !C.staffOK());
+
+  // ---------- staff sign-in screen (also shown, locked, when Supabase is not set up)
+  function card(mode, note) {
+    let d = $('#mzLogin');
+    if (!d) { d = document.createElement('div'); d.id = 'mzLogin'; document.body.appendChild(d) }
+    const head = `<img src="${LOGO}" alt="Snavvo">`;
+    const back = `<a class="mzl-back" href="/">Back to the website</a>`;
+    const forms = {
+      off: `<h2>Staff area locked</h2><p class="mut">Staff sign-in isn't switched on for this site yet. Ask the site owner to connect the database.</p>`,
+      signin: `<h2>Staff sign in</h2><p class="mut" id="mzlMsg">${note || 'For Snavvo staff only. Sign in to open the booth, orders and franchise dashboard.'}</p>
+        <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
+        <label class="fld">Password<input id="mzlPass" type="password" autocomplete="current-password" required></label>
+        <button class="btn p">Sign in</button><button type="button" class="btn ghost" id="mzlForgot">Forgot password?</button></form>`,
+      forgot: `<h2>Reset your password</h2><p class="mut" id="mzlMsg">Enter your staff email and we'll send you a link to set a new password.</p>
+        <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
+        <button class="btn p">Send reset link</button><button type="button" class="btn ghost" id="mzlBack">Back to sign in</button></form>`,
+      setpw: `<h2>${C.authFlow === 'invite' ? 'Welcome to Snavvo' : 'Set a new password'}</h2><p class="mut" id="mzlMsg">${C.authFlow === 'invite' ? 'Choose a password for your staff account.' : 'Choose a new password for your staff account.'}</p>
+        <form id="mzlForm" class="form"><label class="fld">New password<input id="mzlPass" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="fld">Type it again<input id="mzlPass2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn p">Save password</button></form>`,
+    };
+    d.innerHTML = `<div class="mzl-card">${head}${forms[mode]}${back}</div>`;
+    d.classList.add('on'); document.body.classList.add('locked');
+    if (typeof hideSite === 'function') hideSite();
+    return d;
+  }
+  C.showLogin = mode => { card(C.on ? (mode || (C.authFlow ? 'setpw' : 'signin')) : 'off'); if (C.on) wire(); const f = $('#mzLogin input'); if (f) setTimeout(() => f.focus(), 50) };
+  C.hideLogin = () => { const d = $('#mzLogin'); if (d) d.classList.remove('on') };
+  let wire = () => {};
   if (!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient)) return C;
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+
+  // Invite and password-reset emails land here with a token in the address.
+  const authHash = /access_token=|error_description=/.test(location.hash) ? Object.fromEntries(new URLSearchParams(location.hash.slice(1))) : null;
+  if (authHash && /^(invite|recovery)$/.test(authHash.type || '')) C.authFlow = authHash.type;
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   C.on = true; C.sb = sb;
 
   // ---------- local identity for guests (lets a phone see only its own orders)
@@ -172,7 +209,6 @@ var CLOUD = (() => {
   async function loadMe() {
     C.me = null; if (!C.user) return;
     let { data } = await sb.from('staff').select('*').eq('user_id', C.user.id).maybeSingle();
-    if (!data) { const r = await sb.rpc('claim_first_admin'); if (r.data === true) ({ data } = await sb.from('staff').select('*').eq('user_id', C.user.id).maybeSingle()) }
     C.me = data || null;
   }
   async function loadStaff() {
@@ -232,43 +268,47 @@ var CLOUD = (() => {
   }
   C.evPieces = ev => C.pieces[ev.id] || 0;
 
-  // ---------- sign in
-  function loginUI() {
-    if ($('#mzLogin')) return $('#mzLogin');
-    const d = document.createElement('div'); d.id = 'mzLogin';
-    d.innerHTML = `<div class="mzl-card"><img src="${LOGO}" alt="Snavvo"><h2>Staff sign in</h2>
-      <p class="mut" id="mzlMsg">Sign in to open the booth, orders and franchise dashboard.</p>
-      <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
-      <label class="fld">Password<input id="mzlPass" type="password" autocomplete="current-password" minlength="8" required></label>
-      <button class="btn p" id="mzlGo">Sign in</button><button type="button" class="btn" id="mzlUp">Create a staff account</button></form>
-      <a class="mzl-back" href="#home">Back to the website</a></div>`;
-    document.body.appendChild(d);
-    const msg = t => { $('#mzlMsg').textContent = t };
-    const done = async () => {
-      C.user = (await sb.auth.getUser()).data.user; await loadMe();
-      if (!C.me) { msg('Signed in, but this login is not linked to an outlet yet. Ask HQ to add your email under Franchise HQ → Team logins.'); return }
-      msg('Loading…'); await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push(); subscribe(); updFoot(); d.classList.remove('on'); renderAll(); route();
+  // ---------- sign in, password reset, invite acceptance
+  const openDashboard = async () => {
+    C.user = (await sb.auth.getUser()).data.user; await loadMe();
+    if (!C.me) { await sb.auth.signOut(); C.user = null; card('signin', 'This account does not have staff access. Ask your HQ admin to add you.'); wire(); return }
+    await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push();
+    subscribe(); updFoot(); C.hideLogin(); C.lockUI();
+    if (!/^#?(staff)?$/.test(location.hash)) location.hash = 'staff'; else route();
+  };
+  wire = () => {
+    const f = $('#mzlForm'); if (!f) return;
+    const msg = t => { const m = $('#mzlMsg'); if (m) m.textContent = t };
+    const btn = f.querySelector('.btn.p');
+    const busy = (on, label) => { btn.disabled = on; if (label) btn.textContent = label };
+    if ($('#mzlForgot')) $('#mzlForgot').onclick = () => { card('forgot'); wire() };
+    if ($('#mzlBack')) $('#mzlBack').onclick = () => { card('signin'); wire() };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      if ($('#mzlPass2')) {                               // set password (invite or reset)
+        const p1 = $('#mzlPass').value, p2 = $('#mzlPass2').value;
+        if (p1.length < 8) return msg('Use at least 8 characters.');
+        if (p1 !== p2) return msg('The two passwords do not match.');
+        busy(true, 'Saving…');
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) { busy(false, 'Save password'); return msg(error.message) }
+        C.authFlow = null; msg('Password saved.');
+        return openDashboard().catch(err => msg('Could not load your data: ' + err.message));
+      }
+      const email = $('#mzlEmail').value.trim();
+      if (!$('#mzlPass')) {                               // forgot password
+        busy(true, 'Sending…');
+        await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/admin' });
+        busy(false, 'Send reset link');
+        return msg('If that email belongs to a staff account, a reset link is on its way. Check your inbox.');
+      }
+      busy(true, 'Signing in…');                            // sign in
+      const { error } = await sb.auth.signInWithPassword({ email, password: $('#mzlPass').value });
+      if (error) { busy(false, 'Sign in'); return msg(/invalid/i.test(error.message) ? 'Wrong email or password.' : error.message) }
+      openDashboard().catch(err => { busy(false, 'Sign in'); msg('Could not load your data: ' + err.message) });
     };
-    $('#mzlForm').onsubmit = async e => {
-      e.preventDefault(); msg('Signing in…');
-      const { error } = await sb.auth.signInWithPassword({ email: $('#mzlEmail').value.trim(), password: $('#mzlPass').value });
-      if (error) return msg(error.message.includes('Invalid') ? 'Wrong email or password.' : error.message);
-      done().catch(err => msg('Could not load your data: ' + err.message));
-    };
-    $('#mzlUp').onclick = async () => {
-      const email = $('#mzlEmail').value.trim(), password = $('#mzlPass').value;
-      if (!email || password.length < 8) return msg('Enter your email and a password of at least 8 characters, then tap Create.');
-      msg('Creating your account…');
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) return msg(error.message);
-      if (!data.session) return msg('Check your email to confirm your account, then come back and sign in.');
-      done().catch(err => msg('Could not load your data: ' + err.message));
-    };
-    return d;
-  }
-  C.showLogin = () => { const d = loginUI(); d.classList.add('on'); hideSite(); setTimeout(() => $('#mzlEmail') && $('#mzlEmail').focus(), 50) };
-  C.hideLogin = () => { const d = $('#mzLogin'); if (d) d.classList.remove('on') };
-  C.signOut = async () => { await sb.auth.signOut(); location.hash = 'home'; location.reload() };
+  };
+  C.signOut = async () => { await sb.auth.signOut(); location.href = '/' };
   function updFoot() {
     const f = $('#sideFoot'); if (!f) return;
     if (!C.me) { f.textContent = 'Live. Sign in to see orders.'; return }
@@ -290,9 +330,19 @@ var CLOUD = (() => {
     $$('[data-rm]').forEach(b => b.onclick = async () => { const { error } = await sb.rpc('remove_staff', { p_user: b.dataset.rm }); if (error) toast(error.message, 'x'); C.renderTeam() });
     $('#teamAdd').onsubmit = async e => {
       e.preventDefault();
-      const { error } = await sb.rpc('add_staff', { p_email: $('#tmEmail').value, p_outlet: $('#tmOutlet').value, p_role: $('#tmRole').value });
-      if (error) return toast(error.message.includes('NO_SUCH_USER') ? 'No account with that email yet. Ask them to tap “Create a staff account” on the Staff page first.' : error.message, 'x');
-      e.target.reset(); toast('Added to the team.', 'check'); C.renderTeam();
+      const email = $('#tmEmail').value.trim(), outlet = $('#tmOutlet').value, role = $('#tmRole').value;
+      const btn = e.target.querySelector('button'); btn.disabled = true;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const r = await fetch('/api/invite', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session && session.access_token) }, body: JSON.stringify({ email, outlet, role }) });
+        if (r.ok) { const j = await r.json(); toast(j.invited ? `Invite sent to ${email}.` : `${email} now has access.`, 'check') }
+        else if (r.status === 501 || r.status === 404) {
+          const { error } = await sb.rpc('add_staff', { p_email: email, p_outlet: outlet, p_role: role });
+          if (error) throw new Error(error.message.includes('NO_SUCH_USER') ? 'Email invites are not set up yet. Create this person in Supabase (Authentication → Users → Add user) first, then add them here.' : error.message);
+          toast(`${email} now has access.`, 'check');
+        } else { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Could not add this person.') }
+        e.target.reset(); C.renderTeam();
+      } catch (err) { toast(err.message, 'x') } finally { btn.disabled = false }
     };
   };
 
@@ -304,12 +354,18 @@ var CLOUD = (() => {
         sb.auth.getSession(),
       ]);
       C.user = session && session.user;
-      if (C.user) await loadMe();
+      if (authHash) {
+        history.replaceState(null, '', location.pathname + (C.authFlow ? '#staff' : location.search));
+        if (authHash.error_description) { C.authFlow = null; C.authError = authHash.error_description.replace(/\+/g, ' ') }
+        if (C.authFlow && !C.user) { C.authFlow = null; C.authError = 'This link has expired. Ask your HQ admin to send a new invite, or use “Forgot password?”.' }
+      }
+      if (C.user && !C.authFlow) await loadMe();
       if (cfgRow && cfgRow.data) { applyPub(cfgRow.data); sig.pub = JSON.stringify(cfgRow.data) }
       else { const mine = new Set(MINE.get()), keep = S.orders.filter(o => mine.has(o.id)); C.cleanStart(); S.orders = keep }
       if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push() }
     } catch (e) { console.error('cloud boot', e); toast('Could not reach the server. Check your connection.', 'x') }
-    subscribe(); updFoot();
+    subscribe(); updFoot(); C.lockUI();
+    if (C.authError) { location.hash = 'staff'; setTimeout(() => { card('signin', C.authError); wire() }, 0) }
     setInterval(() => pollGuest().catch(() => {}), 4000); pollGuest().catch(() => {});
     sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && C.me) location.reload() });
   };

@@ -5,7 +5,7 @@
 --   * Guests (anonymous) can read the public shop config, upload photos and place orders
 --     through place_order(). They can never list orders. A guest sees only the status of
 --     orders carrying their own device token (guest_orders()).
---   * Staff log in with Supabase Auth. A row in public.staff links a login to an outlet.
+--   * Staff log in with Supabase Auth (no public sign-up). A row in public.staff links a login to an outlet.
 --     role 'hq' sees every outlet; other roles see only their own outlet's orders and photos.
 
 -- ---------------------------------------------------------------- tables
@@ -216,16 +216,17 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- ---------------------------------------------------------------- staff functions
--- The very first person to sign up becomes HQ admin. After that, HQ adds people.
-create or replace function public.claim_first_admin() returns boolean
-language plpgsql security definer set search_path = public as $$
-begin
-  if auth.uid() is null then return false; end if;
-  lock table public.staff in exclusive mode;
-  if exists (select 1 from public.staff) then return false; end if;
-  insert into public.staff (user_id, outlet_id, role) values (auth.uid(), null, 'hq');
-  return true;
-end $$;
+-- There is no self sign-up. The first HQ admin is created by the owner (see README),
+-- and HQ invites everyone else from Franchise HQ -> Team logins (api/invite.js).
+drop function if exists public.claim_first_admin();
+
+-- Used only by the server (api/invite.js, service role) to find an existing login.
+create or replace function public.user_id_by_email(p_email text) returns uuid
+language sql stable security definer set search_path = public as $$
+  select id from auth.users where lower(email) = lower(trim(p_email)) limit 1
+$$;
+revoke execute on function public.user_id_by_email(text) from public, anon, authenticated;
+grant execute on function public.user_id_by_email(text) to service_role;
 
 create or replace function public.list_staff()
 returns table (user_id uuid, email text, outlet_id text, role text, name text)
@@ -263,11 +264,9 @@ end $$;
 revoke execute on function public.list_staff() from public, anon;
 revoke execute on function public.add_staff(text, text, text) from public, anon;
 revoke execute on function public.remove_staff(uuid) from public, anon;
-revoke execute on function public.claim_first_admin() from public, anon;
 grant execute on function public.list_staff() to authenticated;
 grant execute on function public.add_staff(text, text, text) to authenticated;
 grant execute on function public.remove_staff(uuid) to authenticated;
-grant execute on function public.claim_first_admin() to authenticated;
 
 -- ---------------------------------------------------------------- photo storage
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

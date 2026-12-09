@@ -12,7 +12,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascr
 createServer((req, res) => {
   const path = decodeURIComponent(req.url.split('?')[0]);
   if (path === '/api/config.js' || path === '/api/config') return config(req, res);
-  const file = join(root, 'public', path === '/' ? 'index.html' : path);
+  const file = join(root, 'public', path === '/' || /^\/admin\/?$/.test(path) ? 'index.html' : path);
   if (!file.startsWith(join(root, 'public')) || !existsSync(file)) { res.statusCode = 404; return res.end('Not found') }
   res.setHeader('Content-Type', types[extname(file)] || 'application/octet-stream'); res.end(readFileSync(file));
 }).listen(process.env.PORT || 3000, () => console.log('Magnetize Studios on http://localhost:' + (process.env.PORT || 3000)));

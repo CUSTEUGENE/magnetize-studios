@@ -79,10 +79,13 @@ The online Shop is bundle-first, like a fast-food menu:
 1. The customer picks a bundle (for example 4 for S$24) on the Shop page.
 2. They add and edit one photo at a time. The builder shows progress ("2 of 4 done").
 3. After each photo they can **Duplicate** it into the next slot.
-4. A bundle can't hold more than its size. Trying to add more offers the next bigger bundle, and every photo comes with them.
-5. Checkout opens once every slot is filled.
+4. When the bundle is full, they can upgrade to the next bundle or **add single extras** at the bundle's per-piece price (Fab four extras are S$6 each). Reaching a bigger bundle's size switches to its price automatically. With the cap on (Settings), the total never goes above the next bundle up, so 8 pieces cost S$45, the same as the 9-pack.
+5. Checkout opens once the chosen bundle is filled.
+6. The big round (58 mm front) comes with four backs: magnet, button badge, pocket mirror or bottle opener.
 
-Operators manage bundles in **Settings → Shop bundles**: name, number of photos, price, keepsakes allowed, badge and on/off. Bundles live in the public config (`app_config.data.bundles`). `place_order` checks online orders against them (bundle on sale, exact number of photos, allowed keepsakes) and sets the total from the config, so the price can't be changed in the browser. Migration: `supabase/migrations/20261209030000_bundles.sql`.
+Default ladder: 1 for S$8 · 4 for S$24 (S$6 each) · 9 for S$45 (S$5) · 15 for S$67.50 (S$4.50).
+
+Operators manage bundles in **Settings → Shop bundles**: name, number of photos, price, keepsakes allowed, badge and on/off. Bundles live in the public config (`app_config.data.bundles`). `place_order` checks online orders against them (bundle on sale, exact number of photos, allowed keepsakes) and sets the total from the config, so the price can't be changed in the browser. Migrations: `20261209030000_bundles.sql`, `20261210010000_bundle_extras.sql`.
 
 ## Event activations tools
 
@@ -94,6 +97,7 @@ These apply to booths, keepsake stations and walk-in orders only. The online Sho
 - **Machine templates** (Settings → Machine templates). Each template has an image size, a gap between images (2–3 mm is easiest to cut) and a paper size. Pro businesses can add custom templates for non-standard machines, with optional overlay artwork. Custom templates appear as keepsakes at that business's events. A database trigger refuses new custom templates for businesses that aren't on Pro.
 - **Print-ready PDF per order.** Open an event order and tap **Print-ready PDF**. Each keepsake is placed at its template's image size, with the template's gap and a thin cut guide.
 - **7-day photo clean-up.** Event photos (and the guest's mobile number) are deleted 7 days after the event's last day; walk-in orders, 7 days after the order. Guests see this notice before they upload, in the consent text and on their ticket. `api/cleanup.js` runs every night from Vercel Cron (`vercel.json`, 02:30 Singapore time). It needs `CRON_SECRET` set in Vercel. HQ admins can also run it from Settings.
+- **Guest photo downloads** (Orders → Guest photos): download one photo, or tick several (or Select all) and download a ZIP. Search and filters apply.
 - Migration: `supabase/migrations/20261210000000_event_tools.sql`.
 
 ## Staff area

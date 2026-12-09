@@ -21,7 +21,7 @@ If the Supabase settings are missing, the app runs in **local mode**, the same a
 ### 1. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com). Pick the Singapore region.
-2. Open **SQL Editor**, paste all of `supabase/migrations/20261209000000_init.sql`, and run it.
+2. Open **SQL Editor** and run each file in `supabase/migrations/` in order (`…000000_init.sql`, then `…010000_grants.sql`).
 3. **Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up". Staff accounts are only created by invitation.
 4. **Authentication → URL Configuration:** set the Site URL to `https://www.snavvo.com` and add `https://www.snavvo.com/admin` to the redirect URLs. Invite and password-reset emails send people there.
 5. **Project Settings → API:** copy the **Project URL**, the **anon public** key and the **service_role** key.

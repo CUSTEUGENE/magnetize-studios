@@ -3,7 +3,7 @@ module.exports = async (req, res) => {
   const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
   const anon = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const out = { connected: !!(url && anon), invitesReady: !!service };
+  const out = { connected: !!(url && anon), invitesReady: !!service, stripePayments: !!process.env.STRIPE_SECRET_KEY, stripeWebhook: !!process.env.STRIPE_WEBHOOK_SECRET, orderEmails: !!process.env.RESEND_API_KEY };
   const A = { apikey: anon, Authorization: `Bearer ${anon}` };
   const S = service ? { apikey: service, Authorization: `Bearer ${service}` } : null;
   const ok = async p => { try { return await p } catch { return null } };

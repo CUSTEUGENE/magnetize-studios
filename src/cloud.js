@@ -78,7 +78,7 @@ var CLOUD = (() => {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
+    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
   }
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
@@ -89,6 +89,7 @@ var CLOUD = (() => {
     S.retention = p.retention || 30;
     if (Array.isArray(p.bundles)) S.bundles = p.bundles;
     S.shopRules = p.shopRules && typeof p.shopRules === 'object' ? p.shopRules : { cap: true };
+    S.planRules = p.planRules && typeof p.planRules === 'object' ? p.planRules : {};
     if (p.machines && typeof p.machines === 'object') S.machines = p.machines;
     syncMachines();
     ensureWalkins();
@@ -363,6 +364,12 @@ var CLOUD = (() => {
       const { error } = await sb.from('profiles').update({ full_name: fields.full_name, phone: fields.phone }).eq('id', C.user.id);
       if (error) throw new Error(authMsg(error)); await loadProfile(); authEvent();
     },
+    async saveDelivery(f) {
+      if (!C.user) return;
+      const delivery = { name: f.name, phone: f.phone, address: f.address, unit: f.unit || '', postal: f.postal };
+      const { error } = await sb.from('profiles').update({ delivery }).eq('id', C.user.id);
+      if (!error && C.profile) C.profile.delivery = delivery;
+    },
     async orders() {
       if (!C.user) return [];
       const { data, error } = await sb.from('orders').select('id,ref,status,data,created_at').eq('user_id', C.user.id).order('created_at', { ascending: false }).limit(100);
@@ -428,12 +435,31 @@ var CLOUD = (() => {
 
   // ---------- event plan per business (public read, HQ write) and photo clean-up
   async function loadPlans() {
-    try { const { data, error } = await sb.from('business_plans').select('outlet_id,tier'); if (!error && data) { S.plans = {}; data.forEach(r => { S.plans[r.outlet_id] = r.tier }) } } catch (e) { }
+    try {
+      let { data, error } = await sb.from('business_plans').select('outlet_id,tier,expires_at,source,plan_kind,updated_at');
+      if (error) ({ data, error } = await sb.from('business_plans').select('outlet_id,tier'));
+      if (!error && data) { S.plans = {}; S.planInfo = {}; data.forEach(r => { S.plans[r.outlet_id] = r.tier; S.planInfo[r.outlet_id] = r }) }
+    } catch (e) { }
   }
+  C.loadPlans = loadPlans;
+  async function bearer() { const { data: { session } } = await sb.auth.getSession(); return 'Bearer ' + (session && session.access_token) }
+  // Stripe: returns the Checkout page URL. err.code 'NOT_CONFIGURED' when Stripe keys are not set yet.
+  C.checkout = async body => {
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: await bearer() }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.url) { const err = new Error(r.status === 501 ? 'Card payments are not switched on yet.' : (j.error || 'Payment could not start.')); err.code = r.status === 501 ? 'NOT_CONFIGURED' : r.status; throw err }
+    return j.url;
+  };
+  C.billingPortal = async outlet => {
+    const r = await fetch('/api/billing-portal', { method: 'POST', headers: { 'content-type': 'application/json', authorization: await bearer() }, body: JSON.stringify({ outlet }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.url) throw new Error(j.error || 'Billing could not open.');
+    return j.url;
+  };
   C.setPlan = async (oid, tier) => {
-    const { error } = await sb.from('business_plans').upsert({ outlet_id: oid, tier, updated_at: new Date().toISOString() });
+    const { error } = await sb.from('business_plans').upsert({ outlet_id: oid, tier, updated_at: new Date().toISOString(), expires_at: null, source: 'hq', plan_kind: null });
     if (error) throw new Error(/permission|policy/i.test(error.message) ? 'Only HQ admins can change plans.' : error.message);
-    S.plans = S.plans || {}; S.plans[oid] = tier;
+    S.plans = S.plans || {}; S.plans[oid] = tier; S.planInfo = S.planInfo || {}; S.planInfo[oid] = { outlet_id: oid, tier, expires_at: null, source: 'hq' };
   };
   C.runCleanup = async () => {
     const { data: { session } } = await sb.auth.getSession();

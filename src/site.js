@@ -59,16 +59,16 @@ const PLANS=[
  {id:'free',name:'Free',price:0,blurb:'For ordering your own keepsakes.',features:['Order any keepsake online','Photo editor with borders, text and stickers','Track every order','Collect or get it delivered']},
  {id:'basic',name:'Basic',price:null,blurb:'For regulars, families and gifting.',features:['Everything in Free','Save designs and re-order in one tap','Premium borders and fonts','NFC keychain gallery link']},
  {id:'pro',name:'Pro',price:null,hot:true,blurb:'Everything unlocked, for hosts and small businesses.',features:['Everything in Basic','Your own event page and QR code','Guest gallery and proof-pack download','Your logo on frames','Bulk orders']}];
-function renderPricing(){const tier=CLOUD.user?CLOUD.tier():null;
- $('#planGrid').innerHTML=PLANS.map(pl=>{const mine=tier===pl.id;let btn;
-  if(mine)btn=`<span class="sbtn line wide" aria-disabled="true">${I('check')}Your plan</span>`;
-  else if(pl.price===0)btn=CLOUD.user?`<a class="sbtn line wide" href="#shop">Shop now</a>`:`<a class="sbtn dark wide" href="#login" data-signup>Create a free account</a>`;
-  else btn=`<button class="sbtn ${pl.hot?'teal':'dark'} wide" data-want="${pl.id}">Tell me when it launches</button>`;
-  return `<div class="plan${pl.hot?' hot':''}">${pl.hot?'<span class="flag">All features</span>':''}<span class="tierb ${pl.id==='free'?'free':pl.id==='pro'?'pro':''}">${pl.name}</span>
-  ${pl.price===0?'<div class="amt">S$0 <small>forever</small></div>':pl.price?`<div class="amt">${money(pl.price)} <small>/ month</small></div>`:'<div class="soon">Coming soon</div>'}
-  <p class="mut" style="margin:0">${esc(pl.blurb)}</p><ul>${pl.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul>${btn}</div>`}).join('');
- $('#planNote').textContent='Basic and Pro are launching soon. Tell us you are interested and we will let you know first.';
+function renderPricing(){const R=planR(),days=Math.max(1,Math.ceil(+R.monthly/Math.max(1,+R.pass24))),go=`<a class="sbtn dark wide" href="/admin">Open the operator portal</a>`;
+ const plans=[{id:'free',name:'Free',amt:'S$0 <small>always</small>',blurb:'Run your booth with the essentials.',features:['Guest ordering by QR code','Standard crop and fit to every keepsake size','Photo quality checks','Print-ready PDF per order']}];
+ if(R.passesOn)plans.push({id:'pass',name:'Event pass',amt:`${money(R.pass24)} <small>24 hours</small>`,amt2:`${money(R.pass48)} for 48 hours`,blurb:'Full Pro for one event. Ends on its own, no subscription.',features:['Everything in Free','Borders, banners and frame templates','Guest decorations: stickers, text, logo','Custom machine sizes','Download guest photos (single or ZIP)']});
+ if(R.monthlyOn)plans.push({id:'pro',name:'Pro monthly',hot:true,amt:`${money(R.monthly)} <small>/ month</small>`,blurb:`Best value from ${days} event days a month. Cancel any time.`,features:['Everything in the event pass','Every day, every event','Manage billing yourself']});
+ $('#planGrid').innerHTML=plans.map(pl=>`<div class="plan${pl.hot?' hot':''}">${pl.hot?'<span class="flag">Best value</span>':''}<span class="tierb ${pl.id==='free'?'free':pl.id==='pro'?'pro':''}">${pl.name}</span>
+  <div class="amt">${pl.amt}</div>${pl.amt2?`<div class="mut" style="margin-top:-6px;font-weight:700">or ${pl.amt2}</div>`:''}
+  <p class="mut" style="margin:0">${esc(pl.blurb)}</p><ul>${pl.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul>${go}</div>`).join('');
+ $('#planNote').innerHTML=`Plans are for businesses running Snavvo at their events. Prices include GST. New to Snavvo? <a href="#activations">Talk to us</a> to set up your account.`;
  $('#priceTable').innerHTML=liveBundles().map(b=>`<div><span><b>${esc(b.name)}</b><span>${b.size} keepsake${b.size>1?'s':''} · ${eachL(b)} each · extras ${eachL(b)} each</span></span><em>${money(b.price)}</em></div>`).join('')||'<div><span>Bundles are being updated. Please check back soon.</span></div>';
+ {const SR=shopR();$('#priceTable').insertAdjacentHTML('beforeend',`<div><span><b>Delivery</b><span>Free on orders from ${money(SR.freeOver)}</span></span><em>${+SR.deliveryFee?money(SR.deliveryFee):'Free'}</em></div>`)}
  $$('[data-signup]').forEach(a=>a.onclick=()=>{setTimeout(()=>authTab('up'),0)});
  $$('[data-want]').forEach(b=>b.onclick=async()=>{if(!CLOUD.on){toast('Plans open on snavvo.com.','x');return}if(!CLOUD.user){sessionStorage.setItem('snv_next','pricing');location.hash='login';return}
   b.disabled=true;try{await CLOUD.customer.planInterest(b.dataset.want);b.textContent='Thanks! We will email you';toast('Noted. We will email you when it launches.','check')}catch(e){b.disabled=false;toast('Could not save. Please try again.','x')}})}
@@ -96,25 +96,53 @@ function renderLogin(){authTab('in');$$('.authmsg').forEach(m=>{m.textContent=''
 const OST=o=>{const d=o.data||{},del=d.fulfil&&d.fulfil.method==='delivery';
  if(o.status==='new')return d.paid||d.pay!=='paynow'?['Received','']:['Awaiting payment','pay'];
  return ({printing:['Printing',''],ready:[del?'On its way':'Ready to collect','ready'],collected:['Done','collected']})[o.status]||[o.status,''];};
+// ===== Receipts and payment (Shop) =====
+let ACCT_FOCUS=null;
+function receiptHTML(o){const d=o.data||{},f=d.fulfil||{},b=d.bundle||{},R=shopR(),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),rate=d.gst_rate??R.gstRate,total=+d.total||0,gst=d.gst??gstOf(total,rate),counts={};
+ (d.items||[]).forEach(i=>{counts[i.pname]=(counts[i.pname]||0)+(+i.qty||0)});const when=new Date(d.paidAt||o.created_at);
+ return `<div class="rc-head"><img src="${LOGO}" alt="Snavvo"><div><b>${d.paid?(R.gstNo?'Tax invoice / receipt':'Receipt'):'Order summary'}</b><span>${esc(R.seller)}${R.gstNo?` · GST Reg. No. ${esc(R.gstNo)}`:''}</span></div></div>
+ <div class="rc-meta"><div><span>Order</span><b>${esc(o.ref)}</b></div><div><span>${d.paid?'Paid':'Placed'}</span><b>${when.toLocaleString('en-SG',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b></div><div><span>Status</span><b>${d.paid?'Paid'+(d.pay==='stripe'?' online':''):'Payment due'}</b></div></div>
+ <table class="rc-t"><tr><td>${esc(b.name||'Keepsakes')}${b.extra?` + ${b.extra} extra`:''} · ${n} keepsake${n===1?'':'s'}${Object.entries(counts).map(([k,v])=>`<small>${v} × ${esc(k)}</small>`).join('')}</td><td>${money(d.sub)}</td></tr>
+ <tr><td>Delivery</td><td>${+d.delivery_fee?money(d.delivery_fee):'Free'}</td></tr><tr class="tt"><td>Total${d.paid?' paid':''}</td><td>${money(total)}</td></tr>
+ <tr class="gl"><td>Includes GST (${rate}%)</td><td>${money(gst)}</td></tr><tr class="gl"><td>Amount before GST</td><td>${money(total-gst)}</td></tr></table>
+ ${f.address?`<div class="rc-addr"><b>Delivering to</b><br>${esc(f.name||'')}${f.phone?' · '+esc(f.phone):''}<br>${esc(f.address)}${f.unit?' '+esc(f.unit):''}<br>Singapore ${esc(f.postal||'')}${f.notes?`<br><span class="mut">Note: ${esc(f.notes)}</span>`:''}</div>`:''}
+ <p class="rc-foot">Prices include GST. Powered by Custominations.</p>`}
+function openReceipt(o){let w=$('#rcpt');if(!w){w=document.createElement('div');w.id='rcpt';w.className='rcpt-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');document.body.appendChild(w)}
+ w.innerHTML=`<div class="rcpt">${receiptHTML(o)}<div class="rc-acts"><button class="sbtn line sm" id="rcPrint">${I('printer')}Print or save PDF</button><button class="sbtn dark sm" id="rcClose">Close</button></div></div>`;w.hidden=false;
+ const close=()=>{w.hidden=true;document.body.classList.remove('printrc')};$('#rcClose').onclick=close;w.onclick=e=>{if(e.target===w)close()};
+ $('#rcPrint').onclick=()=>{document.body.classList.add('printrc');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printrc'),500)},50)}}
+async function payNow(id,btn){if(btn){btn.disabled=true;btn.textContent='Opening payment…'}try{location.href=await CLOUD.checkout({kind:'order',orderId:id})}catch(e){toast(e.code==='NOT_CONFIGURED'?'Online payment is not switched on yet. We will email you PayNow details.':e.message,'x');if(btn){btn.disabled=false;btn.textContent='Pay now'}}}
 async function renderAccount(){const box=$('#acctBody');
  if(!CLOUD.on){box.innerHTML=`<div class="empty"><h2>My account</h2><p class="mut">Accounts work on snavvo.com.</p></div>`;return}
  if(!CLOUD.user){location.hash='login';return}
  const pf=CLOUD.profile||{},nm=pf.full_name||'',tier=CLOUD.tier(),op=CLOUD.isOperator();
  box.innerHTML=`<div class="acct"><div style="display:grid;gap:18px">
   <div class="acard"><div class="avatar">${esc((nm||CLOUD.user.email||'?').trim()[0].toUpperCase())}</div><div><h2>${esc(nm||'Your account')}</h2><div class="mut">${esc(CLOUD.user.email)}</div></div>
-   <div><span class="tierb ${tier==='pro'?'pro':tier==='free'?'free':''}">${esc(tier)} plan</span></div>
    <form id="pfForm" class="authform"><label class="sfld">Name<input id="pfName" value="${esc(nm)}" autocomplete="name"></label><label class="sfld">Mobile<input id="pfPhone" value="${esc(pf.phone||'')}" inputmode="tel" autocomplete="tel"></label><p class="authmsg" id="pfMsg"></p><button class="sbtn line wide">Save details</button></form>
    <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>
-  <div class="acard"><h3>Your plan: ${esc(tier[0].toUpperCase()+tier.slice(1))}</h3><p class="mut" style="margin:0">${tier==='pro'?'Every feature is unlocked.':'Upgrade for saved designs, event pages and more.'}</p><a class="sbtn ${tier==='pro'?'line':'dark'} wide" href="#pricing">${tier==='pro'?'See plans':'See plans'}</a></div>
+  ${(pf.delivery&&pf.delivery.address)?`<div class="acard"><h3>Delivery address</h3><p class="mut" style="margin:0">${esc(pf.delivery.name||'')}${pf.delivery.phone?' · '+esc(pf.delivery.phone):''}<br>${esc(pf.delivery.address)}${pf.delivery.unit?' '+esc(pf.delivery.unit):''}<br>Singapore ${esc(pf.delivery.postal||'')}</p><p class="mut" style="margin:0;font-size:13px">Used to fill in your next order. Change it at checkout.</p></div>`:''}
   ${op?`<div class="acard"><h3>Operator</h3><p class="mut" style="margin:0">You also have access to the Snavvo operator portal.</p><a class="sbtn dark wide" href="/admin">Open operator portal ${I('right')}</a></div>`:''}
- </div><div class="acard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="#shop">New order ${I('plus')}</a></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
+ </div><div class="acard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="#shop">New order ${I('plus')}</a></div><div id="acctFocus"></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
  $('#soCust').onclick=()=>CLOUD.signOut();
  $('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
- try{const os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
-  L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath;
-   return `<div class="orow"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${d.fulfil?` · ${d.fulfil.method==='delivery'?'Delivery':'Self-collect'}`:''}</small></div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
+ try{let os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
+  const draw=()=>{L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath,shop=o.data&&d.fulfil&&d.fulfil.method==='delivery';
+   return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?' · Delivery':''}</small>
+    ${shop?`<div class="oacts"><button class="linkbtn" data-rc="${esc(o.id)}">${I('tag')}${d.paid?'Receipt':'Order summary'}</button>${!d.paid&&o.status==='new'?`<button class="sbtn teal sm" data-pn="${esc(o.id)}">Pay now</button>`:''}</div>`:''}</div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
    :`<div class="empty"><p style="margin:0 0 12px"><b>No orders yet.</b></p><a class="sbtn dark" href="#shop">Make your first keepsake</a></div>`;
-  $$('#olist [data-ph]').forEach(img=>CLOUD.customer.photo(img.dataset.ph).then(u=>{if(u)img.src=u}).catch(()=>{}))}
+   $$('#olist [data-ph]').forEach(img=>CLOUD.customer.photo(img.dataset.ph).then(u=>{if(u)img.src=u}).catch(()=>{}));
+   $$('#olist [data-rc]').forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.rc);if(o)openReceipt(o)});
+   $$('#olist [data-pn]').forEach(b=>b.onclick=()=>payNow(b.dataset.pn,b))};
+  draw();
+  // Back from Stripe: confirm the payment (the webhook may take a few seconds), then show the receipt.
+  const F=ACCT_FOCUS,fb=$('#acctFocus');if(F&&fb){const o=os.find(x=>x.id===F.id);history.replaceState(null,'',location.pathname+'#account');
+   if(F.mode==='unpaid'){fb.innerHTML=o&&!(o.data||{}).paid?`<div class="afocus warn">${I('lock')}<span><b>Payment not completed.</b> Your order ${esc(o.ref)} is saved. Pay whenever you're ready.</span><button class="sbtn teal sm" id="fbPay">Pay now</button></div>`:'';const fp=$('#fbPay');if(fp)fp.onclick=()=>payNow(F.id,fp);ACCT_FOCUS=null}
+   else{try{sessionStorage.removeItem('snv_cart')}catch(e){}fb.innerHTML=`<div class="afocus">${I('spark')}<span><b>Confirming your payment…</b> This takes a few seconds.</span></div>`;
+    for(let k=0;k<12;k++){const cur=os.find(x=>x.id===F.id);if(cur&&(cur.data||{}).paid)break;await new Promise(r=>setTimeout(r,2500));if(!$('#acctFocus'))return;os=await CLOUD.customer.orders().catch(()=>os);draw()}
+    const cur=os.find(x=>x.id===F.id),ok=cur&&(cur.data||{}).paid;ACCT_FOCUS=null;draw();
+    fb.innerHTML=ok?`<div class="afocus ok">${I('check')}<span><b>Payment received. Thank you!</b> Order ${esc(cur.ref)} is confirmed and a receipt is on its way to your email.</span><button class="sbtn line sm" id="fbRc">View receipt</button></div>`
+     :`<div class="afocus">${I('spark')}<span><b>Thanks! We're confirming your payment.</b> PayNow can take a few minutes. This page updates when it's done.</span></div>`;
+    const fr=$('#fbRc');if(fr){fr.onclick=()=>openReceipt(cur);openReceipt(cur)}}}}
  catch(e){const L=$('#olist');if(L)L.innerHTML='<p class="mut">Could not load your orders. Please refresh.</p>'}}
 
 // account link + mobile menu

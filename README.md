@@ -100,6 +100,33 @@ These apply to booths, keepsake stations and walk-in orders only. The online Sho
 - **Guest photo downloads** (Orders → Guest photos): download one photo, or tick several (or Select all) and download a ZIP. Search and filters apply.
 - Migration: `supabase/migrations/20261210000000_event_tools.sql`.
 
+## Payments (Stripe) and email
+
+Shop orders are paid with **Stripe Checkout** (card, and PayNow if it is on in Stripe). Event businesses buy **Pro** there too: a 24-hour pass, a 48-hour pass, or monthly.
+
+- **Shop orders** are always delivered. Delivery costs a flat fee below the free-delivery amount. Both are set in Settings → Shop checkout (default S$4, free from S$30).
+- **GST:** prices include GST (9% by default). Every order stores its GST part, and the receipt shows it. Add your GST registration number in Settings so receipts print as tax invoices.
+- **Confirmation email:** sent after payment through [Resend](https://resend.com).
+- **Prices come from the server.** `place_order` adds delivery and GST, `api/checkout.js` charges what the database says, and `api/stripe-webhook.js` marks orders paid and switches plans on and off.
+- **Plans and Shop rules are HQ-only.** Plan prices and which options are on sale (passes, monthly) are set by HQ in Settings → Event plan. A database trigger lets only HQ change plan prices, Shop rules and bundles.
+
+Environment variables (Vercel → Settings → Environment Variables):
+
+| Name | What it is |
+|---|---|
+| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_live_…` or `sk_test_…`) |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret of the webhook endpoint below (`whsec_…`) |
+| `RESEND_API_KEY` | Resend API key, for order confirmation emails |
+| `MAIL_FROM` | Sender, e.g. `Snavvo <orders@snavvo.com>` (domain verified in Resend) |
+| `CRON_SECRET` | Any long random value, for the nightly event photo clean-up |
+
+Stripe setup:
+1. Developers → Webhooks → Add endpoint `https://www.snavvo.com/api/stripe-webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated` and `customer.subscription.deleted`.
+2. Settings → Billing → Customer portal → Save, so owners can cancel the monthly plan themselves.
+3. Settings → Payment methods: turn on PayNow if you want it at checkout.
+
+Migration: `supabase/migrations/20261211000000_stripe.sql`.
+
 ## Staff area
 
 - The operator portal lives at **`/admin`** (also `/#staff`). It is not linked anywhere on the public site; operators also get a button to it in My account.

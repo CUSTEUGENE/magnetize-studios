@@ -135,6 +135,16 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 :root[data-theme=dark] .bcard{background:#1A1736;box-shadow:0 0 0 1px #2F2A55}:root[data-theme=dark] .bnum b{color:#A797FF}
 .resume{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:20px;background:#EEEAFF;color:#1C1B3A;margin-bottom:24px}.resume span{display:inline-flex;align-items:center;gap:8px}.resume svg{width:20px;height:20px}
 .shopgrid.mini{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.shopgrid.mini .sitem h3{font-size:16px}
+/* receipts */
+.oacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.oacts .linkbtn{display:inline-flex;gap:5px;align-items:center;font-size:13px}.oacts .linkbtn svg{width:14px;height:14px}.orow.focus{box-shadow:inset 0 0 0 2px #5B3DF5}
+.afocus{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:#EEEAFF;color:#1C1B3A;margin:0 0 14px}.afocus>svg{width:20px;height:20px;flex:none;color:#4527D9}.afocus span{flex:1;min-width:200px}.afocus.ok{background:#DDF7EA}.afocus.ok>svg{color:#11804A}.afocus.warn{background:#FFE8C7}
+.rcpt-wrap{position:fixed;inset:0;z-index:95;background:rgba(18,14,47,.55);display:grid;place-items:center;padding:16px;overflow:auto}.rcpt-wrap[hidden]{display:none}
+.rcpt{width:min(480px,100%);background:#fff;color:#1C1B3A;border-radius:24px;padding:24px;box-shadow:0 40px 80px -30px rgba(0,0,0,.5);animation:pop .3s both}
+.rc-head{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:2px dashed #ECE6F4}.rc-head img{height:34px}.rc-head b{display:block}.rc-head span{font-size:12px;color:#5E6080}
+.rc-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.rc-meta span{display:block;font-size:12px;color:#5E6080}.rc-meta b{font-size:14px}
+.rc-t{width:100%;border-collapse:collapse;font-size:15px}.rc-t td{padding:8px 0;border-bottom:1px solid #F1ECF8;vertical-align:top}.rc-t td:last-child{text-align:right;white-space:nowrap;padding-left:12px}.rc-t small{display:block;color:#8A879E;font-size:12px}.rc-t .tt td{font-weight:800;font-size:18px;border-bottom:0}.rc-t .gl td{font-size:13px;color:#5E6080;border:0;padding:2px 0}
+.rc-addr{margin-top:14px;padding:12px 14px;border-radius:14px;background:#FFFBF5;font-size:14px;line-height:1.5}.rc-foot{font-size:12px;color:#8A879E;margin:14px 0 0}.rc-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+@media print{body.printrc>*:not(#rcpt){display:none!important}body.printrc #rcpt{position:static;background:none;padding:0}body.printrc .rcpt{box-shadow:none}body.printrc .rc-acts{display:none}}
 /* pricing */
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
 .plan{background:#fff;border-radius:28px;padding:26px;box-shadow:0 0 0 1px #ECE6F4;display:flex;flex-direction:column;gap:10px;position:relative}
@@ -362,11 +372,11 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
  <main class="spage" id="sp-pricing" hidden>
   <section class="story-hero" style="padding-bottom:10px"><div class="sw-in">
    <span class="kick">Pricing</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Simple prices.<br><em>Start free.</em></h1>
-   <p class="lead">Pick a bundle and fill it with your photos. Choose a plan for what you want to do with Snavvo.</p>
+   <p class="lead">Ordering keepsakes? Pick a bundle in the Shop. Running Snavvo at your events? Choose an event plan below.</p>
   </div></section>
   <section class="ssec" style="padding-top:20px"><div class="sw-in"><div class="plans" id="planGrid"></div><p class="mut planfoot" id="planNote"></p></div></section>
   <section class="ssec" style="padding-top:0"><div class="sw-in">
-   <span class="kick">Shop bundles</span><h2>The more you make, the less each costs</h2>
+   <span class="kick">Shop bundles</span><h2>The more you make, the less each costs</h2><p class="mut" style="margin:-6px 0 14px">Delivered to your door. Prices include GST.</p>
    <div class="ptable" id="priceTable"></div>
    <p class="mut" style="margin-top:12px">Add extra pieces to any bundle at its per-piece price. When you reach a bigger bundle, its lower price applies automatically. Prices in Singapore dollars. Delivery fees are confirmed with your payment details. Event activations are quoted separately.</p>
   </div></section>

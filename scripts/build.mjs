@@ -1,0 +1,62 @@
+// Builds public/index.html from src/. Run: node scripts/build.mjs
+import {readFileSync as rd, writeFileSync as wr, mkdirSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const r = p => rd(join(root, p), 'utf8');
+const ICONS = {
+"phone": "<rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"2\"/><path d=\"M11 18h2\"/>",
+"printer": "<path d=\"M6 9V3h12v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M7 14h10v7H7z\"/>",
+"db": "<ellipse cx=\"12\" cy=\"5\" rx=\"8\" ry=\"3\"/><path d=\"M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5\"/><path d=\"M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/>",
+"cal": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>",
+"hq": "<path d=\"M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6\"/>",
+"camera": "<path d=\"M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/>",
+"spark": "<path d=\"M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z\"/><path d=\"M19 3v4M17 5h4\"/>",
+"cart": "<path d=\"M3 4h2l2.5 11h11L21 7H6\"/><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/>",
+"check": "<path d=\"M5 12l5 5L20 7\"/>",
+"left": "<path d=\"M15 18l-6-6 6-6\"/>",
+"right": "<path d=\"M9 18l6-6-6-6\"/>",
+"plus": "<path d=\"M12 5v14M5 12h14\"/>",
+"minus": "<path d=\"M5 12h14\"/>",
+"rotate": "<path d=\"M21 12a9 9 0 1 1-2.6-6.4L21 8\"/><path d=\"M21 3v5h-5\"/>",
+"trash": "<path d=\"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14\"/>",
+"download": "<path d=\"M12 3v12M7 10l5 5 5-5M5 21h14\"/>",
+"qr": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M14 14h3v3h-3zM18 18h3v3h-3z\"/>",
+"lock": "<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>",
+"palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.4-1.2-1.6-1.2-2.9 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10\" cy=\"7\" r=\"1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1\"/>",
+"type": "<path d=\"M4 7V4h16v3M9 20h6M12 4v16\"/>",
+"smile": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01\"/>",
+"pen": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>",
+"upload": "<path d=\"M12 21V9M7 14l5-5 5 5M5 3h14\"/>",
+"layout": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 15h18\"/>",
+"image": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"M21 15l-5-5L5 21\"/>",
+"tag": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>",
+"money": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M6 12h.01M18 12h.01\"/>",
+"tv": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"13\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>",
+"zoom": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-4.3-4.3M11 8v6M8 11h6\"/>",
+"x": "<path d=\"M18 6L6 18M6 6l12 12\"/>",
+"search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-4.3-4.3\"/>",
+"store": "<path d=\"M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/>",
+"heart": "<path d=\"M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z\"/>",
+"layers": "<path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/>",
+"copy": "<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h8\"/>",
+"grid": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>"
+};
+const svg = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const EXTRA_CSS = ".wheel{position:relative;width:min(100%,240px);aspect-ratio:1;margin:14px auto 10px;touch-action:none}.wheel canvas{width:100%;height:100%;border-radius:50%;cursor:crosshair;box-shadow:var(--sh2)}\n.knob{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.3);pointer-events:none}\n.bright{-webkit-appearance:none;appearance:none;height:14px;min-height:0;padding:0;border-radius:99px;background:linear-gradient(90deg,#000,#fff);border:1px solid var(--line)}\n.hexrow{display:flex;gap:10px;align-items:end;margin-top:16px}.hexsw{width:54px;height:46px;border-radius:12px;flex:none;border:1px solid var(--line);box-shadow:inset 0 0 0 3px var(--panel)}\n#hex{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.05em}\n.dzpanel .seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}\n";
+let s = r('src/shell.html');
+s = s.replace('%%FONTS%%', r('src/fonts.url').trim());
+s = s.replace('%%SITE%%', () => r('src/site.html')).replace('%%SITEJS%%', () => r('src/site.js'));
+s = s.replace('%%DESIGNER%%', () => r('src/designer.js'));
+s = s.replace('%%CLOUDJS%%', () => r('src/cloud.js'));
+s = s.replace('%%ICONJS%%', () => 'const ICONS=' + JSON.stringify(ICONS) + ';\nconst I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;');
+s = s.replace(/%%I:(\w+)%%/g, (_, n) => svg(n));
+s = s.replace('#pinpad{position:fixed', () => EXTRA_CSS + '#pinpad{position:fixed');
+s = s.replaceAll('%%LOGOH%%', '%%LOGO%%');
+const left = s.replaceAll('%%LOGO%%', '').match(/%%[^%\s]*%%/g);
+if (left) throw new Error('Unreplaced placeholders: ' + left.slice(0, 5).join(', '));
+const logo = 'data:image/png;base64,' + rd(join(root, 'assets/logo-horizontal.png')).toString('base64');
+s = s.replaceAll('%%LOGO%%', logo);
+mkdirSync(join(root, 'public'), {recursive: true});
+wr(join(root, 'public/index.html'), s);
+console.log('Built public/index.html', s.length, 'bytes');

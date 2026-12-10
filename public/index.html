@@ -1404,9 +1404,9 @@ window.addEventListener('snv-auth',updAcctLinks);setTimeout(updAcctLinks,0);
 $('#menuBtn').onclick=()=>{const o=document.body.classList.toggle('navopen');$('#menuBtn').setAttribute('aria-expanded',o)};
 $$('#snavLinks a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('navopen');$('#menuBtn').setAttribute('aria-expanded','false')}));
 
-// ===== Help pages: Delivery, Reprints and refunds, Terms of sale, Contact, FAQ =====
-// INFO_LIVE stays false until Eugene approves the wording. Until then the pages open only with ?preview=1 and are not linked.
-const INFO_LIVE=false;const infoLive=()=>INFO_LIVE||/[?&]preview=1\b/.test(location.search);
+// ===== Help pages: Delivery, Reprints, Terms of sale, Contact, FAQ =====
+// Approved by Eugene on 10 Dec 2026 (no cancellations or refunds after payment). Set INFO_LIVE=false to hide the pages again.
+const INFO_LIVE=true;const infoLive=()=>INFO_LIVE||/[?&]preview=1\b/.test(location.search);
 const infoVals=()=>{const R=shopR(),d=+R.dispatchDays||0;return {R,d,dd:d?`${d} working day${d>1?'s':''}`:'a few working days',fee:money(+R.deliveryFee||0),free:money(+R.freeOver||0),gst:+R.gstRate||0,seller:R.seller||'Custominations Pte. Ltd.'}};
 const waLink=n=>'https://wa.me/'+String(n).replace(/[^\d]/g,'');
 const INFO={
@@ -1415,19 +1415,17 @@ const INFO={
   <h2>Delivery fee</h2><ul><li>Orders under ${v.free}: ${v.fee}</li><li>Orders of ${v.free} and above: free</li></ul><p>The fee is shown at checkout before you pay.</p>
   <h2>Tracking your order</h2><p>Your order and its status are in <a href="#account">My account</a>. We email your receipt as soon as your order is paid.</p>
   <h2>Changing the address</h2><p>Contact us before your order is dispatched and we will update it. If a parcel comes back to us because the address was wrong or nobody could receive it, we may charge the delivery fee again to resend it.</p>`}},
- reprints:{title:'Reprints and refunds',body:()=>`<p class="lead">Every keepsake is made with your own photo, so we cannot take returns for a change of mind. If something is wrong with what we made, we will put it right.</p>
+ reprints:{title:'Reprints',body:()=>`<p class="lead">Every keepsake is made to order with your own photo, so all sales are final. Once you have paid, orders cannot be cancelled or refunded. If something is wrong with what we made, we will reprint it.</p>
   <h2>Damaged or faulty pieces</h2><p>If a piece arrives damaged, misprinted or faulty, tell us within 7 days of delivery and send a photo of it. We will reprint it and deliver it again at no cost to you.</p>
-  <h2>What we cannot reprint for free</h2><ul><li>Photos that were blurry, dark or low resolution when uploaded. The editor warns you before you add a low-quality photo.</li><li>Faces or details placed outside the safe line in the editor.</li><li>Small colour differences between your screen and the printed piece.</li></ul>
-  <h2>Cancelling an order</h2><p>You can cancel for a full refund until we start printing. Once your order shows <b>Printing</b> in My account, it can no longer be cancelled.</p>
-  <h2>Refunds</h2><p>If we cannot reprint a faulty piece, or we cancel your order, we refund it to the card or PayNow account you paid with. Refunds usually appear within 5 to 10 working days, depending on your bank.</p>`},
+  <h2>What we cannot reprint for free</h2><ul><li>Photos that were blurry, dark or low resolution when uploaded. The editor warns you before you add a low-quality photo.</li><li>Faces or details placed outside the safe line in the editor.</li><li>Small colour differences between your screen and the printed piece.</li></ul>`},
  terms:{title:'Terms of sale',body:()=>{const v=infoVals(),R=v.R;return `<p class="lead">These terms apply when you buy keepsakes from the Snavvo online Shop. Event orders made at a booth or station follow the event organiser's arrangements.</p>
   <h2>Who you are buying from</h2><p>Snavvo is run by ${esc(v.seller)}${R.uen?`, UEN ${esc(R.uen)}`:''}, a company registered in Singapore${R.address?`, at ${esc(R.address)}`:''}.</p>
-  <h2>Prices and payment</h2><p>Prices are in Singapore dollars${v.gst?` and include GST at ${v.gst}%`:''}. Bundle prices and the price of extra pieces are shown before you pay. You pay online by card or PayNow through Stripe; we never see or store your card details. We start making your order once payment is received.</p>
-  <h2>Your photos</h2><p>By uploading a photo you confirm that you have the right to use it and that it does not break the law or anyone else's rights. We may refuse to print a photo that is offensive, unlawful or uses someone else's brand, and will refund you if we do.</p>
+  <h2>Prices and payment</h2><p>Prices are in Singapore dollars${v.gst?` and include GST at ${v.gst}%`:''}. Bundle prices and the price of extra pieces are shown before you pay. You pay online by card or PayNow through Stripe; we never see or store your card details. We start making your order once payment is received. All sales are final: paid orders cannot be cancelled or refunded.</p>
+  <h2>Your photos</h2><p>By uploading a photo you confirm that you have the right to use it and that it does not break the law or anyone else's rights. We may refuse to print a photo that is offensive, unlawful or uses someone else's brand. If we do, we will ask you for another photo.</p>
   <h2>The products</h2><p>Sizes are listed on the Shop page and may vary by about 1 mm. Colours can look slightly different in print than on a screen. Magnets, badges and keychains contain small parts and are not toys: keep them away from young children.</p>
-  <h2>Delivery, reprints and refunds</h2><p>See <a href="#delivery">Delivery</a> and <a href="#reprints">Reprints and refunds</a>.</p>
+  <h2>Delivery and reprints</h2><p>See <a href="#delivery">Delivery</a> and <a href="#reprints">Reprints</a>.</p>
   <h2>Privacy</h2><p>We use your photos and details only to make, deliver and support your order, under Singapore's Personal Data Protection Act. Only you can see your orders. Photos from events are deleted 7 days after the event ends.</p>
-  <h2>Liability</h2><p>If something goes wrong, our responsibility is limited to reprinting the affected pieces or refunding what you paid for them. Nothing in these terms limits your rights under Singapore law.</p>
+  <h2>Liability</h2><p>If something goes wrong, our responsibility is limited to reprinting the affected pieces. Nothing in these terms limits your rights under Singapore law.</p>
   <h2>Governing law</h2><p>These terms are governed by the laws of Singapore.</p>`}},
  contact:{title:'Contact us',body:()=>{const R=shopR(),bits=[];
   if(R.whatsapp)bits.push(`<div><b>WhatsApp</b><br><a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a></div>`);
@@ -1445,7 +1443,8 @@ const INFO={
   ${q('Can I collect my order instead?','Online orders are delivered only. At our events, keepsakes are made on the spot and you collect them at the booth.')}
   ${q('Do you deliver outside Singapore?','Not at the moment.')}
   ${q('Which photos print best?','Clear, well-lit photos straight from your phone camera work best. Keep faces inside the red line in the editor. We warn you if a photo is too small or blurry to print well.')}
-  ${q('Something arrived damaged. What now?','Tell us within 7 days of delivery with a photo of the piece, and we will reprint and redeliver it free. See Reprints and refunds.')}
+  ${q('Something arrived damaged. What now?','Tell us within 7 days of delivery with a photo of the piece, and we will reprint and redeliver it free. See Reprints.')}
+  ${q('Can I cancel my order or get a refund?','No. Every keepsake is made to order with your photo, so all sales are final once you have paid. If a piece arrives damaged or faulty, we reprint it free.')}
   ${q('What happens to my photos?','We use them only to make and deliver your order, and only you can see your orders. Event photos are deleted 7 days after the event ends.')}
   ${q('Can you make keepsakes for my company or event?','Yes. For 50 or more pieces, branded pieces or a live station at your event, see Event activations or contact us.')}
   ${q('Is paying online safe?','Payments go through Stripe, a global payment provider. We never see or store your card details.')}

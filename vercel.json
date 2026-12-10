@@ -97,6 +97,11 @@
       "source": "/index",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/pricing",
+      "destination": "/shop",
+      "permanent": true
     }
   ]
 }

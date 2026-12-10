@@ -6,8 +6,8 @@
  },
  "activations": {
   "path": "/events",
-  "title": "Event activations · Snavvo",
-  "desc": "A live keepsake station for your event. Guests snap or upload a photo and leave with a magnet or keychain made on the spot. For booths, roadshows and corporate events in Singapore."
+  "title": "Event packages · Snavvo",
+  "desc": "A live photo keepsake station for your event in Singapore. Essential from S$688, Signature from S$1,288, Premium from S$2,188, or a free pop-up where guests pay. Check your date."
  },
  "story": {
   "path": "/story",
@@ -17,12 +17,12 @@
  "shop": {
   "path": "/shop",
   "title": "Shop photo keepsakes · Snavvo",
-  "desc": "Choose a bundle, add your photos and we make your magnets, keychains, badges and more. Dispatched within 3 working days in Singapore."
+  "desc": "Photo keepsakes from S$4.50 each: magnets, badges, mirrors, bottle openers and keychains, made in Singapore. Free delivery from S$40."
  },
- "pricing": {
-  "path": "/pricing",
-  "title": "Pricing for event operators · Snavvo",
-  "desc": "Run Snavvo keepsake stations at your own events. Start free, take a 24 or 48-hour event pass, or go Pro monthly."
+ "how": {
+  "path": "/how-it-works",
+  "title": "How it works · Snavvo",
+  "desc": "Order photo keepsakes online and we deliver in Singapore, or make one on the spot at an event. Here is how both work."
  },
  "login": {
   "path": "/login",
@@ -60,5 +60,10 @@
   "path": "/faq",
   "title": "Questions and answers · Snavvo",
   "desc": "Quick answers about ordering photo keepsakes online from Snavvo."
+ },
+ "operators": {
+  "path": "/operators",
+  "title": "For vendors: plans and pricing · Snavvo",
+  "desc": "Run Snavvo keepsake stations at your events. Free plan, Event Pass for 24 or 48 hours, or Pro monthly or yearly."
  }
 }

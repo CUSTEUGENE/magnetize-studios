@@ -122,7 +122,7 @@ function deliverTo(d) {
 function receiptHtml(order, rules) {
   const d = order.data || {}, f = d.fulfil || {}, b = d.bundle || {}, n = (d.items || []).reduce((a, i) => a + (+i.qty || 0), 0);
   const rate = d.gst_rate ?? rules.gstRate ?? 9, total = +d.total || 0, gst = d.gst ?? Math.round(total * rate / (100 + rate) * 100) / 100;
-  const counts = {}; (d.items || []).forEach(i => { counts[i.pname] = (counts[i.pname] || 0) + (+i.qty || 0) });
+  const counts = {}; (d.items || []).forEach(i => { const k = i.pname + (i.nfc ? ' with NFC chip' : ''); counts[k] = (counts[k] || 0) + (+i.qty || 0) });
   const row = (l, r, strong) => `<tr><td style="padding:6px 0;color:${B.mut}">${l}</td><td style="padding:6px 0;text-align:right;color:${B.blue};${strong ? 'font-weight:800;font-size:18px' : ''}">${r}</td></tr>`;
   const hi = d.gift ? '' : (f.name ? ', ' + escH(f.name.split(' ')[0]) : '');
   return mailShell(`<h1 style="font-size:22px;margin:0 0 6px">Thank you${hi}! Your order is confirmed.</h1>
@@ -130,9 +130,10 @@ function receiptHtml(order, rules) {
 ${card(`<div style="font-size:13px;color:${B.mut}">Order</div><div style="font-size:22px;font-weight:800">${escH(order.ref)}</div>
 <div style="font-size:13px;color:${B.mut};margin-top:2px">${new Date(d.paidAt || order.created_at || Date.now()).toLocaleString('en-SG', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
 <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:15px">
-${row(`${escH(b.name || 'Keepsakes')}${b.extra ? ` + ${b.extra} extra` : ''} · ${n} keepsake${n === 1 ? '' : 's'}`, money(d.sub))}
+${row(`${escH(b.name || 'Keepsakes')}${b.extra ? ` + ${b.extra} extra` : ''} · ${n} keepsake${n === 1 ? '' : 's'}`, money(d.bundle_total ?? d.sub))}
+${+d.addons ? row('Add-ons (keychain, opener, NFC)', money(d.addons)) : ''}
 ${Object.entries(counts).map(([k, v]) => `<tr><td colspan="2" style="padding:0 0 2px 12px;color:${B.mut};font-size:13px">${v} × ${escH(k)}</td></tr>`).join('')}
-${row('Delivery', +d.delivery_fee ? money(d.delivery_fee) : 'Free')}
+${row(f.ship === 'mail' ? 'Mail, untracked' : 'Delivery', +d.delivery_fee ? money(d.delivery_fee) : 'Free')}
 ${row('Total paid', money(total), true)}
 ${row(`Includes GST (${rate}%)`, money(gst))}
 ${row('Amount before GST', money(total - gst))}

@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const r = p => rd(join(root, p), 'utf8');
 const ICONS = {
+"chat": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>",
+"star": "<path d=\"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z\"/>",
 "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>",
 "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5\"/>",
 "volume": "<path d=\"M11 5 6 9H2v6h4l5 4V5z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"/><path d=\"M19 5a10 10 0 0 1 0 14\"/>",
@@ -92,7 +94,10 @@ if (left) throw new Error('Unreplaced placeholders: ' + left.slice(0, 5).join(',
 // The app's code moves out of the page into one cached file that loads without blocking.
 const APP_OPEN = '<script>\n{\n', mi = s.lastIndexOf(APP_OPEN), me = s.indexOf('</script>', mi);
 if (mi < 0 || me < 0) throw new Error('Main script block not found');
-const app = '/* qrcode-generator 1.4.4, MIT, Kazuhiko Arase */\n' + r('vendor/qrcode-generator@1.4.4/qrcode.js') + '\n' + s.slice(mi + '<script>\n'.length, me);
+// Each public page's HTML holds only its own content; the other pages are kept in <template> elements (not shown,
+// not read as page text) and put back by the app script so moving between pages needs no reload.
+const RESTORE = "document.querySelectorAll('template[data-sp]').forEach(function(t){t.replaceWith(t.content)});\n";
+const app = '/* qrcode-generator 1.4.4, MIT, Kazuhiko Arase */\n' + r('vendor/qrcode-generator@1.4.4/qrcode.js') + '\n' + RESTORE + s.slice(mi + '<script>\n'.length, me);
 const appUrl = `app.${hash(app)}.js`;
 wr(join(out, appUrl), app);
 // Public Supabase settings (URL and anon key only) are written into the page at build time when Vercel provides them,
@@ -116,7 +121,10 @@ const head = m => {const url = ORIGIN + m.path, t = esc(m.title), d = esc(m.desc
   `<script type="application/ld+json">${ORG_LD}</script>`};
 if (!s.includes('<!--PAGEHEAD-->')) throw new Error('Page head marker missing');
 // One HTML file per public page (snavvo.com/shop is shop.html); each is the full app with its own title and description.
-for (const [k, m] of Object.entries(PAGES)) wr(join(out, k === 'home' ? 'index.html' : m.path.slice(1) + '.html'), s.replace('<!--PAGEHEAD-->', () => head(m)));
+const SECTION = {home: 'home', activations: 'act', story: 'story', shop: 'shop', how: 'how', operators: 'operators', login: 'login', account: 'account', delivery: 'info', reprints: 'info', terms: 'info', contact: 'info', faq: 'info'};
+const onlyPage = (html, own) => html.replace(/<main class="spage" id="sp-(\w+)"( hidden)?>[\s\S]*?<\/main>/g, (blk, id) =>
+  id === own ? blk.replace(/^<main class="spage" id="sp-(\w+)" hidden>/, '<main class="spage" id="sp-$1">') : `<template data-sp="${id}">${blk.replace(/^(<main class="spage" id="sp-\w+")>/, '$1 hidden>')}</template>`);
+for (const [k, m] of Object.entries(PAGES)) wr(join(out, k === 'home' ? 'index.html' : m.path.slice(1) + '.html'), onlyPage(s, SECTION[k] || 'home').replace('<!--PAGEHEAD-->', () => head(m)));
 // Branded 404, robots.txt and sitemap.
 wr(join(out, '404.html'), r('src/404.html').replace('%%FONTS%%', r('src/fonts.url').trim()).replace('%%LOGO%%', BASE + logoUrl));
 wr(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);

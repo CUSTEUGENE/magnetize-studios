@@ -33,7 +33,7 @@ async function planBought(e, s) {
   const cur = (await L.sbGet(e, `business_plans?outlet_id=eq.${encodeURIComponent(outlet)}&select=tier,expires_at,source`))[0] || {};
   const customer = typeof s.customer === 'string' ? s.customer : (s.customer && s.customer.id) || null;
   if (s.mode === 'subscription') {
-    await L.sbUpsert(e, 'business_plans', { outlet_id: outlet, tier: 'pro', expires_at: null, source: 'subscription', plan_kind: 'monthly', stripe_customer: customer, stripe_subscription: typeof s.subscription === 'string' ? s.subscription : (s.subscription && s.subscription.id) || null, updated_at: new Date().toISOString() }, 'outlet_id');
+    await L.sbUpsert(e, 'business_plans', { outlet_id: outlet, tier: 'pro', expires_at: null, source: 'subscription', plan_kind: m.plan === 'yearly' ? 'yearly' : 'monthly', stripe_customer: customer, stripe_subscription: typeof s.subscription === 'string' ? s.subscription : (s.subscription && s.subscription.id) || null, updated_at: new Date().toISOString() }, 'outlet_id');
     return 'subscription on';
   }
   const hours = HOURS[m.plan]; if (!hours) return 'unknown plan';
@@ -46,11 +46,19 @@ async function planBought(e, s) {
   return 'pass on';
 }
 
+// Keepsake fees (Free plan): marks every unpaid fee up to the time the payment was started.
+async function feesPaid(e, s) {
+  const m = s.metadata || {}; if (!m.outlet || !m.upto) return 'no outlet';
+  const r = await fetch(`${e.url}/rest/v1/rpc/mark_fees_paid`, { method: 'POST', headers: { apikey: e.service, Authorization: `Bearer ${e.service}`, 'content-type': 'application/json' }, body: JSON.stringify({ p_outlet: m.outlet, p_upto: m.upto, p_session: s.id }) });
+  if (!r.ok) throw new Error('mark_fees_paid ' + r.status);
+  return 'fees paid: ' + (await r.json());
+}
+
 async function subscriptionChanged(e, sub, deleted) {
   const outlet = sub.metadata && sub.metadata.outlet; if (!outlet) return 'no outlet';
   const live = !deleted && ['active', 'trialing', 'past_due'].includes(sub.status);
   const ends = sub.cancel_at_period_end && sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null;
-  await L.sbUpsert(e, 'business_plans', { outlet_id: outlet, tier: live ? 'pro' : 'free', expires_at: live ? ends : new Date().toISOString(), source: 'subscription', plan_kind: 'monthly', stripe_subscription: sub.id, updated_at: new Date().toISOString() }, 'outlet_id');
+  await L.sbUpsert(e, 'business_plans', { outlet_id: outlet, tier: live ? 'pro' : 'free', expires_at: live ? ends : new Date().toISOString(), source: 'subscription', plan_kind: (sub.metadata && sub.metadata.plan) === 'yearly' ? 'yearly' : 'monthly', stripe_subscription: sub.id, updated_at: new Date().toISOString() }, 'outlet_id');
   return live ? (ends ? 'ends at period end' : 'active') : 'ended';
 }
 
@@ -67,7 +75,7 @@ module.exports = async (req, res) => {
     let result = 'ignored';
     if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {
       const paid = o.payment_status === 'paid' || o.payment_status === 'no_payment_required' || o.mode === 'subscription';
-      if (paid) result = (o.metadata && o.metadata.kind) === 'plan' ? await planBought(e, o) : await orderPaid(e, o);
+      if (paid) { const k = o.metadata && o.metadata.kind; result = k === 'plan' ? await planBought(e, o) : k === 'fees' ? await feesPaid(e, o) : await orderPaid(e, o) }
       else result = 'waiting for payment';
     } else if (ev.type === 'customer.subscription.updated') result = await subscriptionChanged(e, o, false);
     else if (ev.type === 'customer.subscription.deleted') result = await subscriptionChanged(e, o, true);

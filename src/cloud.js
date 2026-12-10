@@ -469,6 +469,8 @@ var CLOUD = (() => {
       const j = await r.json().catch(() => ({})); return r.ok ? (j.status || 'sent') : 'error';
     } catch (e) { return 'error' }
   };
+  // Free plan keepsake fees owed by a business (supabase/migrations/20261214000000_addons_and_billing.sql).
+  C.planFees = async oid => { const { data, error } = await sb.rpc('plan_fees', { p_outlet: oid }); if (error) throw error; return data };
   C.siteStats = async days => { const { data, error } = await sb.rpc('site_stats', { p_days: days }); if (error) throw error; return data };
   // TV pickup board: order numbers and status only (no names), readable without signing in.
   C.board = async ev => { const { data, error } = await sb.rpc('event_board', { p_event: ev }); if (error) throw error; return data || [] };

@@ -19,8 +19,12 @@ const ART={
  key:i=>`<svg viewBox="0 0 120 170"><circle cx="60" cy="24" r="17" fill="none" stroke="#4F6096" stroke-width="5"/><g fill="none" stroke="#4F6096" stroke-width="4"><ellipse cx="60" cy="48" rx="5" ry="8"/><ellipse cx="60" cy="61" rx="5" ry="8"/></g><circle cx="60" cy="72" r="6" fill="none" stroke="#4F6096" stroke-width="4"/>${ph(i,'rd',14,74,92)}<circle cx="60" cy="120" r="45" fill="none" stroke="#0B1942" stroke-opacity=".12" stroke-width="2"/></svg>`,
  gallery:()=>`<svg viewBox="0 0 320 190"><rect x="2" y="2" width="316" height="186" rx="18" fill="#DEDCDE"/><rect x="2" y="2" width="316" height="186" rx="18" fill="none" stroke="#DEDCDE"/>${[['sq',0,18,18,70,-5],['rd',1,96,12,66,4],['sq',3,170,20,64,6],['rd',4,240,16,62,-6],['rd',2,30,104,66,6],['sq',5,108,98,72,-3],['sq',1,192,102,62,4],['rd',3,252,100,58,-4]].map(([s,i,x,y,w,r])=>`<g transform="rotate(${r} ${x+w/2} ${y+w/2})" filter="drop-shadow(0 4px 4px rgba(11,25,66,.18))">${ph(i,s,x,y,w)}</g>`).join('')}</svg>`,
  nfc:()=>`<svg viewBox="0 0 460 330"><rect x="210" y="10" width="180" height="310" rx="30" fill="#0B1942"/><rect x="220" y="24" width="160" height="282" rx="22" fill="#F1ECE8"/><rect x="270" y="30" width="60" height="8" rx="4" fill="#0B1942"/><text x="236" y="64" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="#0B1942">Bali trip 2026</text><text x="236" y="80" font-family="Figtree,sans-serif" font-size="10" fill="#4F6096">248 photos · shared album</text>${[0,1,2,3,4,5,0,3,1].map((i,k)=>ph(i,'sq',236+(k%3)*44,92+Math.floor(k/3)*44,40)).join('')}<g transform="translate(40 120) rotate(-14)"><circle cx="70" cy="20" r="14" fill="none" stroke="#4F6096" stroke-width="5"/><ellipse cx="70" cy="42" rx="4" ry="7" fill="none" stroke="#4F6096" stroke-width="4"/>${ph(0,'rd',22,50,96)}<circle cx="70" cy="98" r="47" fill="none" stroke="#0B1942" stroke-opacity=".12" stroke-width="2"/></g><g fill="none" stroke="#FFA124" stroke-width="5" stroke-linecap="round"><path d="M170 150a40 40 0 0 1 0 56"/><path d="M186 136a62 62 0 0 1 0 84" opacity=".6"/><path d="M202 122a84 84 0 0 1 0 112" opacity=".3"/></g></svg>`};
-function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0);el.dataset.done=1})}
-const SITE_PAGES=['home','act','story','shop','pricing','login','account','info'];
+// Product photo slots: drawn artwork for now. To use real photos, put files in static/assets/products/
+// (e.g. key.jpg) and list them here, e.g. key:'/assets/products/key.jpg'. Empty means the drawing is shown.
+const PRODUCT_PHOTOS={};
+function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const ph=el.dataset.photo&&PRODUCT_PHOTOS[el.dataset.photo];
+ if(ph){el.classList.add('photo-slot');el.innerHTML=`<img src="${esc(ph)}" alt="" loading="lazy">`}else{const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0)}el.dataset.done=1})}
+const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info'];
 // Title, description and address for search engines and link previews come from src/pages.json (also used by the build).
 function pageMeta(k,title){const m=SPM[k]||SPM.home,url=SITE_ORIGIN+m.path;document.title=title||m.title;
  const set=(sel,attr,v)=>{const e=document.head.querySelector(sel);if(e)e.setAttribute(attr,v)};
@@ -33,52 +37,79 @@ function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}docume
  if(pg==='login'&&CLOUD.user){navTo('account');return}
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
- if(pg==='shop')renderShop();if(pg==='pricing')renderPricing();if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
+ if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
  track('page_view',{page:pg==='info'?sub:pg});renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
-$('#enqForm').onsubmit=e=>{e.preventDefault();const v={name:$('#qName').value.trim(),company:$('#qCo').value.trim(),email:$('#qEmail').value.trim(),mobile:$('#qMob').value.trim(),type:$('#qType').value,date:$('#qDate').value,guests:+$('#qGuests').value||0,hours:+$('#qHours').value||0,msg:$('#qMsg').value.trim(),t:Date.now()};
- if(!v.name)return $('#qErr').textContent='Please add your name.';if(!v.email&&!v.mobile)return $('#qErr').textContent='Please add an email or mobile so we can reply.';
- const ok=()=>{$('#enqForm').style.display='none';$('#enqThanks').classList.add('on')};
- if(CLOUD&&CLOUD.on){const b=$('#enqForm button');if(b)b.disabled=true;CLOUD.enquiry(v).then(ok).catch(()=>{if(b)b.disabled=false;toast('Could not send. Please check your connection and try again.','x')});return}
+$('#enqForm').onsubmit=e=>{e.preventDefault();const c=$('#qContact').value.trim(),isMail=/@/.test(c),err=(m,f)=>{$('#qErr').textContent=m;if(f)$(f).focus()};
+ const v={kind:'check-date',date:$('#qDate').value,guests:+$('#qGuests').value||0,type:$('#qType').value,pkg:$('#qPkg').value,name:$('#qName').value.trim(),email:isMail?c:'',mobile:isMail?'':c,t:Date.now()};
+ if(!v.date)return err('Please pick your event date.','#qDate');if(v.date<new Date(Date.now()+288e5).toISOString().slice(0,10))return err('That date has passed. Please pick a date from today.','#qDate');
+ if(!v.guests)return err('Please add your guest count.','#qGuests');if(!v.name)return err('Please add your name.','#qName');
+ if(isMail?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c):!/^\+?[\d\s-]{8,}$/.test(c))return err('Please add an email or a mobile number so we can reply.','#qContact');
+ $('#qErr').textContent='';const ok=()=>{$('#enqForm').style.display='none';const t=$('#enqThanks');t.classList.add('on');t.focus()};
+ if(CLOUD&&CLOUD.on){const b=$('#enqForm button[type=submit]');if(b)b.disabled=true;CLOUD.enquiry(v).then(ok).catch(()=>{if(b)b.disabled=false;toast('Could not send. Please check your connection and try again.','x')});return}
  S.enquiries=S.enquiries||[];S.enquiries.push(v);save();ok()};
 
-// ===== Shop, Pricing, Login, My account =====
+// /events: packages (event activations by Snavvo). From-prices; the quote confirms hours and keepsakes.
+const PKGS=[{id:'essential',name:'Essential',from:688,hours:2,keep:100,features:['2 hours on site','Up to 100 keepsakes','Station, crew, set-up and pack-down','Guest ordering by QR code','Proof pack after the event']},
+ {id:'signature',name:'Signature',from:1288,hours:3,keep:200,hot:true,features:['3 hours on site','Up to 200 keepsakes','Branded frame with your logo on every piece','Live pickup screen','Proof pack after the event']},
+ {id:'premium',name:'Premium',from:2188,hours:4,keep:350,features:['4 hours on site','Up to 350 keepsakes','Branded frame with your logo','30 NFC keychains that open your event gallery','Proof pack after the event']}];
+function renderPackages(){const g0=$('#pkgGrid');if(g0)g0.innerHTML=PKGS.map(p=>`<div class="plan${p.hot?' hot':''}">${p.hot?'<span class="flag">Most popular</span>':''}<h3>${p.name}</h3><div class="amt"><small>from</small> S$${p.from.toLocaleString('en-SG')}</div><p class="mut" style="margin:0">${p.hours} hours · up to ${p.keep} keepsakes</p><ul>${p.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul><a class="sbtn ${p.hot?'teal':'dark'} wide" href="/events" data-pkg="${p.name}">Check my date</a></div>`).join('');
+ $$('#pkgGrid [data-pkg]').forEach(a=>a.onclick=e=>{e.preventDefault();const s0=$('#qPkg');if(s0)s0.value=a.dataset.pkg;const t=$('#a-quote');if(t)t.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const d=$('#qDate');if(d)d.focus({preventScroll:true})},500)});
+ const wa=$('#waBtn'),n=(shopR().whatsapp||'').replace(/[^\d]/g,'');if(wa){wa.hidden=!n;if(n)wa.href=`https://wa.me/${n}?text=${encodeURIComponent('Hi Snavvo, I would like to check a date for an event.')}`}}
+function renderHow(){const R=shopR(),d=$('#howDlv');if(d)d.textContent=`Standard delivery is tracked and costs ${money(R.deliveryFee)}. Orders from ${money(R.freeOver)} ship free.${R.mailOn!==false?` A single keepsake can also go by untracked mail for ${money(R.mailFee)}.`:''}`}
+// Cart count in the menu (this device's Shop cart) and the mobile sticky bar.
+function cartPcs(){if(g.cart&&g.cart.length&&bmode())return g.cart.length;try{const c=JSON.parse(sessionStorage.getItem('snv_cart')||'null');return c&&c.cart?c.cart.length:0}catch(e){return 0}}
+function updCart(){const n=cartPcs(),c=$('#cartCnt'),a=$('#navCart');if(c){c.hidden=!n;c.textContent=n}if(a){a.href=n?'/#order':'/shop';a.setAttribute('aria-label',n?`Cart, ${n} keepsake${n>1?'s':''}`:'Cart is empty')}}
+function updSticky(pg){const t=$('#mbarTxt'),go=$('#mbarGo'),R=shopR(),bs=liveBundles();if(!t)return;const each=bs.length?Math.min(...bs.map(b=>b.price/b.size)):0;
+ t.textContent=[each?`From ${money(Math.round(each*100)/100)}`:'',+R.freeOver?`Free delivery from ${money(R.freeOver)}`:''].filter(Boolean).join(' · ');
+ pg=pg||curPage();const sel=(pg==='shop'||pg==='')&&typeof shopPick==='function'?shopPick():null;if(go)go.href=pg==='shop'&&sel?'/#bundle-'+sel.id:'/shop';
+ const bar=$('#mbar');if(bar)bar.hidden=['login','account'].includes(pg)}
+// Star rating, reviews and events done: only real numbers entered in Settings → Checkout rules are shown.
+function renderProof(){const P=(shopR().proof)||{},r=+P.rating,n=+P.reviews,ev=+P.events;
+ $$('[data-proof]').forEach(el=>{const parts=[];if(r>0&&n>0)parts.push(`<span><span class="stars" aria-hidden="true">${I('star').repeat(Math.round(r))}</span>${r.toFixed(1)} from ${n} review${n>1?'s':''}</span>`);if(ev>0)parts.push(`<span>${I('heart')}${ev} event${ev>1?'s':''} done</span>`);el.innerHTML=parts.join('');el.hidden=!parts.length})}
+
+// ===== Shop, Login, My account =====
 const SHOP_ART={key:'key:1',sqm:'sq:2',rdm:'rd:1',bad:'badge:2',bot:'opener:0',mir:'mirror:3'};
 const shopPrice=p=>{const o=S.outlets[0]||{prices:{}};return (o.prices||{})[p.id]??p.price};
 // Bundle picture: a tray of up to 9 photo tiles.
 function bundleArt(n){const k=Math.min(n,16),c=Math.ceil(Math.sqrt(k)),r=Math.ceil(k/c),gap=6,w=(120-gap*(c+1))/c,h=w,top=(120-(r*h+gap*(r-1)))/2;let out='';
  for(let t=0;t<k;t++){const row=Math.floor(t/c),inRow=row===r-1?k-row*c:c,left=(120-(inRow*w+gap*(inRow-1)))/2,x=left+(t-row*c)*(w+gap),y=top+row*(h+gap);out+=ph((t+n)%6,t%3===1?'rd':'sq',x,y,w)}
  return `<svg viewBox="0 0 120 120" aria-hidden="true">${out}</svg>`}
-function prodLine(b){const ps=b.prods.map(id=>PROD(id)).filter(p=>p&&!p.custom),round=ps.filter(p=>p.spec==='r70').sort((a,b)=>['rdm','bad','mir','bot'].indexOf(a.id)-['rdm','bad','mir','bot'].indexOf(b.id)),rest=ps.filter(p=>p.spec!=='r70');
- const r=round.length>1?`Big round as ${round.map(p=>({rdm:'magnet',bad:'badge',mir:'mirror',bot:'opener'})[p.id]||p.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' or $1')}`:round.map(p=>p.name);return [...rest.map(p=>p.name),...[].concat(r)].map(esc).join(' · ')}
+function prodLine(b){return b.prods.map(id=>PROD(id)).filter(p=>p&&!p.custom).map(p=>esc(p.name)).join(' · ')}
+// The bundle picked on /shop (the "Most popular" one until the shopper picks another). Also used by the sticky bar.
+let SHOP_SEL=null;
+const shopDefault=()=>{const bs=liveBundles();return (bs.find(b=>b.featured)||bs.find(b=>b.size===9)||bs.find(b=>/most popular/i.test(b.badge||''))||bs[Math.floor(bs.length/2)]||{}).id||null};
+const shopPick=()=>{const bs=liveBundles();return bs.find(b=>b.id===SHOP_SEL)||bs.find(b=>b.id===shopDefault())||null};
+// Delivery line on each bundle card (amounts from Settings).
+function dlvLine(b){const R=shopR(),fo=+R.freeOver||0;return (fo&&b.price>=fo?'<b>Free delivery</b>':`Delivery ${money(R.deliveryFee)}${fo?` · free from ${money(fo)}`:''}`)+(b.size===1&&R.mailOn!==false?` · or ${money(R.mailFee)} untracked mail`:'')}
 function renderShop(){const ev=S.events.find(e=>e.type==='online'),bs=liveBundles(),base=bs[0];
  let held=null;try{held=JSON.parse(sessionStorage.getItem('snv_cart')||'null')}catch(e){}const hb=held&&held.bundle&&BUN(held.bundle);
  $('#shopResume').innerHTML=hb&&held.cart&&held.cart.length?`<div class="resume"><span>${I('cart')}<b>${held.cart.length} of ${hb.size}</b> photos in your ${esc(hb.name)}</span><a class="sbtn teal sm" href="#order">Continue ${I('right')}</a></div>`:'';
  $('#bundleGrid').innerHTML=bs.length?bs.map(b=>{const save=base&&b!==base&&base.price/base.size>b.price/b.size?Math.round((base.price/base.size-b.price/b.size)*b.size*100)/100:0;
-  return `<article class="bcard${b.badge?' hot':''}">${b.badge?`<span class="flag">${esc(b.badge)}</span>`:''}<div class="bart">${bundleArt(b.size)}</div>
+  const on=b.id===(shopPick()||{}).id;
+  return `<label class="bcard${on?' on':''}"><input type="radio" class="sr" name="bun" value="${esc(b.id)}" ${on?'checked':''}>${b.badge?`<span class="flag">${esc(b.badge)}</span>`:''}${on?`<span class="bchk" aria-hidden="true">${I('check')}</span>`:''}<div class="bart">${bundleArt(b.size)}</div>
   <div class="bnum"><b>${b.size}</b><span>keepsake${b.size>1?'s':''}</span></div><h3>${esc(b.name)}</h3><div class="bpr">${money(b.price)}</div>
   <span class="each">${eachL(b)} each${save?` · <em>save ${money(save)}</em>`:''}</span><span class="sz">${prodLine(b)}</span><span class="xtra">${I('plus')}Need more? Extras ${eachL(b)} each</span>
-  <a class="sbtn teal" href="#bundle-${esc(b.id)}">Choose ${b.size} ${I('right')}</a></article>`}).join(''):`<div class="empty" style="grid-column:1/-1"><b>The shop is restocking.</b><p class="mut" style="margin:6px 0 0">Please check back soon.</p></div>`;
- $('#shopGrid').innerHTML=PRODUCTS.filter(p=>bs.some(b=>b.prods.includes(p.id))&&(!ev||prodOn(ev,p))).map(p=>`<article class="sitem"><div class="art" data-art="${SHOP_ART[p.id]||'sq:0'}"></div><h3>${esc(p.name)}</h3><span class="sz">${esc(p.sub)}</span></article>`).join('')}
+  <span class="dlv">${I('truck')}<span>${dlvLine(b)}</span></span></label>`}).join(''):`<div class="empty" style="grid-column:1/-1"><b>The shop is restocking.</b><p class="mut" style="margin:6px 0 0">Please check back soon.</p></div>`;
+ {const sel=shopPick(),go=$('#bunGo');if(go){go.hidden=!sel;if(sel){go.href='/#bundle-'+sel.id;go.innerHTML=`Make yours with ${esc(sel.name)} · ${money(sel.price)} ${I('right')}`}}
+  $$('#bundleGrid input[name=bun]').forEach(r=>r.onchange=()=>{SHOP_SEL=r.value;renderShop();updSticky();const n=$(`#bundleGrid input[value="${r.value}"]`);if(n)n.focus()});
+  const ad=$('#addonNote'),R=shopR();if(ad)ad.innerHTML=`${I('plus')}<span><b>Add-ons:</b> keychain or bottle opener +${money(R.addonPiece)} a piece · NFC chip on a keychain +${money(R.nfcFee)}</span>`}
+ $('#shopGrid').innerHTML=PRODUCTS.filter(p=>bs.some(b=>b.prods.includes(p.id))&&(!ev||prodOn(ev,p))).map(p=>`<article class="sitem"><div class="art" data-art="${SHOP_ART[p.id]||'sq:0'}" data-photo="${p.id}"></div><h3>${esc(p.name)}</h3><span class="sz">${esc(p.sub)}</span></article>`).join('')}
 
-// Plans. price:null shows "Coming soon" until a price is set.
-const PLANS=[
- {id:'free',name:'Free',price:0,blurb:'For ordering your own keepsakes.',features:['Order any keepsake online','Photo editor with borders, text and stickers','Track every order','Collect or get it delivered']},
- {id:'basic',name:'Basic',price:null,blurb:'For regulars, families and gifting.',features:['Everything in Free','Save designs and re-order in one tap','Premium borders and fonts','NFC keychain gallery link']},
- {id:'pro',name:'Pro',price:null,hot:true,blurb:'Everything unlocked, for hosts and small businesses.',features:['Everything in Basic','Your own event page and QR code','Guest gallery and proof-pack download','Your logo on frames','Bulk orders']}];
-function renderPricing(){const R=planR(),days=Math.max(1,Math.ceil(+R.monthly/Math.max(1,+R.pass24))),go=`<a class="sbtn dark wide" href="/admin">Open the operator portal</a>`;
- const plans=[{id:'free',name:'Free',amt:'S$0 <small>always</small>',blurb:'Run your booth with the essentials.',features:['Guest ordering by QR code','Standard crop and fit to every keepsake size','Photo quality checks','Print-ready PDF per order']}];
- if(R.passesOn)plans.push({id:'pass',name:'Event pass',amt:`${money(R.pass24)} <small>24 hours</small>`,amt2:`${money(R.pass48)} for 48 hours`,blurb:'Full Pro for one event. Ends on its own, no subscription.',features:['Everything in Free','Borders, banners and frame templates','Guest decorations: stickers, text, logo','Custom machine sizes','Download guest photos (single or ZIP)']});
- if(R.monthlyOn)plans.push({id:'pro',name:'Pro monthly',hot:true,amt:`${money(R.monthly)} <small>/ month</small>`,blurb:`Best value from ${days} event days a month. Cancel any time.`,features:['Everything in the event pass','Every day, every event','Manage billing yourself']});
+// /operators: software plans for vendors (Free, Event Pass, Pro). Prices from Settings → Pricing model.
+let BILL='month';
+function renderOperators(){const R=planR(),go=`<a class="sbtn dark wide" href="/admin">Open the operator portal</a>`,yr=R.yearlyOn!==false&&+R.yearly>0,save=yr?Math.round((+R.monthly*12-+R.yearly)*100)/100:0;
+ $$('.bill [data-bill]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.bill===BILL);b.onclick=()=>{BILL=b.dataset.bill;renderOperators()}});const bl=$('.bill');if(bl)bl.hidden=!yr||R.monthlyOn===false;if(!yr)BILL='month';
+ const plans=[{id:'free',name:'Free',amt:`S$0 <small>+ ${money(R.freeFee)} a keepsake</small>`,blurb:`${+R.freeEvents||1} event a month. Pay only for the keepsakes you make.`,features:['Guest ordering by QR code','Standard crop and fit to every keepsake size','Photo quality checks','Print-ready PDF per order','Keepsake fees billed through Stripe']}];
+ if(R.passesOn)plans.push({id:'pass',name:'Event Pass',amt:`${money(R.pass24)} <small>24 hours</small>`,amt2:`${money(R.pass48)} for 48 hours`,blurb:'Everything in Pro for one event. Ends on its own, no subscription, no keepsake fees.',features:['Unlimited events while it runs','Borders, banners and frame templates','Guest decorations: stickers, text, logo','Custom machine sizes','Download guest photos (single or ZIP)']});
+ if(R.monthlyOn)plans.push({id:'pro',name:'Pro',hot:true,amt:BILL==='year'&&yr?`${money(R.yearly)} <small>/ year</small>`:`${money(R.monthly)} <small>/ month</small>`,amt2:BILL==='year'&&yr?(save>0?`Save ${money(save)} a year`:''):(yr?`or ${money(R.yearly)} a year`:''),blurb:'For regular vendors. Every day, every event, no keepsake fees. Cancel any time.',features:['Everything in Event Pass','Unlimited events, every day','No keepsake fees','Manage billing yourself']});
  $('#planGrid').innerHTML=plans.map(pl=>`<div class="plan${pl.hot?' hot':''}">${pl.hot?'<span class="flag">Best value</span>':''}<span class="tierb ${pl.id==='free'?'free':pl.id==='pro'?'pro':''}">${pl.name}</span>
-  <div class="amt">${pl.amt}</div>${pl.amt2?`<div class="mut" style="margin-top:-6px;font-weight:700">or ${pl.amt2}</div>`:''}
+  <div class="amt">${pl.amt}</div>${pl.amt2?`<div class="mut" style="margin-top:-6px;font-weight:700">${pl.amt2}</div>`:''}
   <p class="mut" style="margin:0">${esc(pl.blurb)}</p><ul>${pl.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul>${go}</div>`).join('');
- $('#planNote').innerHTML=`Plans are for businesses running Snavvo at their events. Prices include GST. New to Snavvo? <a href="/events">Talk to us</a> to set up your account.`;
- $('#priceTable').innerHTML=liveBundles().map(b=>`<div><span><b>${esc(b.name)}</b><span>${b.size} keepsake${b.size>1?'s':''} · ${eachL(b)} each · extras ${eachL(b)} each</span></span><em>${money(b.price)}</em></div>`).join('')||'<div><span>Bundles are being updated. Please check back soon.</span></div>';
- {const SR=shopR(),bn=$('#bunNote');if(bn)bn.textContent=`Delivered to your door anywhere in Singapore${+SR.dispatchDays?`, dispatched within ${+SR.dispatchDays} working day${+SR.dispatchDays>1?'s':''}`:''}. Prices include GST.`;$('#priceTable').insertAdjacentHTML('beforeend',`<div><span><b>Delivery</b><span>Free on orders from ${money(SR.freeOver)}${+SR.dispatchDays?` · dispatched within ${+SR.dispatchDays} working day${+SR.dispatchDays>1?'s':''}`:''}</span></span><em>${+SR.deliveryFee?money(SR.deliveryFee):'Free'}</em></div>`)}
+ $('#planNote').innerHTML=`Plans are for businesses running Snavvo at their own events. Prices include GST. New to Snavvo? <a href="/events#a-quote">Talk to us</a> to set up your account.`;
  $$('[data-signup]').forEach(a=>a.onclick=()=>{setTimeout(()=>authTab('up'),0)});
- $$('[data-want]').forEach(b=>b.onclick=async()=>{if(!CLOUD.on){toast('Plans open on snavvo.com.','x');return}if(!CLOUD.user){sessionStorage.setItem('snv_next','pricing');navTo('login');return}
+ $$('[data-want]').forEach(b=>b.onclick=async()=>{if(!CLOUD.on){toast('Plans open on snavvo.com.','x');return}if(!CLOUD.user){sessionStorage.setItem('snv_next','operators');navTo('login');return}
   b.disabled=true;try{await CLOUD.customer.planInterest(b.dataset.want);b.textContent='Thanks! We will email you';toast('Noted. We will email you when it launches.','check')}catch(e){b.disabled=false;toast('Could not save. Please try again.','x')}})}
 
 function authTab(t){const sent=t==='sent';$$('.authtabs [data-at]').forEach(b=>b.setAttribute('aria-selected',b.dataset.at===t));$('#fIn').hidden=t!=='in';$('#fUp').hidden=t!=='up';$('#fSent').hidden=!sent;$('.authtabs').hidden=sent}
@@ -182,8 +213,8 @@ async function renderAccount(){const box=$('#acctBody');
  catch(e){const L=$('#olist');if(L)L.innerHTML='<p class="mut">Could not load your orders. Please refresh.</p>'}}
 
 // account link + mobile menu
-function updAcctLinks(){const u=CLOUD.user,gu=u&&CLOUD.customer.isGuest();[$('#navAcct'),...$$('[data-acct-link]')].forEach(a=>{if(!a)return;a.textContent=gu?'My orders':u?'My account':'Login';a.href=u?'/account':'/login';if(a.dataset.sl!==undefined)a.dataset.sl=u?'account':'login'});
- if(document.body.classList.contains('sitemode')){const pg=curPage();if(pg==='account'&&!$('#sp-account').hidden)renderAccount();if(pg==='pricing')renderPricing()}}
+function updAcctLinks(){const u=CLOUD.user,gu=u&&CLOUD.customer.isGuest();[$('#navAcct'),...$$('[data-acct-link]')].forEach(a=>{if(!a)return;const t=gu?'My orders':u?'My account':'Login';if(a.id==='navAcct')a.setAttribute('aria-label',t);else a.textContent=t;a.href=u?'/account':'/login';if(a.dataset.sl!==undefined)a.dataset.sl=u?'account':'login'});
+ if(document.body.classList.contains('sitemode')){const pg=curPage();if(pg==='account'&&!$('#sp-account').hidden)renderAccount();if(pg==='operators')renderOperators()}}
 window.addEventListener('snv-auth',updAcctLinks);setTimeout(updAcctLinks,0);
 $('#menuBtn').onclick=()=>{const o=document.body.classList.toggle('navopen');$('#menuBtn').setAttribute('aria-expanded',o)};
 $$('#snavLinks a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('navopen');$('#menuBtn').setAttribute('aria-expanded','false')}));
@@ -221,7 +252,7 @@ const INFO={
   <p>Planning an event? See <a href="/events">Event activations</a> and send us your date.</p>
   <p class="mut" style="font-size:14px">${esc(shopR().seller||'Custominations Pte. Ltd.')}${R.uen?` · UEN ${esc(R.uen)}`:''} · Singapore</p>`}},
  faq:{title:'Questions and answers',body:()=>{const v=infoVals(),q=(a,b)=>`<details><summary>${a}</summary><p>${b}</p></details>`;return `<p class="lead">Quick answers about ordering online. Can't find yours? <a href="/contact">Contact us</a>.</p><div class="faq">
-  ${q('What sizes are the keepsakes?','Keychains are 37 mm round. Square magnets have a 51 mm front. The big round pieces have a 58 mm front and come as a magnet, button badge, pocket mirror or bottle opener.')}
+  ${q('What sizes are the keepsakes?','Keychains are 37 mm round. Square magnets have a 51 mm front. Round magnets, button badges, pocket mirrors and bottle openers have a 58 mm front.')}
   ${q('Can I mix different keepsakes in one bundle?','Yes. You choose the keepsake for each photo as you go, and the bundle price stays the same.')}
   ${q('How long does delivery take?',`We dispatch within ${v.dd} of payment, anywhere in Singapore. Delivery is ${v.fee}, or free on orders of ${v.free} and above.`)}
   ${q('Can I collect my order instead?','Online orders are delivered only. At our events, keepsakes are made on the spot and you collect them at the booth.')}

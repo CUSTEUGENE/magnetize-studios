@@ -1,14 +1,16 @@
 // Starts a Stripe Checkout session.
 //   { kind: 'order', orderId }            a customer (signed in, or a guest session) pays for their own Shop order
-//   { kind: 'plan', plan, outlet }         an event business buys Pro: 'pass24' | 'pass48' | 'monthly'
+//   { kind: 'plan', plan, outlet }         an event business buys Pro: 'pass24' | 'pass48' | 'monthly' | 'yearly'
+//   { kind: 'fees', outlet }               a business on the Free plan pays its keepsake fees (S$0.40 a keepsake)
 // Amounts always come from the database and config, never from the browser.
 // Needs STRIPE_SECRET_KEY (and SUPABASE_SERVICE_ROLE_KEY) in Vercel.
 const L = require('./_lib/common');
 
 const PLANS = {
-  pass24: { name: 'Snavvo Pro · 24-hour event pass', hours: 24 },
-  pass48: { name: 'Snavvo Pro · 48-hour event pass', hours: 48 },
-  monthly: { name: 'Snavvo Pro · monthly' },
+  pass24: { name: 'Snavvo Event Pass · 24 hours', hours: 24 },
+  pass48: { name: 'Snavvo Event Pass · 48 hours', hours: 48 },
+  monthly: { name: 'Snavvo Pro · monthly', every: 'month' },
+  yearly: { name: 'Snavvo Pro · yearly', every: 'year' },
 };
 
 module.exports = async (req, res) => {
@@ -55,23 +57,46 @@ module.exports = async (req, res) => {
       if (!plan || !outlet) return L.send(res, 400, { error: 'Pick a plan.' });
       const me = (await L.sbGet(e, `staff?user_id=eq.${encodeURIComponent(user.id)}&select=role,outlet_id`))[0];
       if (!me || !(me.role === 'hq' || (me.role === 'owner' && me.outlet_id === outlet))) return L.send(res, 403, { error: 'Only the business owner can buy a plan.' });
-      const cfg = await L.config(e), rules = { monthlyOn: true, passesOn: true, monthly: 99, pass24: 29, pass48: 49, ...(cfg.planRules || {}) };
+      const cfg = await L.config(e), rules = { monthlyOn: true, passesOn: true, yearlyOn: true, monthly: 99, yearly: 990, pass24: 29, pass48: 49, ...(cfg.planRules || {}) };
       if (!(cfg.outlets || []).some(x => x.id === outlet)) return L.send(res, 404, { error: 'Business not found.' });
-      if (plan === 'monthly' ? !rules.monthlyOn : !rules.passesOn) return L.send(res, 400, { error: 'That option is not on sale right now.' });
+      const subPlan = !!PLANS[plan].every;
+      if (plan === 'monthly' ? !rules.monthlyOn : plan === 'yearly' ? !rules.yearlyOn : !rules.passesOn) return L.send(res, 400, { error: 'That option is not on sale right now.' });
       const amount = L.cents(rules[plan]);
       if (amount < 50) return L.send(res, 400, { error: 'That plan has no price yet.' });
       const cur = (await L.sbGet(e, `business_plans?outlet_id=eq.${encodeURIComponent(outlet)}&select=stripe_customer,source,expires_at`))[0] || {};
-      if (plan === 'monthly' && cur.source === 'subscription' && !cur.expires_at) return L.send(res, 409, { error: 'This business already has a monthly plan.' });
+      if (subPlan && cur.source === 'subscription' && !cur.expires_at) return L.send(res, 409, { error: 'This business already has Pro. Manage it under Billing.' });
       const meta = { kind: 'plan', plan, outlet, user: user.id };
       const params = {
-        mode: plan === 'monthly' ? 'subscription' : 'payment',
-        line_items: [{ quantity: 1, price_data: { currency: 'sgd', unit_amount: amount, product_data: { name: PLANS[plan].name, description: 'Borders, templates, custom machine sizes and photo downloads for your events. Price includes GST.' }, ...(plan === 'monthly' ? { recurring: { interval: 'month' } } : {}) } }],
+        mode: subPlan ? 'subscription' : 'payment',
+        line_items: [{ quantity: 1, price_data: { currency: 'sgd', unit_amount: amount, product_data: { name: PLANS[plan].name, description: 'Borders, templates, custom machine sizes and photo downloads for your events. Price includes GST.' }, ...(subPlan ? { recurring: { interval: PLANS[plan].every } } : {}) } }],
         success_url: `${site}/admin#plan-ok`, cancel_url: `${site}/admin#plan-cancel`,
         client_reference_id: outlet, metadata: meta,
       };
       if (cur.stripe_customer) params.customer = cur.stripe_customer; else params.customer_email = user.email;
-      if (plan === 'monthly') params.subscription_data = { metadata: meta };
+      if (subPlan) params.subscription_data = { metadata: meta };
       else { params.payment_intent_data = { metadata: meta }; if (!cur.stripe_customer) params.customer_creation = 'always' }
+      const s = await L.stripe(e, 'POST', 'checkout/sessions', params);
+      return L.send(res, 200, { url: s.url });
+    }
+    // ---------- Keepsake fees for a business on the Free plan (worked out by the database, never the browser)
+    if (body.kind === 'fees') {
+      const outlet = String(body.outlet || '').slice(0, 64);
+      if (!/^[\w-]+$/.test(outlet)) return L.send(res, 400, { error: 'Pick a business.' });
+      const me = (await L.sbGet(e, `staff?user_id=eq.${encodeURIComponent(user.id)}&select=role,outlet_id`))[0];
+      if (!me || !(me.role === 'hq' || (me.role === 'owner' && me.outlet_id === outlet))) return L.send(res, 403, { error: 'Only the business owner can pay fees.' });
+      const upto = new Date().toISOString();
+      const rows = await L.sbGet(e, `orders?outlet=eq.${encodeURIComponent(outlet)}&created_at=lte.${encodeURIComponent(upto)}&data->>plan_fee_paid=eq.false&select=id,fee:data->plan_fee,items:data->items`);
+      const amount = rows.reduce((a, r) => a + L.cents(r.fee), 0), pcs = rows.reduce((a, r) => a + (r.items || []).reduce((b, i) => b + (+i.qty || 0), 0), 0);
+      if (amount < 50) return L.send(res, 400, { error: amount ? 'Fees under S$0.50 are carried to your next payment.' : 'Nothing to pay right now.' });
+      const cur = (await L.sbGet(e, `business_plans?outlet_id=eq.${encodeURIComponent(outlet)}&select=stripe_customer`))[0] || {};
+      const meta = { kind: 'fees', outlet, upto, user: user.id };
+      const params = {
+        mode: 'payment',
+        line_items: [{ quantity: 1, price_data: { currency: 'sgd', unit_amount: amount, product_data: { name: 'Snavvo Free plan · keepsake fees', description: `${pcs} keepsake${pcs === 1 ? '' : 's'} made at your events. Price includes GST.` } } }],
+        success_url: `${site}/admin#fees-ok`, cancel_url: `${site}/admin#fees-cancel`, client_reference_id: outlet, metadata: meta,
+        payment_intent_data: { metadata: meta, description: `Snavvo keepsake fees · ${outlet}` },
+      };
+      if (cur.stripe_customer) params.customer = cur.stripe_customer; else { params.customer_email = user.email; params.customer_creation = 'always' }
       const s = await L.stripe(e, 'POST', 'checkout/sessions', params);
       return L.send(res, 200, { url: s.url });
     }

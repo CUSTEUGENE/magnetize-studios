@@ -364,6 +364,13 @@ var CLOUD = (() => {
       if (C.me) { await loadStaff(); subscribe(); updFoot(); C.lockUI() }
       authEvent(); return true;
     },
+    // Guest checkout: a Supabase anonymous session, so Shop shoppers can pay without making an account first.
+    // Returns false when anonymous sign-ins are switched off in Supabase (the shopper is asked to sign in instead).
+    async guest() { if (C.user) return true; try { const { data, error } = await sb.auth.signInAnonymously(); if (error || !data || !data.user) return false; C.user = data.user; await loadProfile(); authEvent(); return true } catch (e) { return false } },
+    isGuest() { return !!(C.user && (C.user.is_anonymous || !C.user.email)) },
+    // Turn a guest into a full account: Supabase emails a confirmation link; afterwards they sign in by email link or set a password.
+    async linkEmail(email) { const { data, error } = await sb.auth.updateUser({ email }, { emailRedirectTo: location.origin + '/#account' }); if (error) throw new Error(authMsg(error)); return data },
+    async magicLink(email) { const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/#account' } }); if (error) throw new Error(authMsg(error)) },
     async resend(email) { const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + '/' } }); if (error) throw new Error(authMsg(error)) },
     async reset(email) { await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' }) },
     async save(fields) {
@@ -395,7 +402,7 @@ var CLOUD = (() => {
     const { data, error } = await sb.from('profiles').select('id,email,full_name,role,tier,created_at').order('created_at', { ascending: false }).limit(500);
     if (error) { $('#custt').innerHTML = `<tr><td colspan="4">${esc(error.message)}</td></tr>`; return }
     const hq = C.me.role === 'hq';
-    $('#custt').innerHTML = data.length ? data.map(u => `<tr><td><b>${esc(u.full_name || '—')}</b><div class="mut">${esc(u.email || '')}</div></td><td>${new Date(u.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${u.role === 'operator' ? 'Operator' : 'Customer'}</td>
+    $('#custt').innerHTML = data.length ? data.map(u => `<tr><td><b>${esc(u.full_name || (u.email ? '—' : 'Guest'))}</b><div class="mut">${u.email ? esc(u.email) : 'Guest checkout, no account yet'}</div></td><td>${new Date(u.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${u.role === 'operator' ? 'Operator' : 'Customer'}</td>
       <td>${hq ? `<select data-tier="${esc(u.id)}" aria-label="Tier for ${esc(u.email||u.name||'customer')}">${['free', 'basic', 'pro'].map(t => `<option value="${t}"${u.tier === t ? ' selected' : ''}>${{ free: 'Free', basic: 'Basic', pro: 'Pro' }[t]}</option>`).join('')}</select>` : `<span class="tierb ${esc(u.tier)}">${esc(u.tier)}</span>`}</td></tr>`).join('') : '<tr><td colspan="4" class="mut">No customer accounts yet.</td></tr>';
     if (typeof labelStacks === 'function') labelStacks();
     $$('[data-tier]').forEach(sel => sel.onchange = async () => {

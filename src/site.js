@@ -90,6 +90,8 @@ function renderLogin(){authTab('in');$$('.authmsg').forEach(m=>{m.textContent=''
    showSent(email,`We sent a verification link to ${email}. Click it to activate your account, then you're signed in.`)}catch(err){busy(f,false,'Create account');m.textContent=err.message}};
  $('#inForgot').onclick=async()=>{const m=$('#inMsg'),email=$('#inEmail').value.trim();if(!CLOUD.on)return off('#inMsg');if(!email){m.textContent='Enter your email above first.';return}
   await CLOUD.customer.reset(email).catch(()=>{});m.classList.add('ok');m.textContent='If that email has an account, a reset link is on its way.'};
+ $('#inLink').onclick=async()=>{const m=$('#inMsg'),email=$('#inEmail').value.trim();if(!CLOUD.on)return off('#inMsg');if(!email){m.textContent='Enter your email above first.';return}
+  m.classList.remove('ok');try{await CLOUD.customer.magicLink(email);m.classList.add('ok');m.textContent=`If ${email} has an account, a sign-in link is on its way. Open it on this device.`}catch(err){m.textContent=err.message}};
  function showSent(email,txt){authTab('sent');$('#sentTxt').textContent=txt;$('#resendBtn').onclick=async()=>{const m=$('#sentMsg');try{await CLOUD.customer.resend(email);m.classList.add('ok');m.textContent='Sent again. Check your inbox and spam folder.'}catch(err){m.classList.remove('ok');m.textContent=err.message}}}
 })();
 
@@ -115,16 +117,21 @@ async function payNow(id,btn){if(btn){btn.disabled=true;btn.textContent='Opening
 async function renderAccount(){const box=$('#acctBody');
  if(!CLOUD.on){box.innerHTML=`<div class="empty"><h2>My account</h2><p class="mut">Accounts work on snavvo.com.</p></div>`;return}
  if(!CLOUD.user){location.hash='login';return}
- const pf=CLOUD.profile||{},nm=pf.full_name||'',tier=CLOUD.tier(),op=CLOUD.isOperator();
+ const pf=CLOUD.profile||{},nm=pf.full_name||'',tier=CLOUD.tier(),op=CLOUD.isOperator(),guest=CLOUD.customer.isGuest();let gEmail='';try{gEmail=(JSON.parse(sessionStorage.getItem('snv_gmail')||'""')||'')}catch(e){}
  box.innerHTML=`<div class="acct"><div style="display:grid;gap:18px">
-  <div class="acard"><div class="avatar">${esc((nm||CLOUD.user.email||'?').trim()[0].toUpperCase())}</div><div><h1>${esc(nm||'Your account')}</h1><div class="mut">${esc(CLOUD.user.email)}</div></div>
+  ${guest?`<div class="acard"><h1>Your orders</h1><p class="mut" style="margin:0">You checked out as a guest, so your orders are saved on this device only.</p>
+   ${CLOUD.user.new_email?`<div class="afocus ok">${I('check')}<span>We sent a link to <b>${esc(CLOUD.user.new_email)}</b>. Open it to save your account. Check your spam folder too.</span></div>`:''}
+   <form id="gaForm" class="authform"><h3 style="margin:6px 0 0">Keep your orders on any device</h3><p class="mut" style="margin:0">We'll email you a link. No password needed.</p><label class="sfld">Email<input id="gaEmail" type="email" autocomplete="email" value="${esc(CLOUD.user.new_email||gEmail||'')}" required></label><p class="authmsg" id="gaMsg" role="status"></p><button class="sbtn teal wide">${CLOUD.user.new_email?'Send the link again':'Save my account'}</button></form>
+   <a class="linkbtn" href="#login" style="align-self:flex-start">I already have an account</a></div>`:`<div class="acard"><div class="avatar">${esc((nm||CLOUD.user.email||'?').trim()[0].toUpperCase())}</div><div><h1>${esc(nm||'Your account')}</h1><div class="mut">${esc(CLOUD.user.email)}</div></div>
    <form id="pfForm" class="authform"><label class="sfld">Name<input id="pfName" value="${esc(nm)}" autocomplete="name"></label><label class="sfld">Mobile<input id="pfPhone" value="${esc(pf.phone||'')}" inputmode="tel" autocomplete="tel"></label><p class="authmsg" id="pfMsg"></p><button class="sbtn line wide">Save details</button></form>
-   <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>
+   <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>`}
   ${(pf.delivery&&pf.delivery.address)?`<div class="acard"><h3>Delivery address</h3><p class="mut" style="margin:0">${esc(pf.delivery.name||'')}${pf.delivery.phone?' · '+esc(pf.delivery.phone):''}<br>${esc(pf.delivery.address)}${pf.delivery.unit?' '+esc(pf.delivery.unit):''}<br>Singapore ${esc(pf.delivery.postal||'')}</p><p class="mut" style="margin:0;font-size:13px">Used to fill in your next order. Change it at checkout.</p></div>`:''}
   ${op?`<div class="acard"><h3>Operator</h3><p class="mut" style="margin:0">You also have access to the Snavvo operator portal.</p><a class="sbtn dark wide" href="/admin">Open operator portal ${I('right')}</a></div>`:''}
  </div><div class="acard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="#shop">New order ${I('plus')}</a></div><div id="acctFocus"></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
- $('#soCust').onclick=()=>CLOUD.signOut();
- $('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
+ const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();
+ const ga=$('#gaForm');if(ga)ga.onsubmit=async e=>{e.preventDefault();const m=$('#gaMsg'),em=$('#gaEmail').value.trim();m.classList.remove('ok');const bt=ga.querySelector('.sbtn'),busy=(f,on,l)=>{bt.disabled=on;if(l)bt.textContent=l};busy(ga,true,'Sending…');
+  try{await CLOUD.customer.linkEmail(em);m.classList.add('ok');m.textContent=`Done. Open the link we sent to ${em} to finish.`;busy(ga,false,'Send the link again')}catch(err){busy(ga,false,'Save my account');m.textContent=err.message}};
+ if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
  try{let os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
   const draw=()=>{L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath,shop=o.data&&d.fulfil&&d.fulfil.method==='delivery';
    return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?' · Delivery':''}</small>
@@ -146,7 +153,7 @@ async function renderAccount(){const box=$('#acctBody');
  catch(e){const L=$('#olist');if(L)L.innerHTML='<p class="mut">Could not load your orders. Please refresh.</p>'}}
 
 // account link + mobile menu
-function updAcctLinks(){const u=CLOUD.user;[$('#navAcct'),...$$('[data-acct-link]')].forEach(a=>{if(!a)return;a.textContent=u?'My account':'Login';a.href=u?'#account':'#login';if(a.dataset.sl!==undefined)a.dataset.sl=u?'account':'login'});
+function updAcctLinks(){const u=CLOUD.user,gu=u&&CLOUD.customer.isGuest();[$('#navAcct'),...$$('[data-acct-link]')].forEach(a=>{if(!a)return;a.textContent=gu?'My orders':u?'My account':'Login';a.href=u?'#account':'#login';if(a.dataset.sl!==undefined)a.dataset.sl=u?'account':'login'});
  if(document.body.classList.contains('sitemode')){const pg=location.hash.slice(1);if(pg==='account'&&!$('#sp-account').hidden)renderAccount();if(pg==='pricing')renderPricing()}}
 window.addEventListener('snv-auth',updAcctLinks);setTimeout(updAcctLinks,0);
 $('#menuBtn').onclick=()=>{const o=document.body.classList.toggle('navopen');$('#menuBtn').setAttribute('aria-expanded',o)};

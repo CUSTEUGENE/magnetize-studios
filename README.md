@@ -87,6 +87,18 @@ Default ladder: 1 for S$8 · 4 for S$24 (S$6 each) · 9 for S$45 (S$5) · 15 for
 
 Operators manage bundles in **Settings → Shop bundles**: name, number of photos, price, keepsakes allowed, badge and on/off. Bundles live in the public config (`app_config.data.bundles`). `place_order` checks online orders against them (bundle on sale, exact number of photos, allowed keepsakes) and sets the total from the config, so the price can't be changed in the browser. Migrations: `20261209030000_bundles.sql`, `20261210010000_bundle_extras.sql`.
 
+### Ordering in the Shop
+
+- **Several photos at once.** On the bundle screen shoppers can pick all their photos together; the editor then takes them through each one in turn, with a Skip button. They can change the keepsake (keychain, square magnet, big round and its back) for each photo while editing.
+- **Live preview.** The editor shows how the finished piece will look (only the front face, with the key ring for keychains) and warns before adding a photo that is too small to print sharply.
+- **Change any slot.** The pencil on a finished slot swaps the back of a big round, replaces the photo, or removes it.
+- **Checkout.** Shows the dispatch date for orders paid today (working days, skipping weekends and the public holidays listed in `SG_PH` in `src/shell.html`: add next year's dates each June when MOM publishes them), fills the street from the postal code (OneMap), and says how upgrading changes the total.
+- **Guest checkout.** Shoppers can pay with just their name, mobile, email and address. The app opens a Supabase anonymous session just before placing the order, so the order rules and row-level security are unchanged. After paying, guests can save their orders to an account by email link (no password needed); "Email me a sign-in link" on the login page signs them in later. To switch it on:
+  1. Supabase → Authentication → Sign In / Providers → turn on **Allow anonymous sign-ins** (keep the default rate limits; add CAPTCHA if abuse appears).
+  2. Run `supabase/migrations/20261212000000_guest_checkout.sql` (keeps customer emails in step when a guest saves their account; rollback steps are in the file).
+  3. Operator portal → Settings → Checkout and delivery → tick **Guest checkout**.
+  While the switch is off, checkout asks shoppers to sign in, as before.
+
 ## Event Mode (Bazaar Booth and Live Station)
 
 Event Mode is fully separate from the online Shop. Event orders are **pickup only** and appear in the same Orders list, tagged with the event name.

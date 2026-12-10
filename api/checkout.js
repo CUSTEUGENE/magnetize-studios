@@ -1,5 +1,5 @@
 // Starts a Stripe Checkout session.
-//   { kind: 'order', orderId }            a signed-in customer pays for their Shop order
+//   { kind: 'order', orderId }            a customer (signed in, or a guest session) pays for their own Shop order
 //   { kind: 'plan', plan, outlet }         an event business buys Pro: 'pass24' | 'pass48' | 'monthly'
 // Amounts always come from the database and config, never from the browser.
 // Needs STRIPE_SECRET_KEY (and SUPABASE_SERVICE_ROLE_KEY) in Vercel.
@@ -37,8 +37,10 @@ module.exports = async (req, res) => {
       const b = d.bundle || {}, n = (d.items || []).reduce((a, i) => a + (+i.qty || 0), 0);
       const line_items = [{ quantity: 1, price_data: { currency: 'sgd', unit_amount: sub, product_data: { name: `${b.name || 'Keepsakes'}${b.extra ? ` + ${b.extra} extra` : ''}`, description: `Order ${o.ref} · ${n} keepsake${n === 1 ? '' : 's'} · prices include GST` } } }];
       if (fee > 0) line_items.push({ quantity: 1, price_data: { currency: 'sgd', unit_amount: fee, product_data: { name: 'Delivery' } } });
+      // Guests (anonymous sessions) have no account email: use the receipt email they typed at checkout.
+      const email = user.email || (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '')) ? String(d.email) : undefined);
       const s = await L.stripe(e, 'POST', 'checkout/sessions', {
-        mode: 'payment', line_items, customer_email: user.email, client_reference_id: o.id,
+        mode: 'payment', line_items, ...(email ? { customer_email: email } : {}), client_reference_id: o.id,
         success_url: `${site}/#paid-${o.id}`, cancel_url: `${site}/#unpaid-${o.id}`,
         metadata: { kind: 'order', order_id: o.id, ref: o.ref },
         payment_intent_data: { metadata: { kind: 'order', order_id: o.id, ref: o.ref }, description: `Snavvo order ${o.ref}` },

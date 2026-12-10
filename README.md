@@ -236,3 +236,12 @@ Emoji stickers: Twemoji by Twitter, CC BY 4.0. Libraries: jsPDF, qrcode-generato
 - **Addresses.** `/shop`, `/events`, `/story`, `/pricing`, `/login`, `/account`, `/delivery`, `/reprints`, `/terms`, `/contact`, `/faq`. Old links such as `snavvo.com/#shop` move to the new address by themselves; kiosk (`#kiosk-…`), TV (`#tv-…`) and order links are unchanged. `robots.txt`, `sitemap.xml`, `404.html`, icons and the link-preview image are built or copied from `static/`.
 - **Measurement.** First-party only (no cookies, no third-party service, no names, emails or photos; Do Not Track and Global Privacy Control respected). Needs `supabase/migrations/20261213000000_site_events.sql` applied once. HQ admins see the Shop funnel, kiosk use and recent site errors on the Dashboard. Rows are kept 90 days.
 - **Cart.** Photos in a Shop cart are kept in the browser's IndexedDB so a 16-photo bundle survives a reload or sign-in; they are removed when the order is placed or paid, and after 2 days at most.
+
+## Growth features (Phase 4)
+
+- **Order again** (My account): rebuilds a paid Shop order with the same photos, keepsakes and bundle. Prices are worked out again at checkout.
+- **Gift orders**: at checkout, "This is a gift" takes the recipient's details, a gift note (200 characters) and the sender's name. The buyer's saved address is not changed. Stored in the order as `gift: {note, from}`.
+- **Packing slips** (portal, order drawer, and at the end of batch PDFs for Shop orders): A5, never shows prices, prints the gift note.
+- **Shipping**: courier, tracking number and optional tracking link on Shop orders; saving marks the order Shipped and shows it in My account. `api/ship-notify` emails the customer once `RESEND_API_KEY` is set.
+- **Orders CSV** (one row per order) beside the pieces CSV; both open cleanly in Excel.
+- **Events**: each event has "Minutes per order" (default 3). Guests see their wait and how many orders are ahead; the TV shows the wait for new orders. The TV has a "Turn on sound" button (browsers need a tap before playing sound) and chimes when a number turns Ready. After 60 seconds untouched on the start screen, the iPad kiosk plays a loop of the keepsakes and prices; a tap starts an order.

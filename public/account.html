@@ -706,11 +706,28 @@ body.kioskpub #lock{display:none!important}
 body.tvmode{overflow:hidden;cursor:none}body.tvmode>*:not(#tvb):not(#toast){display:none!important}
 #tvb{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:#142D78;color:#FFF8EF;font-family:inherit;padding:clamp(16px,2.6vw,40px);gap:clamp(12px,2vw,28px)}
 #tvb header{display:flex;align-items:center;gap:20px}#tvb header img{height:clamp(40px,5vw,72px);background:#FFF8EF;border-radius:16px;padding:6px 12px}#tvb .tvt{flex:1;display:grid}#tvb .tvt b,#tvb .tvh{font-size:clamp(22px,2.6vw,40px);letter-spacing:-.02em;margin:0;line-height:1.1}#tvb .tvt span{font-size:clamp(14px,1.4vw,20px);color:#DEDCDE}
+#tvb .tvwait{grid-row:2;display:flex;align-items:center;gap:8px;margin:-8px 0 16px;font-size:clamp(15px,1.4vw,22px);font-weight:700;opacity:.92}
+#tvb footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#tvb .tvsnd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #FFF8EF;background:transparent;color:#FFF8EF;font:inherit;font-weight:800;cursor:pointer}
+#tvb .tvsnd[aria-pressed="true"]{background:#FFA124;border-color:#FFA124;color:#142D78}
+#tvb .tvsnd:focus-visible{outline:3px solid #FFA124;outline-offset:3px}
+.waitln{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 6px 8px;padding:10px 14px;border-radius:12px;background:var(--card);font-size:15px;text-align:center}
+#attract{position:fixed;inset:0;z-index:300;background:#142D78;color:#FFF8EF;display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none}
+#attract .atin{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px;animation:atin .6s ease}
+#attract .atlogo{height:56px;background:#FFF8EF;border-radius:14px;padding:6px 12px;margin-bottom:28px}
+#attract .atart{margin:6px 0 22px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.25))}
+#attract h2{font-family:var(--fd);font-size:clamp(36px,6vw,64px);margin:0;color:#FFF8EF}
+#attract .atsub{font-size:20px;margin:8px 0 0;opacity:.9}
+#attract .atpr{font-family:var(--fd);font-size:clamp(40px,7vw,76px);font-weight:800;color:#FFA124;margin:16px 0 26px}
+#attract .atcta{display:inline-flex;align-items:center;gap:10px;background:#FFA124;color:#142D78;font-weight:800;font-size:22px;padding:16px 28px;border-radius:999px}
+#attract .atdots{display:flex;gap:8px;margin-top:28px}#attract .atdots span{width:10px;height:10px;border-radius:50%;background:rgba(255,248,239,.35)}#attract .atdots span.on{background:#FFA124}
+@keyframes atin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#attract .atin{animation:none}}
 #tvb .tvclock{font-size:clamp(26px,3.2vw,52px);font-weight:800;font-variant-numeric:tabular-nums}
 #tvb main{display:grid;grid-template-columns:1fr 1.35fr minmax(170px,.42fr);gap:clamp(12px,2vw,28px);min-height:0}
-#tvb .tvcol{border-radius:32px;padding:clamp(16px,2vw,30px);display:grid;grid-template-rows:auto 1fr;min-height:0;overflow:hidden}#tvb .tvcol h2{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:clamp(24px,2.8vw,46px);letter-spacing:-.02em;color:#FFF8EF}#tvb .tvcol h2 svg{width:1em;height:1em}
+#tvb .tvcol{border-radius:32px;padding:clamp(16px,2vw,30px);display:grid;grid-template-rows:auto auto 1fr;min-height:0;overflow:hidden}#tvb .tvcol h2{display:flex;align-items:center;gap:12px;margin:0 0 18px;grid-row:1;font-size:clamp(24px,2.8vw,46px);letter-spacing:-.02em;color:#FFF8EF}#tvb .tvcol h2 svg{width:1em;height:1em}
 #tvb .prep{background:rgba(255,248,239,.08);box-shadow:inset 0 0 0 2px rgba(255,248,239,.14)}#tvb .rdy{background:#0F225A;box-shadow:inset 0 0 0 3px #FFA124}
-#tvb .tvn{display:flex;flex-wrap:wrap;align-content:flex-start;gap:clamp(10px,1.2vw,18px);overflow:hidden}#tvb .tvn p{color:#DEDCDE;font-size:clamp(16px,1.6vw,24px);margin:0}
+#tvb .tvn{grid-row:3;display:flex;flex-wrap:wrap;align-content:flex-start;gap:clamp(10px,1.2vw,18px);overflow:hidden}#tvb .tvn p{color:#DEDCDE;font-size:clamp(16px,1.6vw,24px);margin:0}
 #tvb .prep .tvn span{font-size:clamp(34px,4.4vw,76px);font-weight:800;font-variant-numeric:tabular-nums;color:#F1ECE8;padding:4px 18px;border-radius:18px;background:rgba(255,248,239,.08)}
 #tvb .rdy .tvn span{font-size:clamp(50px,7vw,124px);font-weight:900;font-variant-numeric:tabular-nums;color:#142D78;background:#FFA124;padding:6px 26px;border-radius:24px;box-shadow:0 18px 40px -18px rgba(11,25,66,.6)}
 #tvb .rdy .tvn span.new{animation:tvpop 1.2s cubic-bezier(.2,.9,.2,1.2) both,tvglow 1.6s ease-in-out 1.2s 6}
@@ -889,6 +906,7 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
     <label class="fld">Kiosk opens<input id="eStart" type="time" value="10:00"></label>
     <label class="fld">Kiosk closes<input id="eEnd" type="time" value="12:00"></label>
     <label class="fld">Keepsakes per guest <span class="mut" style="font-weight:400">(0 = no limit)</span><input id="ePer" type="number" min="0" max="60" value="5"></label>
+    <label class="fld">Minutes per order <span class="mut" style="font-weight:400">(for guest wait times)</span><input id="eMins" type="number" min="1" max="30" step="1" value="3"></label>
     <p class="mut full" style="margin:-4px 0 0;font-size:13px">The iPad kiosk and guest QR open at the start time and close at the end time each day (Singapore time). Each guest orders only for themselves, for pickup at the booth.</p>
     <label class="fld full">Venue / location<input id="eVenue" placeholder="e.g. Marina Bay Sands Expo, Hall B, booth 12"></label>
     <label class="fld full">Event details and notes<textarea id="eDetails" rows="3" placeholder="Theme, dress code, set-up time, loading bay, power point, contact on the day..."></textarea></label></div>
@@ -1029,6 +1047,6 @@ body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{disp
 
 <script src="/api/config.js"></script>
 <script defer src="/vendor/supabase-js@2.120.0/supabase.min.js"></script>
-<script defer src="/app.235199d521.js"></script>
+<script defer src="/app.9c2544824a.js"></script>
 </body>
 </html>

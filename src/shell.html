@@ -512,6 +512,11 @@ body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{disp
 {
 %%ICONJS%%
 const LOGO=document.querySelector('.side .logo img').src;
+// PDF and ZIP libraries load the first time someone prints or downloads (served from snavvo.com, exact versions).
+const LIBS={jspdf:'%%BASE%%vendor/jspdf@2.5.1/jspdf.umd.min.js',JSZip:'%%BASE%%vendor/jszip@3.10.1/jszip.min.js'};
+function needLib(name){if(window[name])return Promise.resolve(window[name]);const s0=document.createElement('script');return new Promise(ok=>{if(needLib[name])return needLib[name].then(ok);s0.src=LIBS[name];s0.onload=()=>ok(window[name]||null);s0.onerror=()=>{needLib[name]=null;s0.remove();ok(null)};document.head.appendChild(s0);needLib[name]=new Promise(r=>{s0.addEventListener('load',()=>r(window[name]||null));s0.addEventListener('error',()=>r(null))})})}
+// The logo as a data URL, for PDFs (jsPDF needs the image data, not a link).
+let _logoData=null;async function logoData(){if(_logoData)return _logoData;const b=await (await fetch(LOGO)).blob();_logoData=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return _logoData}
 // Guest, kiosk and TV links use the site the app is running on (www.snavvo.com when live);
 // inside the Claude preview they point to the live site.
 const PUBLIC_URL=/^https?:$/.test(location.protocol)&&!/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname)?location.origin+'/':'https://www.snavvo.com/';
@@ -936,7 +941,7 @@ function draw(){const sp=spNow(),ctx=edc.getContext('2d'),dpr=edc.width/E,s=E/sp
  if(sp.face<sp.print){ctx.beginPath();shapePath(ctx,sp,sp.print,E/2,E/2,s);shapePath(ctx,sp,sp.face,E/2,E/2,s);ctx.fillStyle='rgba(255,248,239,.38)';ctx.fill('evenodd')}
  ctx.beginPath();shapePath(ctx,sp,sp.safe,E/2,E/2,s);ctx.setLineDash([7,5]);ctx.lineWidth=2.5;ctx.strokeStyle='#FFA124';ctx.stroke();ctx.setLineDash([]);
  g.dpi=(E/g.z)/(sp.print/25.4);updRes();drawKeepsakePv()}
-function addToCart(){if(!g.img)return;if(g.dpi&&g.dpi<150&&!g.lowOk)return lowResSheet();g.lowOk=false;{const lim=!bmode()&&guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest.`,'x');g.img=null;return step('review')}}const sp=spNow(),O=Math.round(sp.print/25.4*300),c=document.createElement('canvas');c.width=c.height=O;
+function addToCart(){if(!g.img)return;{const d=gDesign();if(d&&!designReady(d))return ensureDesignAssets(d).then(addToCart)}if(g.dpi&&g.dpi<150&&!g.lowOk)return lowResSheet();g.lowOk=false;{const lim=!bmode()&&guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest.`,'x');g.img=null;return step('review')}}const sp=spNow(),O=Math.round(sp.print/25.4*300),c=document.createElement('canvas');c.width=c.height=O;
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,O,O);x.save();x.beginPath();shapePath(x,sp,sp.print,O/2,O/2,O/sp.print);x.clip();drawPhoto(x,O/E);x.restore();renderDesign(x,sp,gDesign(),O/2,O/2,O/sp.print);drawArt(x,sp,O/2,O/2,O/sp.print);
  buzz(20);const item={prod:g.prod,spec:PROD(g.prod).spec,qty:1,img:c.toDataURL('image/jpeg',.9)};g.img=null;
  if(bmode()&&g.replace!=null&&g.cart[g.replace]){const i=g.replace;g.cart[i]=item;g.replace=null;g.lastSlot=null;saveCart();toast(`Photo ${i+1} replaced`,'check');return step('bundle')}
@@ -1044,7 +1049,7 @@ function drawPreview(){const c=$('#pv'),x=c.getContext('2d'),s=c.width/210;x.fil
  sl.forEach(([cx,cy],i)=>{x.beginPath();shapePath(x,sp,sp.cut,cx*s,cy*s,s);x.strokeStyle='#DEDCDE';x.lineWidth=1;x.setLineDash([3,3]);x.stroke();x.setLineDash([]);const pc=page[i];if(!pc)return;
   if(!pc.it.img)return;const im=new Image();im.onload=()=>{const w=sp.print*s;x.save();x.beginPath();shapePath(x,sp,sp.print,cx*s,cy*s,s);x.clip();x.drawImage(im,cx*s-w/2,cy*s-w/2,w,w);x.restore()};im.src=pc.it.img})}
 $('#evOnly').onchange=()=>{sheet=null;renderBooth()};
-$('#dl').onclick=async()=>{if(!sheet)return;const sp=SPECS[sheet.k],sl=slots(sheet.k),J=window.jspdf;if(!J){toast('PDF library did not load. Check your connection.','x');return}
+$('#dl').onclick=async()=>{if(!sheet)return;const sp=SPECS[sheet.k],sl=slots(sheet.k),J=await needLib('jspdf');if(!J){toast('PDF library did not load. Check your connection.','x');return}
  const doc=new J.jsPDF({unit:'mm',format:'a4'}),gd=$('#guides').checked,o=outlet(),sid='S'+pad(S.sheets.filter(x=>x.outlet===S.cur).length+1),log=[];
  for(let p=0;p*sl.length<sheet.list.length;p++){if(p)doc.addPage();
   sheet.list.slice(p*sl.length,(p+1)*sl.length).forEach((pc,i)=>{const [cx,cy]=sl[i],P=sp.print;
@@ -1089,7 +1094,7 @@ async function dlPhotos(ps){if(!ps.length)return;const btn=$('#galDl');if(btn)bt
   const ok=ps.filter(p=>p.it.img);if(!ok.length){toast('These photos could not be loaded. Try again in a moment.','x');return}
   const blobOf=async src=>(await fetch(src)).blob();
   if(ok.length===1){await download(photoName(ok[0]),await blobOf(ok[0].it.img));return}
-  const Z=window.JSZip;if(!Z){toast('ZIP library did not load. Check your connection.','x');return}
+  const Z=await needLib('JSZip');if(!Z){toast('ZIP library did not load. Check your connection.','x');return}
   const zip=new Z(),used=new Set();for(const p of ok){let n=photoName(p);while(used.has(n))n=n.replace(/\.jpg$/,'_2.jpg');used.add(n);zip.file(n,await blobOf(p.it.img))}
   const ev=evOf($('#fEv').value),nm=`${outlet().code}_${ev?safeName(ev.name):'photos'}_${todayStr()}.zip`;
   await download(nm,await zip.generateAsync({type:'blob'}));if(ok.length<ps.length)toast(`${ps.length-ok.length} photo${ps.length-ok.length>1?'s':''} could not be loaded and were left out.`,'x')}
@@ -1118,7 +1123,7 @@ function renderOrders(){const ft=$('#fType').value,evs=S.events.filter(e=>e.outl
 const pdfTxt=t=>String(t||'').replace(/[^\x20-\x7E]/g,'').trim();
 // One order, or a batch (ticked or filtered orders). Pieces are grouped by print spec so each page uses one
 // machine template. Batches end with a pick list: page and slot (left to right, top to bottom) for every piece.
-async function ordersPdf(orders){const J=window.jspdf;if(!J){toast('PDF library did not load. Check your connection.','x');return false}
+async function ordersPdf(orders){const J=await needLib('jspdf');if(!J){toast('PDF library did not load. Check your connection.','x');return false}
  orders=orders.filter(o=>!o.purged).sort((a,b)=>a.t-b.t);if(!orders.length){toast(`These photos were deleted after ${EVENT_KEEP_DAYS} days.`,'x');return false}
  if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs(orders)}
  const bad=new Set();orders.forEach(o=>{if(pieceCodes(o).some(p=>!p.it.img))bad.add(o.id)});
@@ -1166,14 +1171,14 @@ $('#csv').onclick=()=>{const rows=[['piece_code','order_ref','queue_no','event',
  download(`${outlet().code}_orders_${new Date().toLocaleDateString('en-CA')}.csv`,rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'))};
 
 // ===== proof pack =====
-async function proofPack(ev){if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs(S.orders.filter(o=>o.event===ev.id))}const Z=window.JSZip,J=window.jspdf;if(!Z||!J){toast('Zip or PDF library did not load. Check your connection.','x');return}
+async function proofPack(ev){if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs(S.orders.filter(o=>o.event===ev.id))}const Z=await needLib('JSZip'),J=await needLib('jspdf');if(!Z||!J){toast('Zip or PDF library did not load. Check your connection.','x');return}
  const os=S.orders.filter(o=>o.event===ev.id).sort((a,b)=>a.no-b.no),pcs=[];os.forEach(o=>pieceCodes(o).forEach(p=>pcs.push({...p,o})));
  if(!pcs.length){toast('No keepsakes for this event yet.','x');return}toast('Building proof pack…','download');
  const zip=new Z(),ph=zip.folder('photos');let withImg=0;pcs.forEach(p=>{if(p.it.img){ph.file(`${p.code}.jpg`,p.it.img.split(',')[1],{base64:true});withImg++}});
  const rows=[['piece_code','order_ref','queue_no','guest','product','print_spec','status','printed_on_sheet','time']];pcs.forEach(p=>rows.push([p.code,p.o.ref,p.o.no,p.o.name,p.it.pname,SPECS[p.it.spec].name,STL[p.o.status],p.o.printed[p.code]||'',new Date(p.o.t).toLocaleString('en-SG')]));
  zip.file('keepsakes.csv',rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'));
  const doc=new J.jsPDF({unit:'mm',format:'a4'}),printed=pcs.filter(p=>p.o.printed[p.code]).length;
- try{doc.addImage(LOGO,'PNG',15,12,60,60*151/640)}catch(e){}
+ try{doc.addImage(await logoData(),'PNG',15,12,60,60*151/640)}catch(e){}
  doc.setTextColor(28,27,58);doc.setFontSize(20);doc.text(isStation(ev)?'Live Station report':'Bazaar Booth report',15,48);doc.setFontSize(13);doc.text(ev.name,15,56);
  const info=[['Client',ev.client||'—'],['Date and time',evWhen(ev)||'—'],['Venue',ev.venue||'—'],['Hours booked',ev.hours?ev.hours+' h':'—'],['Complimentary allowance',isStation(ev)?String(ev.comp):'—'],['Keepsakes made',String(pcs.length)],['Printed',String(printed)],['Guests served',String(os.length)]];
  doc.setFontSize(11);info.forEach(([k,v],i)=>{doc.setTextColor(94,98,120);doc.text(k,15,70+i*8);doc.setTextColor(28,27,58);doc.text(String(v),75,70+i*8,{maxWidth:120})});

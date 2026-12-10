@@ -53,20 +53,48 @@ const ICONS = {
 const svg = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const EXTRA_CSS = ".wheel{position:relative;width:min(100%,240px);aspect-ratio:1;margin:14px auto 10px;touch-action:none}.wheel canvas{width:100%;height:100%;border-radius:50%;cursor:crosshair;box-shadow:var(--sh2)}\n.knob{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.3);pointer-events:none}\n.bright{-webkit-appearance:none;appearance:none;height:14px;min-height:0;padding:0;border-radius:99px;background:linear-gradient(90deg,#000,#fff);border:1px solid var(--line)}\n.hexrow{display:flex;gap:10px;align-items:end;margin-top:16px}.hexsw{width:54px;height:46px;border-radius:12px;flex:none;border:1px solid var(--line);box-shadow:inset 0 0 0 3px var(--panel)}\n#hex{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.05em}\n.dzpanel .seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}\n";
 let s = r('src/shell.html');
+import {createHash} from 'node:crypto';
+import {readdirSync, rmSync, cpSync, existsSync} from 'node:fs';
+// BASE is '/' on the live site (works from any path, e.g. /admin/ or later /shop). Set BASE='' for a relative preview build.
+const BASE = process.env.BASE ?? '/';
+const hash = b => createHash('sha256').update(b).digest('hex').slice(0, 10);
+const out = join(root, 'public');
+mkdirSync(out, {recursive: true});
+// Clear files from earlier builds (hashed names change when content changes).
+for (const f of readdirSync(out)) if (/^(app|emoji)\.[0-9a-f]{10}\.js$/.test(f)) rmSync(join(out, f));
+rmSync(join(out, 'assets'), {recursive: true, force: true}); rmSync(join(out, 'vendor'), {recursive: true, force: true});
+mkdirSync(join(out, 'assets'), {recursive: true});
+cpSync(join(root, 'vendor'), join(out, 'vendor'), {recursive: true});
+// Logo and camera mark: one cached file each instead of copies inside the page.
+const logoBuf = rd(join(root, 'assets/logo-horizontal.png')), markBuf = rd(join(root, 'assets/snavvo-mark.svg'));
+const logoUrl = `assets/logo.${hash(logoBuf)}.png`, markUrl = `assets/mark.${hash(markBuf)}.svg`;
+wr(join(out, logoUrl), logoBuf); wr(join(out, markUrl), markBuf);
+// Emoji artwork: its own cached file, loaded on demand.
+const emoji = r('src/emoji.js'), emojiUrl = `emoji.${hash(emoji)}.js`;
+wr(join(out, emojiUrl), emoji);
 s = s.replace('%%FONTS%%', r('src/fonts.url').trim());
 s = s.replace('%%SITE%%', () => r('src/site.html')).replace('%%SITEJS%%', () => r('src/site.js'));
-s = s.replace('%%DESIGNER%%', () => r('src/designer.js'));
+s = s.replace('%%DESIGNER%%', () => r('src/designer.js').replace('%%EMOJI_URL%%', BASE + emojiUrl).replace('%%DFONTS%%', r('src/fonts-designer.url').trim()));
 s = s.replace('%%CLOUDJS%%', () => r('src/cloud.js'));
 s = s.replace('%%ICONJS%%', () => 'const ICONS=' + JSON.stringify(ICONS) + ';\nconst I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;');
 s = s.replace(/%%I:(\w+)%%/g, (_, n) => svg(n));
 s = s.replace('#pinpad{position:fixed', () => EXTRA_CSS + '#pinpad{position:fixed');
-s = s.replaceAll('%%LOGOH%%', '%%LOGO%%');
-const left = s.replaceAll('%%LOGO%%', '').replaceAll('%%MARK%%', '').match(/%%[^%\s]*%%/g);
+s = s.replaceAll('%%LOGOH%%', BASE + logoUrl).replaceAll('%%LOGO%%', BASE + logoUrl).replaceAll('%%MARK%%', BASE + markUrl).replaceAll('%%BASE%%', BASE);
+const left = s.match(/%%[^%\s]*%%/g);
 if (left) throw new Error('Unreplaced placeholders: ' + left.slice(0, 5).join(', '));
-const logo = 'data:image/png;base64,' + rd(join(root, 'assets/logo-horizontal.png')).toString('base64');
-s = s.replaceAll('%%LOGO%%', logo);
-const mark = 'data:image/svg+xml;base64,' + rd(join(root, 'assets/snavvo-mark.svg')).toString('base64');
-s = s.replaceAll('%%MARK%%', mark);
-mkdirSync(join(root, 'public'), {recursive: true});
-wr(join(root, 'public/index.html'), s);
-console.log('Built public/index.html', s.length, 'bytes');
+// The app's code moves out of the page into one cached file that loads without blocking.
+const APP_OPEN = '<script>\n{\n', mi = s.lastIndexOf(APP_OPEN), me = s.indexOf('</script>', mi);
+if (mi < 0 || me < 0) throw new Error('Main script block not found');
+const app = '/* qrcode-generator 1.4.4, MIT, Kazuhiko Arase */\n' + r('vendor/qrcode-generator@1.4.4/qrcode.js') + '\n' + s.slice(mi + '<script>\n'.length, me);
+const appUrl = `app.${hash(app)}.js`;
+wr(join(out, appUrl), app);
+// Public Supabase settings (URL and anon key only) are written into the page at build time when Vercel provides them,
+// saving a blocking request. Without them (local builds) the page asks /api/config.js as before.
+const SBU = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '', SBK = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const cfgTag = SBU && SBK ? `<script>window.MZ_CONFIG=${JSON.stringify({supabaseUrl: SBU, supabaseAnonKey: SBK}).replace(/</g, '\\u003c')};</script>` : '<script src="/api/config.js"></script>';
+const LIBS_OLD = /<script src="\/api\/config\.js"><\/script>\s*<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\/dist\/umd\/supabase\.min\.js"><\/script>\s*<script src="[^"]*jspdf[^"]*"><\/script>\s*<script src="[^"]*qrcode[^"]*"><\/script>\s*<script src="[^"]*jszip[^"]*"><\/script>\s*/;
+if (!LIBS_OLD.test(s)) throw new Error('Library script tags not found');
+s = s.slice(0, mi) + `<script defer src="${BASE}${appUrl}"></script>` + s.slice(me + '</script>'.length);
+s = s.replace(LIBS_OLD, `${cfgTag}\n<script defer src="${BASE}vendor/supabase-js@2.120.0/supabase.min.js"></script>\n`);
+wr(join(out, 'index.html'), s);
+console.log('Built public/index.html', s.length, 'bytes;', appUrl, app.length, 'bytes;', emojiUrl, emoji.length, 'bytes');

@@ -1,0 +1,4188 @@
+/* qrcode-generator 1.4.4, MIT, Kazuhiko Arase */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+{
+const ICONS={"send":"<path d=\"M22 2 11 13\"/><path d=\"M22 2 15 22l-4-9-9-4 20-7z\"/>","truck":"<path d=\"M1 4h14v12H1zM15 9h4l4 4v3h-8\"/><circle cx=\"5.5\" cy=\"18.5\" r=\"2\"/><circle cx=\"18.5\" cy=\"18.5\" r=\"2\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>","chart":"<path d=\"M3 3v18h18\"/><path d=\"M7 15v2M11 11v6M15 7v10M19 12v5\"/>","user":"<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>","menu":"<path d=\"M3 6h18M3 12h18M3 18h18\"/>","mail":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/>","phone":"<rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"2\"/><path d=\"M11 18h2\"/>","printer":"<path d=\"M6 9V3h12v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M7 14h10v7H7z\"/>","db":"<ellipse cx=\"12\" cy=\"5\" rx=\"8\" ry=\"3\"/><path d=\"M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5\"/><path d=\"M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/>","cal":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>","hq":"<path d=\"M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6\"/>","camera":"<path d=\"M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/>","spark":"<path d=\"M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z\"/><path d=\"M19 3v4M17 5h4\"/>","cart":"<path d=\"M3 4h2l2.5 11h11L21 7H6\"/><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/>","check":"<path d=\"M5 12l5 5L20 7\"/>","left":"<path d=\"M15 18l-6-6 6-6\"/>","right":"<path d=\"M9 18l6-6-6-6\"/>","plus":"<path d=\"M12 5v14M5 12h14\"/>","minus":"<path d=\"M5 12h14\"/>","rotate":"<path d=\"M21 12a9 9 0 1 1-2.6-6.4L21 8\"/><path d=\"M21 3v5h-5\"/>","trash":"<path d=\"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14\"/>","download":"<path d=\"M12 3v12M7 10l5 5 5-5M5 21h14\"/>","qr":"<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M14 14h3v3h-3zM18 18h3v3h-3z\"/>","lock":"<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>","palette":"<path d=\"M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.4-1.2-1.6-1.2-2.9 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10\" cy=\"7\" r=\"1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1\"/>","type":"<path d=\"M4 7V4h16v3M9 20h6M12 4v16\"/>","smile":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01\"/>","pen":"<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>","upload":"<path d=\"M12 21V9M7 14l5-5 5 5M5 3h14\"/>","layout":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 15h18\"/>","image":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"M21 15l-5-5L5 21\"/>","tag":"<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>","money":"<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M6 12h.01M18 12h.01\"/>","tv":"<rect x=\"2\" y=\"4\" width=\"20\" height=\"13\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>","zoom":"<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-4.3-4.3M11 8v6M8 11h6\"/>","x":"<path d=\"M18 6L6 18M6 6l12 12\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-4.3-4.3\"/>","store":"<path d=\"M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/>","heart":"<path d=\"M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z\"/>","layers":"<path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/>","copy":"<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h8\"/>","grid":"<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>"};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const LOGO=document.querySelector('.side .logo img').src;
+// PDF and ZIP libraries load the first time someone prints or downloads (served from snavvo.com, exact versions).
+const LIBS={jspdf:'/vendor/jspdf@2.5.1/jspdf.umd.min.js',JSZip:'/vendor/jszip@3.10.1/jszip.min.js'};
+function needLib(name){if(window[name])return Promise.resolve(window[name]);const s0=document.createElement('script');return new Promise(ok=>{if(needLib[name])return needLib[name].then(ok);s0.src=LIBS[name];s0.onload=()=>ok(window[name]||null);s0.onerror=()=>{needLib[name]=null;s0.remove();ok(null)};document.head.appendChild(s0);needLib[name]=new Promise(r=>{s0.addEventListener('load',()=>r(window[name]||null));s0.addEventListener('error',()=>r(null))})})}
+// The logo as a data URL, for PDFs (jsPDF needs the image data, not a link).
+let _logoData=null;async function logoData(){if(_logoData)return _logoData;const b=await (await fetch(LOGO)).blob();_logoData=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return _logoData}
+// Guest, kiosk and TV links use the site the app is running on (www.snavvo.com when live);
+// inside the Claude preview they point to the live site.
+const PUBLIC_URL=/^https?:$/.test(location.protocol)&&!/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname)?location.origin+'/':'https://www.snavvo.com/';
+// ===== master data (franchise level) =====
+const SPECS={
+ k37:{name:'Keychain 37',shape:'circle',print:39,cut:37,face:37,safe:33,wraps:false,per:24},
+ sq61:{name:'Square 61',shape:'rsq',print:65.17,radius:4.5,cut:61,face:51,safe:48,wraps:true,per:8},
+ r70:{name:'Round 70',shape:'circle',print:72,cut:70,face:58,safe:55,wraps:true,per:8}};
+function slots(k){const out=[];
+ if(k==='k37'){const D=37,G=8,x0=(210-(4*D+3*G))/2;for(let r=0;r<6;r++)for(let c=0;c<4;c++)out.push([x0+c*(D+G)+D/2,9+r*(D+G)+D/2]);}
+ if(k==='sq61'){const P=65.17,G=5,x0=(210-(2*P+G))/2;for(let r=0;r<4;r++)for(let c=0;c<2;c++)out.push([x0+c*(P+G)+P/2,5+r*(P+G)+P/2]);}
+ if(k==='r70'){const P=72,d=P+4,pt=Math.sqrt(d*d-(d/2)**2),x0=(210-(d*1.5+P))/2+P/2;for(let r=0;r<4;r++){(r%2?[d/2,d*1.5]:[0,d]).forEach(x=>out.push([x0+x,6+P/2+r*pt]));}}
+ if(!out.length&&String(k).startsWith('c_')&&typeof machineFor==='function'){const mt=machineFor(k);if(mt)return gridFor({...mt,page:'a4'}).slots}
+ return out}
+// Feature flags. The franchise model (many outlets, royalties) stays in the code but is hidden while off.
+const FEATURES={franchise:false};
+// Shop bundles (online shop). Edited in Settings, stored in the public config, checked again by place_order.
+const R6=['key','sqm','rdm','bad','mir','bot'];
+const DEF_BUNDLES=[{id:'b1',name:'Just one',size:1,price:8,prods:R6,active:true,badge:''},{id:'b4',name:'Fab four',size:4,price:24,prods:R6,active:true,badge:'Most popular'},{id:'b9',name:'Party of nine',size:9,price:45,prods:R6,active:true,badge:'Save more'},{id:'b15',name:'Crew of fifteen',size:15,price:67.5,prods:R6,active:true,badge:'Best value'}];
+const defBundles=()=>DEF_BUNDLES.map(b=>({...b,prods:[...b.prods]}));
+// Plan tiers stored on each customer's profile (profiles.tier). Gate a feature with CLOUD.can('name').
+const TIER_RANK={free:1,basic:2,pro:3};
+const PLAN_FEATURES={saveDesigns:'basic',premiumDesigns:'basic',reorder:'basic',nfcGallery:'basic',eventPages:'pro',proofPack:'pro',customBranding:'pro',bulkOrders:'pro'};
+const PRODUCTS=[
+ {id:'key',name:'Keychain',spec:'k37',price:8,sub:'37 mm · flat'},{id:'sqm',name:'Square magnet',spec:'sq61',price:10,sub:'51 mm front'},{id:'rdm',name:'Round magnet',spec:'r70',price:10,sub:'58 mm front'},
+ {id:'bad',name:'Button badge',spec:'r70',price:8,sub:'58 mm pin'},{id:'bot',name:'Bottle opener',spec:'r70',price:12,sub:'58 mm · opener back'},{id:'mir',name:'Pocket mirror',spec:'r70',price:12,sub:'58 mm · mirror back'}];
+const PROD=id=>PRODUCTS.find(p=>p.id===id);
+const BUN=id=>(S.bundles||[]).find(b=>b.id===id);
+const liveBundles=()=>(S.bundles||[]).filter(b=>b.active&&b.size>0).sort((a,b)=>a.size-b.size||a.price-b.price);
+const eachL=b=>money(Math.round(b.price/b.size*100)/100);
+const biggerBundle=(b,prods)=>liveBundles().find(x=>x.size>b.size&&prods.every(p=>x.prods.includes(p)));
+// Bundle pricing (Shop). The chosen bundle is the minimum. Extra pieces cost the per-piece price of the
+// biggest bundle reached; reaching a bigger bundle's size switches to its price. With the cap on (default),
+// the total never goes above the next bundle up (e.g. 8 pieces never cost more than the 9-pack).
+// place_order on the server works this out the same way.
+const shopCap=()=>!(S.shopRules&&S.shopRules.cap===false);
+// Checkout rules (Settings → Shop checkout) and Pro plan prices (Settings → Pricing model). Prices include GST.
+const shopR=()=>({cap:true,deliveryFee:4,freeOver:30,gstRate:9,gstNo:'',seller:'Custominations Pte. Ltd.',dispatchDays:3,email:'',whatsapp:'',uen:'',address:'',...(S.shopRules||{})});
+// Singapore public holidays that fall on a weekday (MOM list, checked 10 Dec 2026). Add next year's dates each June.
+const SG_PH=new Set(['2026-12-25','2027-01-01','2027-02-08','2027-03-10','2027-03-26','2027-05-17','2027-05-20','2027-08-09','2027-10-28']);
+// Date the order leaves us if paid today: N working days later (no weekends or public holidays), Singapore time.
+function dispatchBy(now=Date.now()){const d=+shopR().dispatchDays||0;if(!d)return '';let t=new Date(now+288e5),n=0;
+ while(n<d){t=new Date(t.getTime()+864e5);const wd=t.getUTCDay();if(wd&&wd!==6&&!SG_PH.has(t.toISOString().slice(0,10)))n++}
+ return t.toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}
+// Postal code → address, from OneMap (Singapore Land Authority). Fills the address only if it's empty or was filled by us.
+async function postalLookup(pc){if(!/^\d{6}$/.test(pc))return null;try{const r=await fetch(`https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${pc}&returnGeom=N&getAddrDetails=Y&pageNum=1`);if(!r.ok)return null;const j=await r.json(),x=(j.results||[])[0];if(!x||x.POSTAL!==pc)return null;
+ const tc=v=>String(v||'').toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()),b=x.BUILDING&&x.BUILDING!=='NIL'?tc(x.BUILDING):'';return `${x.BLK_NO&&x.BLK_NO!=='NIL'?x.BLK_NO+' ':''}${tc(x.ROAD_NAME)}${b?', '+b:''}`.trim()}catch(e){return null}}
+const dispatchTxt=()=>{const d=+shopR().dispatchDays||0;return d?`We dispatch within ${d} working day${d>1?'s':''} of payment.`:''};
+const planR=()=>({monthlyOn:true,passesOn:true,monthly:99,pass24:29,pass48:49,...(S.planRules||{})});
+const delFee=sub=>{const r=shopR();return sub<+r.freeOver?Math.round(+r.deliveryFee*100)/100:0};
+const gstOf=(total,rate=shopR().gstRate)=>Math.round(total*rate/(100+ +rate)*100)/100;
+function bundleQuote(bid,prods){const ch=BUN(bid);if(!ch)return null;const n=prods.length,fits=b=>prods.every(p=>(b.prods||[]).includes(p)),live=liveBundles();
+ const tier=live.filter(b=>b.size>=ch.size&&b.size<=n&&(b.id===ch.id||fits(b))).sort((a,b)=>b.size-a.size)[0]||ch,each=tier.price/tier.size,extra=Math.max(0,n-tier.size);
+ let total=tier.price+extra*each;const next=live.filter(b=>b.size>Math.max(n,ch.size)&&fits(b)).sort((a,b)=>a.size-b.size)[0]||null;let capped=false;
+ if(shopCap()&&next&&n>=ch.size&&next.price<total-1e-9){total=next.price;capped=true}
+ return {chosen:ch,tier,n,extra:n>=ch.size?n-tier.size:0,each:Math.round(each*100)/100,total:Math.round(total*100)/100,next,capped,full:n>=ch.size,toNext:next?next.size-n:0}}
+const BACK={rdm:'Magnet',bad:'Button badge',mir:'Pocket mirror',bot:'Bottle opener'};
+const addLabel=d=>d>0.004?`+${money(d)}`:d<-0.004?`saves ${money(-d)}`:'no extra cost';
+// ===== Event activations: plan per business, machine templates, print PDF, 7-day photo clean-up =====
+// The online Shop (event type 'online') keeps its own behaviour; none of these rules apply to it.
+const EVENT_KEEP_DAYS=7;
+const PLAN_NAMES={free:'Free',basic:'Basic',pro:'Pro'};
+const bizPlan=oid=>{const i=S.planInfo&&S.planInfo[oid];if(i&&i.expires_at&&Date.parse(i.expires_at)<=Date.now())return 'free';return (S.plans&&S.plans[oid])||(oid==='hq'?'pro':'free')};
+const evPro=ev=>!!ev&&!isOnline(ev)&&bizPlan(ev.outlet)==='pro';
+const decorOK=ev=>isOnline(ev)||evPro(ev);
+const PAGES={a4:[210,297,'A4'],a3:[297,420,'A3'],letter:[215.9,279.4,'US Letter']};
+function machineFor(k){const m=S.machines||{},sp=SPECS[k];if(!sp)return null;const c=(m.custom||[]).find(x=>'c_'+x.id===k);
+ if(c)return {img:sp.print,gap:+c.gap>=0?+c.gap:2.5,margin:c.margin??8,page:c.page||'a4',custom:true};const o=(m.std||{})[k]||{};return {img:+o.img||sp.print,gap:o.gap!=null?+o.gap:2.5,margin:o.margin??8,page:o.page||'a4'}}
+function gridFor(mt){const [W,H]=PAGES[mt.page]||PAGES.a4,m=mt.margin,top=m+11,bot=m+7,cols=Math.max(1,Math.floor((W-2*m+mt.gap)/(mt.img+mt.gap))),rows=Math.max(1,Math.floor((H-top-bot+mt.gap)/(mt.img+mt.gap))),gw=cols*mt.img+(cols-1)*mt.gap,x0=(W-gw)/2,out=[];
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push([x0+c*(mt.img+mt.gap)+mt.img/2,top+r*(mt.img+mt.gap)+mt.img/2]);return {W,H,cols,rows,slots:out}}
+const ART_IMG={};
+function syncMachines(){S.machines=S.machines||{};S.machines.std=S.machines.std||{};S.machines.custom=S.machines.custom||[];
+ Object.keys(SPECS).filter(k=>k.startsWith('c_')).forEach(k=>delete SPECS[k]);for(let i=PRODUCTS.length-1;i>=0;i--)if(PRODUCTS[i].custom)PRODUCTS.splice(i,1);
+ S.machines.custom.forEach(c=>{const k='c_'+c.id,img=Math.max(10,+c.img||58),face=Math.min(img,+c.face||img),cut=Math.min(img,+c.cut||face);
+  SPECS[k]={name:c.name,shape:c.shape==='rsq'?'rsq':'circle',print:img,cut,face,safe:Math.min(face,+c.safe||Math.round(face*.9*10)/10),radius:+c.radius||4,wraps:face<img,per:gridFor({img,gap:+c.gap>=0?+c.gap:2.5,margin:8,page:'a4'}).slots.length,custom:true,artKey:c.art?k:null};
+  if(c.art&&(!ART_IMG[k]||ART_IMG[k].src!==c.art)){const im=new Image();im.onload=()=>{try{if(typeof edc!=='undefined'&&edc&&g&&g.img)draw()}catch(e){}};im.src=c.art;ART_IMG[k]=im}
+  PRODUCTS.push({id:k,name:c.name,spec:k,price:Math.max(0,+c.price||0),sub:`${face} mm · custom`,custom:true,outlet:c.outlet})})}
+function drawArt(ctx,sp,cx,cy,s){const im=sp&&sp.artKey&&ART_IMG[sp.artKey];if(!im||!im.complete||!im.naturalWidth)return;const w=sp.print*s;ctx.save();ctx.beginPath();shapePath(ctx,sp,sp.print,cx,cy,s);ctx.clip();ctx.drawImage(im,cx-w/2,cy-w/2,w,w);ctx.restore()}
+// 7-day photo clean-up: counted from the end of the event (Singapore time), or from the order for walk-ins.
+function evEndsAt(ev){if(!ev||ev.walkin||!ev.date)return null;const d=ev.dateTo&&ev.dateTo>=ev.date?ev.dateTo:ev.date;const t=new Date(`${d}T${ev.end||'23:59'}:00+08:00`);return isNaN(t)?null:t.getTime()}
+function photoExpiry(o){const ev=evOf(o.event);if(!o||isOnline(ev)||(!ev&&o.fulfil))return null;const end=evEndsAt(ev),base=Math.max(end||0,o.t||0);return base+EVENT_KEEP_DAYS*864e5}
+const fmtDay=t=>new Date(t).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'});
+const keepNote=ev=>ev&&!ev.walkin&&ev.date?`Your photo is kept for ${EVENT_KEEP_DAYS} days after this event ends, then deleted automatically.`:`Your photo is kept for ${EVENT_KEEP_DAYS} days after your order, then deleted automatically.`;
+function purgeExpiredEvents(){if(CLOUD&&CLOUD.on)return 0;const now=Date.now();let n=0;S.orders.forEach(o=>{const x=photoExpiry(o);if(x&&x<now&&!o.purged){o.items.forEach(i=>{i.img=null});o.phone='';o.purged=true;o.purgedAt=now;n++}});if(n)save();return n}
+let S={outlets:[{id:'hq',code:'HQ',name:'Custominations HQ',domain:'live.custominations.sg',royalty:0,staff:2,prices:{}},{id:'east',code:'EST',name:'Sample franchisee',domain:'east.yourbrand.sg',royalty:6,staff:1,prices:{key:9}}],
+ events:[{id:'e2',outlet:'hq',code:'E02',type:'station',name:'Sample: ABC Bank Dinner & Dance',date:new Date().toLocaleDateString('en-CA'),start:'18:00',end:'20:00',venue:'Sample venue, Ballroom 2',details:'Sample event. Set up by 5 pm. Banner with client logo.',client:'ABC Bank HR (sample)',contact:'Sample contact',hours:2,comp:150,perGuest:0,capture:'both',mode:'comp',dmin:0,doff:0,guestDecor:true,banner:false,design:null},
+ {id:'e1',outlet:'hq',code:'E01',type:'bazaar',venue:'Sample: Community Club atrium',start:'10:00',end:'16:00',details:'',name:'Sample: Community Family Day',date:new Date().toLocaleDateString('en-CA'),mode:'both',claim:'FAMILY26',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null}],
+ orders:[],sheets:[],enquiries:[],bundles:defBundles(),shopRules:{cap:true,deliveryFee:4,freeOver:30,gstRate:9,gstNo:'',seller:'Custominations Pte. Ltd.'},planRules:{monthlyOn:true,passesOn:true,monthly:99,pass24:29,pass48:49},plans:{hq:'pro',east:'free'},machines:{std:{},custom:[]},pin:'1234',retention:30,cur:'hq',ev:{hq:'auto'},v9:1};
+ensureWalkins();syncMachines();
+const DB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('clk',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ async get(){const d=await this.open();return new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})},
+ async put(v){const d=await this.open();d.transaction('kv','readwrite').objectStore('kv').put(v,'state')}};
+let st;function save(){clearTimeout(st);st=setTimeout(()=>(CLOUD&&CLOUD.on&&CLOUD.me)?CLOUD.push():DB.put(S).then(()=>{try{bc&&bc.postMessage('sync')}catch(e){}}).catch(()=>{}),250)}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'S$'+(+n).toFixed(2);const pad=(n,l=3)=>String(n).padStart(l,'0');
+const outlet=()=>S.outlets.find(o=>o.id===S.cur)||S.outlets[0];
+const evOf=id=>S.events.find(e=>e.id===id);
+const todayStr=()=>new Date().toLocaleDateString('en-CA');
+function ensureWalkins(){S.outlets.forEach(o=>{if(!S.events.find(e=>e.outlet===o.id&&e.walkin))S.events.unshift({id:'w-'+o.id,outlet:o.id,code:'W',type:'bazaar',walkin:true,name:'Walk-in shop',date:'',start:'',end:'',venue:'',details:'Used automatically whenever no event is running.',mode:'booth',claim:'',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null,products:null})});
+ const o0=S.outlets[0];if(o0&&!S.events.find(e=>e.type==='online'))S.events.push({id:'online',outlet:o0.id,code:'ON',type:'online',name:'Online shop',date:'',start:'',end:'',venue:'',details:'Orders from the Shop page on the website. Paid by PayNow, then collected or delivered.',mode:'paynow',guestDecor:true,banner:false,design:null,products:null})}
+function liveEvent(oid){const now=new Date(),td=todayStr(),evs=S.events.filter(e=>e.outlet===oid&&!e.walkin&&e.date&&e.date<=td&&td<=(e.dateTo&&e.dateTo>e.date?e.dateTo:e.date));
+ const at=(e,t,off)=>{if(!t)return null;const [h,m]=t.split(':').map(Number),d=new Date(td+'T00:00');d.setHours(h,m+off,0,0);return d};
+ const live=evs.find(e=>{const a=at(e,e.start,-30),b=at(e,e.end,60);return a&&b?now>=a&&now<=b:!e.start});
+ return live||S.events.find(e=>e.outlet===oid&&e.walkin)||null}
+const curEv=()=>{const v=S.ev[S.cur];return (v&&v!=='auto'&&evOf(v))||liveEvent(S.cur)};
+const prodOn=(ev,p)=>{if(p.custom&&!(ev&&ev.outlet===p.outlet&&evPro(ev)))return false;return !ev||!Array.isArray(ev.products)||ev.products.includes(p.id)};
+const evProdList=oid=>PRODUCTS.filter(p=>!p.custom||p.outlet===oid);
+const price=(p,o=outlet())=>o.prices[p.id]??p.price;
+const fmtT=t=>new Date(t).toLocaleString('en-SG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function toast(m,ic='check'){const t=$('#toast');t.innerHTML=I(ic)+'<span></span>';t.lastChild.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2800)}
+async function download(name,data){const d=window.claude&&window.claude.use&&await window.claude.use('downloads').catch(()=>null);if(!d){try{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/i.test(name)?'text/csv':'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+name,'download');return true}catch(e){toast('Could not save the file.','x');return false}}
+ try{await d.save({filename:name,data});toast('Saved '+name,'download');return true}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Could not save ('+(e&&e.code||'error')+').','x');return false}}
+const pieceCodes=o=>{const out=[];let n=0;o.items.forEach((it,ii)=>{for(let q=0;q<it.qty;q++){n++;out.push({code:`${o.ref}-${n}`,ii,it})}});return out};
+const pcsCount=o=>o.items.reduce((s,i)=>s+i.qty,0);
+const STL={new:'Received',printing:'Printing',ready:'Ready',collected:'Picked up'};
+// Shop orders are delivered, event orders are picked up. Same four steps, worded for each.
+const isShopOrder=o=>!!o&&(isOnline(evOf(o.event))||!!(o.fulfil&&o.fulfil.method==='delivery'));
+const STL_SHOP={new:'Received',printing:'Printing',ready:'Ready to ship',collected:'Shipped'},STL_EV={new:'Received',printing:'Printing',ready:'Ready for pickup',collected:'Picked up'};
+const stLabel=(o,s)=>(isShopOrder(o)?STL_SHOP:STL_EV)[s||o.status]||s||o.status;
+const PAYL={prepaid:'Prepaid',comp:'Complimentary',booth:'Pay at booth',paynow:'PayNow'};
+const BLANK='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#DEDCDE"/></svg>');
+const isStation=ev=>!!(ev&&ev.type==='station');const isOnline=ev=>!!(ev&&ev.type==='online');
+const evPieces=ev=>(CLOUD&&CLOUD.on&&!CLOUD.me)?CLOUD.evPieces(ev):S.orders.filter(o=>o.event===ev.id).reduce((s,o)=>s+pcsCount(o),0);
+const compLeft=ev=>Math.max(0,(ev.comp||0)-evPieces(ev));
+const MINE={k:'clk_mine',mem:[],get(){try{return JSON.parse(localStorage.getItem(this.k)||'[]')}catch(e){return this.mem}},add(id){const a=this.get();if(!a.includes(id)){a.push(id);try{localStorage.setItem(this.k,JSON.stringify(a))}catch(e){this.mem=a}}}};
+const evWhen=ev=>[ev.date&&ev.dateTo&&ev.dateTo>ev.date?`${ev.date} to ${ev.dateTo}`:ev.date,ev.start&&ev.end?`${ev.start}–${ev.end}`:''].filter(Boolean).join(' · ');
+function shapePath(ctx,sp,size,cx,cy,s){const r=size/2*s;
+ if(sp.shape==='circle'){ctx.moveTo(cx+r,cy);ctx.arc(cx,cy,r,0,Math.PI*2);return}
+ const rad=sp.radius*size/sp.print*s,x=cx-r,y=cy-r,w=2*r;ctx.moveTo(x+rad,y);ctx.arcTo(x+w,y,x+w,y+w,rad);ctx.arcTo(x+w,y+w,x,y+w,rad);ctx.arcTo(x,y+w,x,y,rad);ctx.arcTo(x,y,x+w,y,rad);ctx.closePath()}
+const shapeArt=(sp,sz=64)=>{const g=`<defs><linearGradient id="g${sz}${sp.cut}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA124"/><stop offset="1" stop-color="#FFA124"/></linearGradient></defs>`;const f=`url(#g${sz}${sp.cut})`;
+ if(sp.shape==='circle'){const r=sp.cut<40?17:28;return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64">${g}<circle cx="32" cy="32" r="${r}" fill="${f}"/><circle cx="32" cy="32" r="${r-5}" fill="none" stroke="#142D78" stroke-opacity=".45" stroke-dasharray="3 3"/>${sp.cut<40?'<circle cx="32" cy="11" r="4" fill="none" stroke="#142D78" stroke-width="2.5"/>':''}<circle cx="${32-r*.35}" cy="${32-r*.35}" r="${r*.18}" fill="#FFF8EF" opacity=".6"/></svg>`}
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64">${g}<rect x="6" y="6" width="52" height="52" rx="9" fill="${f}"/><rect x="11" y="11" width="42" height="42" rx="6" fill="none" stroke="#142D78" stroke-opacity=".45" stroke-dasharray="3 3"/><circle cx="20" cy="20" r="5" fill="#FFF8EF" opacity=".6"/></svg>`};
+const clipStyle=sp=>sp.shape==='circle'?'border-radius:50%':'border-radius:12px';
+
+// ===== frame designer =====
+const hooks=new Set(),imgCache={};
+// Heavy design assets load on demand: the emoji artwork and the 24 decorative fonts (only Figtree and the brand
+// heading face load with the page). The emoji file name and the designer font link are filled in by scripts/build.mjs.
+const _ld={};
+function loadOnce(key,make){return _ld[key]||(_ld[key]=new Promise((ok,no)=>{const el=make();el.onload=()=>ok();el.onerror=()=>{delete _ld[key];no(new Error('Could not load '+key))};document.head.appendChild(el)}))}
+const needEmoji=()=>window.EMOJI_SVG?Promise.resolve():loadOnce('emoji',()=>{const s=document.createElement('script');s.src='/emoji.7d33533da5.js';return s});
+const needFonts=()=>loadOnce('fonts',()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Poppins:wght@700&family=Bebas+Neue&family=Righteous&family=Abril+Fatface&family=Playfair+Display:wght@700&family=Cinzel:wght@700&family=Pacifico&family=Lobster&family=Dancing+Script:wght@700&family=Great+Vibes&family=Satisfy&family=Caveat:wght@700&family=Indie+Flower&family=Shadows+Into+Light&family=Permanent+Marker&family=Amatic+SC:wght@700&family=Fredoka:wght@600&family=Baloo+2:wght@800&family=Comfortaa:wght@700&family=Luckiest+Guy&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@700&display=swap';return l});
+function designAssets(d){const it=(d&&d.items)||[];return {em:it.some(i=>i.kind==='emoji'),fs:[...new Set(it.filter(i=>i.kind==='text'&&i.font&&i.font!=='Figtree').map(i=>i.font))]}}
+function ensureDesignAssets(d){const {em,fs}=designAssets(d),ps=[];if(em&&!window.EMOJI_SVG)ps.push(needEmoji());
+ if(fs.length)ps.push(needFonts().then(()=>document.fonts?Promise.all(fs.map(f=>{const x=FONTS.find(y=>y[0]===f);return document.fonts.load(`${x?x[1]:'400'} 40px "${f}"`)})):null));
+ return Promise.all(ps).catch(()=>{})}
+const designReady=d=>{const {em,fs}=designAssets(d);return (!em||!!window.EMOJI_SVG)&&(!fs.length||(!!_ld.fonts&&(!document.fonts||fs.every(f=>document.fonts.check(`40px "${f}"`)))))};
+function getImg(src){if(!src)return null;let im=imgCache[src];if(!im){im=new Image();im.onload=()=>hooks.forEach(f=>{try{f()}catch(e){}});im.src=src;imgCache[src]=im}return im.complete&&im.naturalWidth?im:null}
+const SW=['#c0392b','#e2432f','#f08a24','#d4a017','#f5c542','#f06292','#7e57c2','#1f3a68','#2f80ed','#3f8496','#7ccdc0','#2e7d32','#1b5e20','#8d5a3b','#111111','#8a8a8a','#ffffff','#f7efe1'];
+const FONTS=[['Figtree', '800'], ['Montserrat', '800'], ['Poppins', '700'], ['Bebas Neue', '400'], ['Righteous', '400'], ['Abril Fatface', '400'], ['Playfair Display', '700'], ['Cinzel', '700'], ['Pacifico', '400'], ['Lobster', '400'], ['Dancing Script', '700'], ['Great Vibes', '400'], ['Satisfy', '400'], ['Caveat', '700'], ['Indie Flower', '400'], ['Shadows Into Light', '400'], ['Permanent Marker', '400'], ['Amatic SC', '700'], ['Fredoka', '600'], ['Baloo 2', '800'], ['Comfortaa', '700'], ['Luckiest Guy', '400'], ['ZCOOL KuaiLe', '400'], ['Noto Sans SC', '700']];
+const EMO=[['Christmas','🎄🎅🤶🦌⛄❄️🎁🔔🕯️⭐🌟🍪🥛🧦🎀🛷🧣🧤✨🍬'],['Chinese New Year','🧧🏮🐉🐲🍊🎊🎆🎇🀄🥟🍜🐍🐴🐎🪭🏯💰🪙🍡'],['Party','🎉🎈🎂🍰🧁🥳🍾🥂🎵🎶🎤🪅🎯🏆🥇👑🎟️🪩'],['Love','❤️🧡💛💚💙💜🩷🤍💕💖💗💘💝💞💌😍'],['Wedding & baby','💍💐👰🤵👶🍼🧸🕊️💒🎀🌹🫶'],['Faces','😀😃😄😁😆😊😇🙂😉😋😎🤩🥰😘🤗🤭😜🤪😺👻'],['Animals','🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦄🐝🦋🐢🐙🐬🐳🦈🐠🦖🦕'],['Food','🍓🍒🍉🍑🍍🥭🍌🍎🍦🍩🍫🍭🧋☕🍕🍔🍟🍣🍤🥐'],['Nature','🌸🌺🌻🌷🌼🍀🌈☀️🌙☁️🌊🌴🍁🍂🌵🌿🍄⛅'],['Fun & sport','⚽🏀🏸🎾🏓🎮🎨🎭🎬📸🎧🎸🎹🚀🛹🎳'],['Travel & SG','🇸🇬✈️🚗🚌🚲🏖️🏝️🎡🏠🎓💼📚🗺️🧳'],['Hands','👍👏🙌✌️🤞👌🙏💪👋🤙']].map(([n,t])=>[n,[...new Intl.Segmenter().segment(t)].map(x=>x.segment)]);
+// EMOJI_SVG lives in src/emoji.js (about 330 KB) and is loaded the first time stickers or an emoji design are needed.
+const _emc={};const emoSrc=e=>{const E=window.EMOJI_SVG;if(!E){needEmoji();return null}return _emc[e]||(_emc[e]=E[e]?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(E[e]):null)};
+const EMOJI_FONT='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+const EL=[
+ ['star','Star','<path d="M50 6l13 29 31 3-24 21 7 31-27-16-27 16 7-31L6 38l31-3z" fill="C"/>'],
+ ['heart','Heart','<path d="M50 88S10 62 10 34a20 20 0 0 1 40-6 20 20 0 0 1 40 6c0 28-40 54-40 54z" fill="C"/>'],
+ ['snow','Snowflake','<g stroke="C" stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 8v84M14 29l72 42M14 71l72-42"/><path d="M40 14l10 10 10-10M40 86l10-10 10 10M17 42l14-3-4-13M83 58l-14 3 4 13M17 58l14 3-4 13M83 42l-14-3 4-13"/></g>'],
+ ['tree','Christmas tree','<path d="M50 6L26 38h12L18 64h16L12 86h76L66 64h16L62 38h12z" fill="C"/><rect x="43" y="86" width="14" height="10" fill="#8d5a3b"/><circle cx="50" cy="8" r="5" fill="#f5c542"/>'],
+ ['gift','Gift','<rect x="12" y="38" width="76" height="52" rx="4" fill="C"/><rect x="8" y="28" width="84" height="16" rx="3" fill="C"/><rect x="45" y="28" width="10" height="62" fill="#fff" opacity=".85"/><path d="M50 28c-8-14-26-16-24-4 2 8 24 4 24 4zm0 0c8-14 26-16 24-4-2 8-24 4-24 4z" fill="none" stroke="C" stroke-width="6"/>'],
+ ['bauble','Bauble','<circle cx="50" cy="58" r="34" fill="C"/><rect x="42" y="14" width="16" height="12" rx="2" fill="#d4a017"/><path d="M26 52q24 14 48 0" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/><circle cx="38" cy="44" r="6" fill="#fff" opacity=".45"/>'],
+ ['cane','Candy cane','<path d="M60 92V34a16 16 0 0 0-32 0" fill="none" stroke="C" stroke-width="14" stroke-linecap="round"/><path d="M60 92V34a16 16 0 0 0-32 0" fill="none" stroke="#fff" stroke-width="14" stroke-dasharray="7 9" stroke-linecap="butt" opacity=".9"/>'],
+ ['holly','Holly','<path d="M48 52C34 28 14 30 8 40c8 0 10 6 6 12 8-2 12 4 10 10 10-6 18-4 24-10zM52 52c14-24 34-22 40-12-8 0-10 6-6 12-8-2-12 4-10 10-10-6-18-4-24-10z" fill="C"/><circle cx="44" cy="58" r="8" fill="#e2432f"/><circle cx="56" cy="58" r="8" fill="#e2432f"/><circle cx="50" cy="68" r="8" fill="#c0392b"/>'],
+ ['lantern','Lantern','<rect x="38" y="6" width="24" height="10" rx="2" fill="#d4a017"/><ellipse cx="50" cy="50" rx="36" ry="34" fill="C"/><path d="M50 16v68M30 22q-10 28 0 56M70 22q10 28 0 56" stroke="#d4a017" stroke-width="3" fill="none"/><rect x="38" y="82" width="24" height="8" rx="2" fill="#d4a017"/><path d="M50 90v8" stroke="#d4a017" stroke-width="4"/>'],
+ ['orange','Mandarin','<circle cx="50" cy="56" r="36" fill="C"/><path d="M50 22c4-10 16-14 26-10-6 10-16 12-26 10z" fill="#2e7d32"/><circle cx="38" cy="46" r="6" fill="#fff" opacity=".35"/>'],
+ ['cracker','Firecracker','<rect x="34" y="26" width="32" height="64" rx="5" fill="C"/><rect x="34" y="40" width="32" height="6" fill="#d4a017"/><rect x="34" y="70" width="32" height="6" fill="#d4a017"/><path d="M50 26q0-12 12-16" stroke="#555" stroke-width="3" fill="none"/><path d="M64 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#f5c542"/>'],
+ ['fu','Fu (blessing)','<rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)" fill="C"/><text x="50" y="64" font-size="40" text-anchor="middle" fill="#d4a017" font-weight="700">福</text>'],
+ ['cloud','Lucky cloud','<path d="M22 70a16 16 0 0 1 4-31 22 22 0 0 1 42-6 18 18 0 0 1 12 37z" fill="C"/><path d="M34 58q8-10 16 0t16 0" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>'],
+ ['balloon','Balloon','<ellipse cx="50" cy="40" rx="28" ry="34" fill="C"/><path d="M46 74h8l-4 6z" fill="C"/><path d="M50 80q-8 8 0 16" stroke="#555" stroke-width="2" fill="none"/><ellipse cx="40" cy="28" rx="6" ry="9" fill="#fff" opacity=".4"/>'],
+ ['sparkle','Sparkle','<path d="M50 4q6 40 46 46-40 6-46 46-6-40-46-46 40-6 46-46z" fill="C"/>'],
+ ['flower','Flower','<g fill="C"><circle cx="50" cy="26" r="17"/><circle cx="73" cy="43" r="17"/><circle cx="64" cy="70" r="17"/><circle cx="36" cy="70" r="17"/><circle cx="27" cy="43" r="17"/></g><circle cx="50" cy="50" r="13" fill="#f5c542"/>'],
+ ['crown','Crown','<path d="M10 74L16 26l20 22 14-32 14 32 20-22 6 48z" fill="C"/><rect x="10" y="76" width="80" height="12" rx="3" fill="C"/><circle cx="50" cy="56" r="6" fill="#fff" opacity=".7"/>'],
+ ['note','Music note','<path d="M40 74V20l44-10v54" fill="none" stroke="C" stroke-width="8"/><ellipse cx="30" cy="76" rx="14" ry="11" fill="C"/><ellipse cx="74" cy="66" rx="14" ry="11" fill="C"/>'],
+ ['paw','Paw','<g fill="C"><ellipse cx="50" cy="66" rx="22" ry="18"/><ellipse cx="24" cy="42" rx="9" ry="12"/><ellipse cx="40" cy="26" rx="9" ry="12"/><ellipse cx="60" cy="26" rx="9" ry="12"/><ellipse cx="76" cy="42" rx="9" ry="12"/></g>'],
+ ['confetti','Confetti','<g fill="C"><rect x="12" y="14" width="10" height="5" transform="rotate(30 17 16)"/><circle cx="48" cy="12" r="4"/><rect x="74" y="20" width="12" height="5" transform="rotate(-25 80 22)"/><circle cx="28" cy="46" r="4"/><rect x="58" y="44" width="11" height="5" transform="rotate(50 63 46)"/><circle cx="84" cy="58" r="4"/><rect x="18" y="76" width="12" height="5" transform="rotate(-40 24 78)"/><circle cx="52" cy="80" r="4"/><rect x="72" y="84" width="10" height="5" transform="rotate(20 77 86)"/></g>'],
+];
+const elSrc=(id,c)=>{const e=EL.find(x=>x[0]===id);return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">${e[2].replace(/"C"/g,'"'+c+'"')}</svg>`)};
+const blankDesign=()=>({layout:'none',pos:'bottom',thick:.08,bh:.24,color:'#c0392b',img:null,items:[],strokes:[]});
+function designFor(ev){if(!ev||ev.banner===false)return null;if(!ev.design&&ev.frame){ev.design={...blankDesign(),layout:'banner',color:ev.color||'#3f8496',items:[{id:'t1',kind:'text',text:ev.frame,font:'Figtree',color:'#ffffff',x:.5,y:.9,size:.085,rot:0}]}}return ev.design||null}
+function itemSrc(it){return it.kind==='el'?elSrc(it.ref,it.color):it.ref}
+function renderDesign(ctx,sp,d,cx,cy,s){if(!d)return;if(!designReady(d)){const k='d'+JSON.stringify(designAssets(d));if(!_ld[k])_ld[k]=ensureDesignAssets(d).then(()=>hooks.forEach(f=>{try{f()}catch(e){}}))}const P=sp.print*s,F=sp.face*s,fx=cx-F/2,fy=cy-F/2;
+ ctx.save();ctx.beginPath();shapePath(ctx,sp,sp.print,cx,cy,s);ctx.clip();
+ if(d.img){const im=getImg(d.img);if(im){const k=F*1.06,r=Math.max(k/im.naturalWidth,k/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;ctx.drawImage(im,cx-w/2,cy-h/2,w,h)}}
+ if(d.layout==='border'){const inner=sp.face*(1-2*d.thick);ctx.beginPath();shapePath(ctx,sp,sp.print,cx,cy,s);shapePath(ctx,sp,inner,cx,cy,s);ctx.fillStyle=d.color;ctx.fill('evenodd');
+  ctx.beginPath();shapePath(ctx,sp,inner,cx,cy,s);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=F*.008;ctx.stroke()}
+ if(d.layout==='banner'){const h=d.bh*F,bot=d.pos!=='top',y0=bot?cy+F/2-h:cy-P/2,y1=bot?cy+P/2:cy-F/2+h;ctx.fillStyle=d.color;ctx.fillRect(cx-P/2,y0,P,y1-y0);
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(cx-P/2,bot?y0:y1-F*.008,P,F*.008)}
+ ctx.lineCap='round';ctx.lineJoin='round';(d.strokes||[]).forEach(k=>{if(k.pts.length<1)return;ctx.strokeStyle=k.color;ctx.lineWidth=k.size*F;ctx.beginPath();k.pts.forEach(([x,y],i)=>i?ctx.lineTo(fx+x*F,fy+y*F):ctx.moveTo(fx+x*F,fy+y*F));if(k.pts.length===1)ctx.lineTo(fx+k.pts[0][0]*F+.1,fy+k.pts[0][1]*F);ctx.stroke()});
+ (d.items||[]).forEach(it=>{ctx.save();ctx.translate(fx+it.x*F,fy+it.y*F);ctx.rotate((it.rot||0)*Math.PI/180);
+  if(it.kind==='text'){const f=FONTS.find(x=>x[0]===it.font)||FONTS[0];ctx.font=`${f[1]} ${it.size*F}px "${f[0]}",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+   const lines=String(it.text||'').split('\n'),lh=it.size*F*1.15,w=Math.max(1,...lines.map(l=>ctx.measureText(l).width));it._w=w/F;it._h=lh*lines.length/F;
+   ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=it.size*F*.12;ctx.fillStyle=it.color;lines.forEach((l,i)=>ctx.fillText(l,0,(i-(lines.length-1)/2)*lh))}
+  else if(it.kind==='emoji'){const z=it.w*F,src=emoSrc(it.ref),im=src&&getImg(src);it._w=it.w;it._h=it.w;if(im)ctx.drawImage(im,-z/2,-z/2,z,z);else if(!src){ctx.font=`${z}px ${EMOJI_FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.ref,0,z*.06)}}
+  else{const im=getImg(itemSrc(it)),w=it.w*F,ar=im?im.naturalHeight/im.naturalWidth:1,h=w*ar;it._w=it.w;it._h=it.w*ar;if(im)ctx.drawImage(im,-w/2,-h/2,w,h)}
+  ctx.restore()});ctx.restore()}
+function sampleBg(ctx,W){const gr=ctx.createLinearGradient(0,0,0,W);gr.addColorStop(0,'#cfe6ee');gr.addColorStop(1,'#f4e9dc');ctx.fillStyle=gr;ctx.fillRect(0,0,W,W);
+ ctx.fillStyle='#b9cdd3';ctx.beginPath();ctx.ellipse(W/2,W*.98,W*.34,W*.26,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e8c4a6';ctx.beginPath();ctx.arc(W/2,W*.47,W*.15,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#4a3a30';ctx.beginPath();ctx.arc(W/2,W*.42,W*.155,Math.PI,0);ctx.fill()}
+function removeBg(src,tol,mode,cb){const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k),c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d');x.drawImage(im,0,0,W,H);const D=x.getImageData(0,0,W,H),a=D.data;
+ const dist=(i,r,g,b)=>Math.sqrt((a[i]-r)**2+(a[i+1]-g)**2+(a[i+2]-b)**2);
+ if(mode==='white'){for(let i=0;i<a.length;i+=4){const d=dist(i,255,255,255);if(d<tol)a[i+3]=Math.min(a[i+3],Math.round(255*Math.max(0,(d-tol*.6)/(tol*.4))))}}
+ else{const cs=[0,W-1,(H-1)*W,(H-1)*W+W-1].map(p=>p*4);const ref=[0,1,2].map(j=>cs.reduce((s,p)=>s+a[p+j],0)/4);
+  const seen=new Uint8Array(W*H),q=[];for(let i=0;i<W;i++){q.push(i,(H-1)*W+i)}for(let j=0;j<H;j++){q.push(j*W,j*W+W-1)}
+  while(q.length){const p=q.pop();if(seen[p])continue;seen[p]=1;const d=dist(p*4,...ref);if(d>=tol)continue;a[p*4+3]=Math.round(255*Math.max(0,(d-tol*.6)/(tol*.4)));
+   const xx=p%W,yy=(p/W)|0;if(xx>0)q.push(p-1);if(xx<W-1)q.push(p+1);if(yy>0)q.push(p-W);if(yy<H-1)q.push(p+W)}}
+ x.putImageData(D,0,0);cb(c.toDataURL('image/png'))};im.src=src}
+function readFile(f,cb){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(f)}
+
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return [f(5),f(3),f(1)]}
+const rgb2hex=([r,g,b])=>'#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+function hex2hsv(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn;let h=0;if(dd){h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h=(h*60+360)%360}return [h,mx?dd/mx:0,mx]}
+let DZ=null;
+function openDesigner({design,specKey,lockSpec,bg,title,onSave,saveLabel}){if(!window.EMOJI_SVG||!_ld.fonts){toast('Opening the designer…','spark');Promise.all([needEmoji(),needFonts()]).then(()=>openDesigner({design,specKey,lockSpec,bg,title,onSave,saveLabel})).catch(()=>toast('The designer could not load. Check your connection.','x'));return}
+ const d=JSON.parse(JSON.stringify(design||blankDesign()));let hsv=hex2hsv(design&&design.color||'#c0392b'),cmode='sw',curFont='Figtree',cat='Christmas',spk=specKey||'r70',sel=null,tab='layout',drawMode=false,brush=.02,col=d.color,drag=null;const hist=[];
+ const root=$('#dz');root.classList.add('on');
+ root.innerHTML=`<div class="dzin"><div class="dzhead"><div style="flex:1"><span class="kicker">Frame designer</span><h2>${esc(title)}</h2></div>${lockSpec?'':`<label class="fld" style="flex:none;min-width:170px">Preview on<select id="dzSpec">${Object.entries(SPECS).map(([k,v])=>`<option value="${k}"${k===spk?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`}<button class="btn ghost" id="dzCancel">Cancel</button><button class="btn p" id="dzSave">${I('check')}${esc(saveLabel||'Save frame')}</button></div>
+ <div class="dzbody"><nav class="dzrail" aria-label="Design tools">${[['layout','Layout','layout'],['colour','Colours','palette'],['text','Text','type'],['stickers','Stickers','smile'],['draw','Draw','pen'],['logo','Logo','tag'],['image','Border image','image']].map(([k,v,ic])=>`<button data-t="${k}">${I(ic)}<span>${v}</span></button>`).join('')}</nav>
+ <div class="dzstage"><div class="dzc"><canvas id="dzc"></canvas></div><p class="tip" id="dzTip"></p><div id="dzSel"></div></div>
+ <div id="dzPanel" class="dzpanel"></div></div></div>`;
+ const cv=$('#dzc'),D=480;cv.width=cv.height=D*(window.devicePixelRatio>1?2:1);
+ const sp=()=>SPECS[spk],S_=()=>D/sp().print,F=()=>sp().face*S_(),fx=()=>D/2-F()/2;
+ function redraw(){if(!root.classList.contains('on'))return;const x=cv.getContext('2d'),k=cv.width/D;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,D,D);
+  if(bg)bg(x,D,sp());else sampleBg(x,D);renderDesign(x,sp(),d,D/2,D/2,S_());
+  x.beginPath();x.rect(0,0,D,D);shapePath(x,sp(),sp().print,D/2,D/2,S_());x.fillStyle='rgba(18,24,26,.84)';x.fill('evenodd');
+  if(sp().face<sp().print){x.beginPath();shapePath(x,sp(),sp().print,D/2,D/2,S_());shapePath(x,sp(),sp().face,D/2,D/2,S_());x.fillStyle='rgba(255,255,255,.28)';x.fill('evenodd')}
+  x.beginPath();shapePath(x,sp(),sp().safe,D/2,D/2,S_());x.setLineDash([6,5]);x.lineWidth=1.5;x.strokeStyle='#FFA124';x.stroke();x.setLineDash([]);
+  if(sel){const f=F(),w=(sel._w||.2)*f,h=(sel._h||.2)*f;x.save();x.translate(fx()+sel.x*f,fx()+sel.y*f);x.rotate((sel.rot||0)*Math.PI/180);x.strokeStyle='#2f80ed';x.lineWidth=1.5;x.setLineDash([5,4]);x.strokeRect(-w/2-6,-h/2-6,w+12,h+12);x.setLineDash([]);
+   x.beginPath();x.moveTo(0,-h/2-6);x.lineTo(0,-h/2-26);x.stroke();x.fillStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(0,-h/2-34,10,0,Math.PI*2);x.fill();x.stroke();x.beginPath();x.arc(0,-h/2-34,4.5,-2.6,1.4);x.stroke();
+   x.fillStyle='#2f80ed';x.beginPath();x.arc(w/2+6,h/2+6,10,0,Math.PI*2);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(w/2+2,h/2+2);x.lineTo(w/2+10,h/2+10);x.stroke();x.restore()}}
+ hooks.add(redraw);
+ const P=e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*D/r.width,py=(e.clientY-r.top)*D/r.height;return {px,py,nx:(px-fx())/F(),ny:(py-fx())/F()}};
+ const loc=(it,px,py)=>{const f=F(),cx=fx()+it.x*f,cy=fx()+it.y*f,a=-(it.rot||0)*Math.PI/180,dx=px-cx,dy=py-cy;return [dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a),cx,cy]};
+ const hit=(px,py)=>{for(let i=d.items.length-1;i>=0;i--){const it=d.items[i],f=F(),w=(it._w||.2)*f,h=(it._h||.2)*f,[lx,ly]=loc(it,px,py);if(Math.abs(lx)<=w/2+10&&Math.abs(ly)<=h/2+10)return it}return null};
+ const pts=new Map(),ang=(a,b)=>Math.atan2(b.py-a.py,b.px-a.px)*180/Math.PI,snap=r=>{r=((r+540)%360)-180;for(const s of [-180,-90,-45,0,45,90,180])if(Math.abs(r-s)<4)return s;return r};
+ const clampSize=(it,v)=>it.kind==='text'?Math.max(.02,Math.min(.5,v)):Math.max(.03,Math.min(1.4,v));
+ const startGesture=()=>{const [a,b]=[...pts.values()],base={d0:Math.max(1,Math.hypot(a.px-b.px,a.py-b.py)),a0:ang(a,b),mx:(a.nx+b.nx)/2,my:(a.ny+b.ny)/2};
+  if(sel)drag={mode:'gesture',t:'item',...base,w0:sel.w,s0:sel.size,r0:sel.rot||0,x0:sel.x,y0:sel.y};else if(d.layout==='banner'||d.layout==='border')drag={mode:'gesture',t:'frame',...base,bh0:d.bh,th0:d.thick};else drag={mode:'none'}};
+ cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=P(e);pts.set(e.pointerId,p);
+  if(pts.size===2){if(drawMode&&drag&&drag.mode==='draw'){const k=d.strokes[d.strokes.length-1];if(k&&k.pts.length<6)d.strokes.pop()}if(!sel&&drag&&drag.mode==='tap'&&drag.hit)sel=drag.hit;startGesture();renderSel();redraw();return}
+  if(pts.size>2)return;
+  if(drawMode){d.strokes.push({color:col,size:brush,pts:[[p.nx,p.ny]]});hist.push('stroke');drag={mode:'draw'};redraw();return}
+  if(sel){const f=F(),w=(sel._w||.2)*f,h=(sel._h||.2)*f,[lx,ly,cx,cy]=loc(sel,p.px,p.py);
+   if(Math.hypot(lx,ly+h/2+34)<18){drag={mode:'rotate',cx,cy,a0:Math.atan2(p.py-cy,p.px-cx)*180/Math.PI,r0:sel.rot||0};return}
+   if(Math.hypot(lx-(w/2+6),ly-(h/2+6))<20){drag={mode:'scale',cx,cy,d0:Math.max(1,Math.hypot(p.px-cx,p.py-cy)),w0:sel.w,s0:sel.size};return}}
+  const h=hit(p.px,p.py);if(h){sel=h;drag={mode:'move',ox:p.nx-sel.x,oy:p.ny-sel.y};buzz&&buzz(6)}else drag={mode:'tap',px:p.px,py:p.py};renderSel();redraw()};
+ cv.onpointermove=e=>{if(!drag||!pts.has(e.pointerId))return;const p=P(e);pts.set(e.pointerId,p);
+  if(drag.mode==='draw'){d.strokes[d.strokes.length-1].pts.push([p.nx,p.ny])}
+  else if(drag.mode==='tap'){if(Math.hypot(p.px-drag.px,p.py-drag.py)>6)drag.mode='none'}
+  else if(drag.mode==='move'&&sel){sel.x=p.nx-drag.ox;sel.y=p.ny-drag.oy}
+  else if(drag.mode==='scale'&&sel){const r=Math.hypot(p.px-drag.cx,p.py-drag.cy)/drag.d0;if(sel.kind==='text')sel.size=clampSize(sel,drag.s0*r);else sel.w=clampSize(sel,drag.w0*r);syncSel()}
+  else if(drag.mode==='rotate'&&sel){sel.rot=snap(drag.r0+Math.atan2(p.py-drag.cy,p.px-drag.cx)*180/Math.PI-drag.a0);syncSel()}
+  else if(drag.mode==='gesture'&&pts.size===2){const [a,b]=[...pts.values()],r=Math.hypot(a.px-b.px,a.py-b.py)/drag.d0,da=ang(a,b)-drag.a0;
+   if(drag.t==='item'&&sel){if(sel.kind==='text')sel.size=clampSize(sel,drag.s0*r);else sel.w=clampSize(sel,drag.w0*r);sel.rot=snap(drag.r0+da);sel.x=drag.x0+(a.nx+b.nx)/2-drag.mx;sel.y=drag.y0+(a.ny+b.ny)/2-drag.my;syncSel()}
+   else if(drag.t==='frame'){if(d.layout==='banner')d.bh=Math.max(.12,Math.min(.5,drag.bh0*r));else d.thick=Math.max(.03,Math.min(.2,drag.th0*r));const sl=$('#dzBh')||$('#dzTh');if(sl)sl.value=d.layout==='banner'?d.bh:d.thick}}
+  redraw()};
+ cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);
+  if(drag&&drag.mode==='tap'&&!pts.size&&e.type==='pointerup'){sel=null;renderSel();redraw()}
+  if(drag&&drag.mode==='gesture'&&pts.size===1&&sel){const q=[...pts.values()][0];drag={mode:'move',ox:q.nx-sel.x,oy:q.ny-sel.y}}else if(drag&&drag.mode==='gesture'&&pts.size===1)drag={mode:'none'};
+  if(!pts.size)drag=null};
+ cv.onwheel=e=>{if(!sel&&d.layout!=='banner')return;e.preventDefault();if(!sel){d.bh=Math.max(.12,Math.min(.5,d.bh*Math.exp(-e.deltaY*.004)));redraw();return}
+  if(e.shiftKey||e.altKey)sel.rot=snap((sel.rot||0)+e.deltaY*.25);else{const k=Math.exp(-e.deltaY*(e.ctrlKey?.012:.003));if(sel.kind==='text')sel.size=clampSize(sel,sel.size*k);else sel.w=clampSize(sel,sel.w*k)}syncSel();redraw()};
+ if(!root._nz){root._nz=1;['gesturestart','gesturechange'].forEach(t=>root.addEventListener(t,e=>e.preventDefault()))}
+ function add(it){it.id=Math.random().toString(36).slice(2,8);if(it.kind==='emoji'||it.kind==='el'){it.x+=(Math.random()-.5)*.5;it.y+=Math.random()*.1}it.rot=0;d.items.push(it);hist.push('item');sel=it;drawMode=false;renderSel();renderPanel();redraw()}
+ function syncSel(){const s=$('#dzSize'),r=$('#dzRot');if(s&&sel)s.value=sel.kind==='text'?sel.size:sel.w;if(r&&sel)r.value=Math.round(sel.rot||0)}
+ function renderSel(){const box=$('#dzSel');if(!sel){box.innerHTML='';return}
+  box.innerHTML=`<div class="selbar"><span class="chip">${sel.kind==='text'?'Text':sel.kind==='logo'?'Logo':sel.kind==='emoji'?'Emoji':'Sticker'}</span><label class="mini">${I('zoom')}<input type="range" id="dzSize" min="${sel.kind==='text'?.02:.04}" max="${sel.kind==='text'?.4:1.2}" step="0.005" value="${sel.kind==='text'?sel.size:sel.w}" aria-label="Size"></label><label class="mini">${I('rotate')}<input type="range" id="dzRot" min="-180" max="180" step="1" value="${sel.rot||0}" aria-label="Rotate"></label>
+  <button class="ibtn" id="dzFront" title="Bring to front" aria-label="Bring to front">${I('layers')}</button><button class="ibtn" id="dzDup" title="Duplicate" aria-label="Duplicate">${I('copy')}</button><button class="ibtn danger" id="dzDel" title="Delete" aria-label="Delete">${I('trash')}</button></div>`;
+  $('#dzSize').oninput=e=>{if(sel.kind==='text')sel.size=+e.target.value;else sel.w=+e.target.value;redraw()};$('#dzRot').oninput=e=>{sel.rot=+e.target.value;redraw()};
+  $('#dzFront').onclick=()=>{d.items=d.items.filter(i=>i!==sel).concat(sel);redraw()};
+  $('#dzDup').onclick=()=>{const c=JSON.parse(JSON.stringify(sel));c.x+=.06;c.y+=.06;add(c)};
+  $('#dzDel').onclick=()=>{d.items=d.items.filter(i=>i!==sel);sel=null;renderSel();renderPanel();redraw()}}
+ function renderPanel(){$$('.dzrail [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const pn=$('#dzPanel');$('#dzTip').textContent=drawMode?'Draw mode: drag on the keepsake to draw. Switch it off to move items.':(matchMedia('(pointer:coarse)').matches?'Tap to select · drag to move · two fingers: pinch to resize, twist to rotate'+(d.layout==='banner'?' · pinch the banner to make it taller or shorter':''):'Click to select · drag to move · drag the corner handle to resize, the top handle to rotate · scroll to resize, Shift+scroll to rotate');
+  if(tab==='layout'){pn.innerHTML=`<h3>Frame style</h3><div class="seg">${[['none','None'],['border','Full border'],['banner','Banner']].map(([k,v])=>`<button class="btn" data-l="${k}" aria-pressed="${d.layout===k}">${v}</button>`).join('')}</div>
+   ${d.layout==='banner'?`<h3 style="margin-top:14px">Banner position</h3><div class="seg">${[['top','Top'],['bottom','Bottom']].map(([k,v])=>`<button class="btn" data-pos="${k}" aria-pressed="${d.pos===k}">${v}</button>`).join('')}</div><label style="margin-top:12px">Banner height<input type="range" id="dzBh" min=".12" max=".5" step=".01" value="${d.bh}"></label>`:''}
+   ${d.layout==='border'?`<label style="margin-top:12px">Border thickness<input type="range" id="dzTh" min=".03" max=".2" step=".005" value="${d.thick}"></label>`:''}
+   <p class="mut" style="margin-top:12px">Faces stay inside the orange line, so keep text and stickers near the edge.</p>`;
+   $$('[data-l]').forEach(b=>b.onclick=()=>{d.layout=b.dataset.l;if(d.layout==='banner'&&!d.items.some(i=>i.kind==='text'))add({kind:'text',text:'Your text here',font:'Figtree',color:'#ffffff',x:.5,y:d.pos==='top'?.1:.9,size:.08});renderPanel();redraw()});
+   $$('[data-pos]').forEach(b=>b.onclick=()=>{const old=d.pos;d.pos=b.dataset.pos;if(old!==d.pos)d.items.forEach(i=>{if(i.kind==='text'&&(old==='bottom'?i.y>.7:i.y<.3))i.y=1-i.y});renderPanel();redraw()});
+   const bh=$('#dzBh');if(bh)bh.oninput=e=>{d.bh=+e.target.value;redraw()};const th=$('#dzTh');if(th)th.oninput=e=>{d.thick=+e.target.value;redraw()}}
+  if(tab==='colour'){const target=sel?(sel.kind==='logo'||sel.kind==='emoji'?'drawing colour':'selected '+(sel.kind==='text'?'text':'sticker')):'border and banner';
+   pn.innerHTML=`<h3>Colours</h3><p class="mut" style="margin:0 0 12px">Painting: <b>${target}</b>. Also sets your drawing colour.</p>
+   <div class="seg"><button data-cm="sw" aria-pressed="${cmode==='sw'}">${I('grid')}Swatches</button><button data-cm="wh" aria-pressed="${cmode==='wh'}">${I('palette')}Colour wheel</button></div>
+   ${cmode==='sw'?`<div class="sw" style="margin-top:14px">${SW.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${c.toLowerCase()===col.toLowerCase()}"></button>`).join('')}</div>`
+   :`<div class="wheel"><canvas id="whc" width="440" height="440" aria-label="Colour wheel"></canvas><span class="knob" id="knob"></span></div><label class="fld">Brightness<input type="range" id="whv" min="0" max="1" step="0.01" value="${hsv[2]}" class="bright"></label>`}
+   <div class="hexrow"><span class="hexsw" id="hexsw" style="background:${col}"></span><label class="fld" style="flex:1;margin:0">Hex code<input id="hex" value="${col.toUpperCase()}" maxlength="7" spellcheck="false" autocomplete="off"></label><button class="btn" id="hexGo">Apply</button></div><p class="err" id="hexErr" style="min-height:0"></p>`;
+   const paint=(c,full)=>{col=c;hsv=hex2hsv(c);if(sel){if(sel.kind!=='logo'&&sel.kind!=='emoji')sel.color=c}else d.color=c;if(full)renderPanel();else{$('#hexsw').style.background=c;const hx=$('#hex');if(document.activeElement!==hx)hx.value=c.toUpperCase();$('#hexErr').textContent=''}redraw()};
+   $$('[data-cm]').forEach(b=>b.onclick=()=>{cmode=b.dataset.cm;renderPanel()});
+   $$('[data-c]').forEach(b=>b.onclick=()=>paint(b.dataset.c,true));
+   const tryHex=v=>{v=v.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{3}$/.test(v))v='#'+[...v.slice(1)].map(x=>x+x).join('');if(/^#[0-9a-fA-F]{6}$/.test(v)){paint(v.toLowerCase(),cmode==='sw');if(cmode==='wh')placeKnob();return true}return false};
+   $('#hex').oninput=e=>{const v=e.target.value.trim();$('#hexsw').style.background=/^#?[0-9a-fA-F]{6}$/.test(v)?(v[0]==='#'?v:'#'+v):$('#hexsw').style.background;if(/^#?[0-9a-fA-F]{6}$/.test(v))tryHex(v)};
+   $('#hex').onkeydown=e=>{if(e.key==='Enter'&&!tryHex(e.target.value))$('#hexErr').textContent='Use 6 characters, e.g. #3F8496'};
+   $('#hexGo').onclick=()=>{if(!tryHex($('#hex').value))$('#hexErr').textContent='Use 6 characters, e.g. #3F8496'};
+   if(cmode==='wh'){const wc=$('#whc'),W=wc.width,R=W/2;
+    const paintWheel=()=>{const x=wc.getContext('2d'),img=x.createImageData(W,W),a=img.data;for(let yy=0;yy<W;yy++)for(let xx=0;xx<W;xx++){const dx=xx-R,dy=yy-R,r=Math.hypot(dx,dy);if(r>R)continue;const h=(Math.atan2(dy,dx)*180/Math.PI+360)%360,[rr,gg,bb]=hsv2rgb(h,r/R,hsv[2]),p=(yy*W+xx)*4;a[p]=rr;a[p+1]=gg;a[p+2]=bb;a[p+3]=r>R-1.5?Math.round(255*(R-r)/1.5):255}x.putImageData(img,0,0)};
+    window.placeKnob=()=>{const k=$('#knob');if(!k)return;const ang=hsv[0]*Math.PI/180,r=hsv[1]*50;k.style.left=(50+Math.cos(ang)*r)+'%';k.style.top=(50+Math.sin(ang)*r)+'%';k.style.background=col};
+    paintWheel();placeKnob();
+    const pick=e=>{const b=wc.getBoundingClientRect(),dx=(e.clientX-b.left)/b.width*2-1,dy=(e.clientY-b.top)/b.height*2-1;hsv[0]=(Math.atan2(dy,dx)*180/Math.PI+360)%360;hsv[1]=Math.min(1,Math.hypot(dx,dy));if(hsv[2]<.15)hsv[2]=1,$('#whv').value=1,paintWheel();const c=rgb2hex(hsv2rgb(...hsv));const keep=[...hsv];paint(c,false);hsv=keep;placeKnob()};
+    let dn=false;wc.onpointerdown=e=>{dn=true;wc.setPointerCapture(e.pointerId);pick(e)};wc.onpointermove=e=>{if(dn)pick(e)};wc.onpointerup=wc.onpointercancel=()=>dn=false;
+    $('#whv').oninput=e=>{hsv[2]=+e.target.value;paintWheel();const keep=[...hsv];paint(rgb2hex(hsv2rgb(...hsv)),false);hsv=keep;placeKnob()}}
+  }
+  if(tab==='text'){const t=sel&&sel.kind==='text'?sel:null;pn.innerHTML=`<h3>${t?'Edit text':'Add text'}</h3><label>Text<textarea id="dzTx" rows="2" maxlength="60">${esc(t?t.text:'')}</textarea></label>
+   <p class="mut" style="margin:10px 0 6px">Font (${FONTS.length} styles)</p><div class="fonts">${FONTS.map(f=>`<button data-f="${f[0]}" aria-pressed="${(t?t.font:curFont)===f[0]}" style="font-family:'${f[0]}',sans-serif;font-weight:${f[1]}">${f[0].includes('SC')||f[0].includes('ZCOOL')?'新年快乐':'Merry'}<small>${f[0]}</small></button>`).join('')}</div>
+   ${t?'<p class="mut">Changes show live. Use Colours to recolour it.</p>':'<button class="btn p" id="dzAddT" style="margin-top:10px;width:100%">Add text</button>'}`;
+   $$('[data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f;curFont=f;if(t)t.font=f;document.fonts&&document.fonts.load(`20px "${f}"`,'Merry新年').then(redraw);renderPanel();redraw()});
+   if(t){$('#dzTx').oninput=e=>{t.text=e.target.value;redraw()}}
+   else $('#dzAddT').onclick=()=>{const tx=$('#dzTx').value.trim()||'Your text';const fo=curFont;add({kind:'text',text:tx,font:fo,color:d.layout==='banner'?'#ffffff':col,x:.5,y:d.layout==='banner'?(d.pos==='top'?d.bh/2:1-d.bh/2):.88,size:.08});document.fonts&&document.fonts.load(`20px "${fo}"`).then(redraw)}}
+  if(tab==='stickers'){const total=EMO.reduce((n,c)=>n+c[1].length,0)+EL.length;pn.innerHTML=`<h3>Stickers & emoji <span class="mut">· ${total} to choose from</span></h3><div class="cats">${['Shapes',...EMO.map(c=>c[0])].map(c=>`<button class="btn sm" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>
+   ${cat==='Shapes'?`<p class="mut">Shapes take the colour you pick in Colours.</p><div class="els">${EL.map(e=>`<button data-el="${e[0]}" title="${e[1]}" aria-label="${e[1]}"><img src="${elSrc(e[0],col==='#ffffff'?'#3f8496':col)}" alt=""></button>`).join('')}</div>`:`<div class="emos">${EMO.find(c=>c[0]===cat)[1].map(e=>`<button data-em="${e}" aria-label="${e}"><img src="${emoSrc(e)}" alt="" loading="lazy"></button>`).join('')}</div><p class="mut" style="font-size:12px;margin-top:10px">Emoji graphics: Twemoji, CC BY 4.0</p>`}`;
+   $$('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderPanel()});
+   $$('[data-el]').forEach(b=>b.onclick=()=>add({kind:'el',ref:b.dataset.el,color:col,x:.5,y:.2,w:.2}));
+   $$('[data-em]').forEach(b=>b.onclick=()=>add({kind:'emoji',ref:b.dataset.em,x:.5,y:.2,w:.16}))}
+  if(tab==='draw'){pn.innerHTML=`<h3>Draw</h3><button class="btn ${drawMode?'p':''}" id="dzDm" style="width:100%">${I('pen')}${drawMode?'Drawing is on (tap to stop)':'Start drawing'}</button>
+   <label style="margin-top:10px">Brush size<input type="range" id="dzBr" min=".005" max=".06" step=".001" value="${brush}"></label><p class="mut">Brush colour: <span style="display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;background:${col};border:1px solid var(--line)"></span> (change in Colours)</p>
+   <div class="row"><button class="btn" id="dzUndo">Undo last line</button><button class="btn" id="dzClr">Clear drawing</button></div>`;
+   $('#dzDm').onclick=()=>{drawMode=!drawMode;sel=null;renderSel();renderPanel();redraw()};$('#dzBr').oninput=e=>brush=+e.target.value;
+   $('#dzUndo').onclick=()=>{d.strokes.pop();redraw()};$('#dzClr').onclick=()=>{d.strokes=[];redraw()}}
+  if(tab==='logo'){const l=sel&&sel.kind==='logo'?sel:null;pn.innerHTML=`<h3>Logo</h3><label class="drop sm">${I('upload')}<b>Upload a logo</b><span>PNG or JPG</span><input type="file" accept="image/*" id="dzLogo"></label>
+   ${l?`<h3 style="margin-top:14px">Remove background</h3><p class="mut">Works best on logos with a plain background.</p><label>Strength<input type="range" id="dzTol" min="15" max="160" value="${l.tol||60}"></label><div class="row"><button class="btn p" id="dzRb">Remove background</button><button class="btn" id="dzRs">Restore original</button></div>`:'<p class="mut" style="margin-top:10px">After uploading, drag it into place and resize with the handle.</p>'}`;
+   $('#dzLogo').onchange=e=>readFile(e.target.files[0],u=>add({kind:'logo',ref:u,orig:u,x:.5,y:.15,w:.3}));
+   if(l){$('#dzTol').oninput=e=>l.tol=+e.target.value;$('#dzRb').onclick=()=>removeBg(l.orig,l.tol||60,'edges',u=>{l.ref=u;redraw();toast('Background removed.')});$('#dzRs').onclick=()=>{l.ref=l.orig;redraw()}}}
+  if(tab==='image'){pn.innerHTML=`<h3>Border image</h3><p class="mut">Already have a Christmas or CNY frame? Upload it and it fills the front of the keepsake. A PNG with a see-through centre works best.</p>
+   <label class="drop sm">${I('upload')}<b>Upload border image</b><span>PNG with a see-through centre works best</span><input type="file" accept="image/*" id="dzImg"></label>
+   ${d.img?`<div class="row" style="margin-top:10px"><button class="btn" id="dzWh">Make white areas see-through</button><button class="btn" id="dzImgX">Remove image</button></div>`:''}`;
+   $('#dzImg').onchange=e=>readFile(e.target.files[0],u=>{d.img=u;d.imgOrig=u;renderPanel();redraw()});
+   if(d.img){$('#dzWh').onclick=()=>removeBg(d.imgOrig||d.img,70,'white',u=>{d.img=u;redraw();toast('White areas are now see-through.')});$('#dzImgX').onclick=()=>{d.img=null;d.imgOrig=null;renderPanel();redraw()}}}
+ }
+ $$('.dzrail [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(tab!=='draw')drawMode=false;renderPanel();redraw()});
+ const sel2=$('#dzSpec');if(sel2)sel2.onchange=e=>{spk=e.target.value;redraw()};
+ const close=()=>{hooks.delete(redraw);root.classList.remove('on');root.innerHTML=''};
+ $('#dzCancel').onclick=close;$('#dzSave').onclick=()=>{d.items.forEach(i=>{delete i._w;delete i._h});onSave(d.layout==='none'&&!d.items.length&&!d.strokes.length&&!d.img?null:d);close()};
+ renderPanel();redraw();if(document.fonts)document.fonts.ready.then(redraw)}
+function thumb(cv,sp,d){const x=cv.getContext('2d'),W=cv.width,s=W/sp.print;x.clearRect(0,0,W,W);x.save();x.beginPath();shapePath(x,sp,sp.print,W/2,W/2,s);x.clip();sampleBg(x,W);x.restore();renderDesign(x,sp,d,W/2,W/2,s)}
+
+
+
+// ===== Snavvo public site =====
+let _u=0;const uid=()=>'a'+(++_u);
+// Illustrated "photos" inside the keepsakes, drawn in the brand's three colours only.
+function scene(i,id){i=i%6;
+ if(i===0)return `<rect width="100" height="100" fill="#FFA124"/><circle cx="66" cy="40" r="13" fill="#FFF8EF"/><rect y="56" width="100" height="20" fill="#142D78"/><path d="M0 62h100M0 69h100" stroke="#FFF8EF" stroke-opacity=".55" stroke-dasharray="6 5"/><rect y="76" width="100" height="24" fill="#FFEBD1"/><path d="M22 76c2-10 6-14 10-16-6 6-7 10-7 16z" fill="#142D78"/><rect x="25" y="62" width="2.5" height="15" fill="#142D78"/>`;
+ if(i===1)return `<rect width="100" height="100" fill="#FFEBD1"/><circle cx="76" cy="24" r="9" fill="#FFA124"/><path d="M-5 80L32 32l22 28 14-16 37 36z" fill="#4F6096"/><path d="M32 32l9 12-6-2-5 6-4-8z" fill="#FFF8EF"/><path d="M40 100L72 52l33 48z" fill="#142D78"/><rect y="86" width="100" height="14" fill="#FFA124"/>`;
+ if(i===2)return `<rect width="100" height="100" fill="#142D78"/><circle cx="76" cy="22" r="8" fill="#FFF8EF"/><g fill="#0B1942"><rect x="6" y="52" width="14" height="48"/><rect x="22" y="38" width="12" height="62"/><rect x="36" y="58" width="16" height="42"/><rect x="54" y="30" width="10" height="70"/><path d="M54 30l5-10 5 10z"/><rect x="66" y="48" width="14" height="52"/><rect x="82" y="60" width="16" height="40"/></g><g fill="#FFA124">${[[9,58],[13,66],[25,44],[28,54],[25,64],[40,64],[46,72],[57,40],[57,52],[60,64],[70,54],[74,64],[86,66],[92,74]].map(([x,y])=>`<rect x="${x}" y="${y}" width="3" height="3"/>`).join('')}</g>`;
+ if(i===3)return `<rect width="100" height="100" fill="#FFEBD1"/><circle cx="82" cy="18" r="22" fill="#FFF8EF"/><g><path d="M8 100c0-20 10-30 22-30s22 10 22 30z" fill="#FFA124"/><circle cx="30" cy="52" r="13" fill="#FFF8EF" stroke="#142D78" stroke-width="1.5"/><path d="M17 50c2-12 24-14 26 0-6-6-18-6-26 0z" fill="#142D78"/></g><g><path d="M48 100c0-24 12-36 26-36s26 12 26 36z" fill="#142D78"/><circle cx="74" cy="44" r="15" fill="#FFF8EF" stroke="#142D78" stroke-width="1.5"/><path d="M59 42c2-16 28-16 30 0-4-8-24-8-30 0z" fill="#142D78"/></g><g><path d="M34 100c0-14 7-20 15-20s15 6 15 20z" fill="#4F6096"/><circle cx="49" cy="70" r="9" fill="#FFF8EF" stroke="#142D78" stroke-width="1.5"/></g>`;
+ if(i===4)return `<rect width="100" height="100" fill="#FFEBD1"/><ellipse cx="26" cy="40" rx="11" ry="20" fill="#FFA124" transform="rotate(-18 26 40)"/><ellipse cx="74" cy="40" rx="11" ry="20" fill="#FFA124" transform="rotate(18 74 40)"/><circle cx="50" cy="56" r="28" fill="#FFA124"/><ellipse cx="50" cy="68" rx="15" ry="11" fill="#FFF8EF"/><circle cx="40" cy="52" r="4" fill="#142D78"/><circle cx="60" cy="52" r="4" fill="#142D78"/><ellipse cx="50" cy="63" rx="5" ry="3.5" fill="#142D78"/><path d="M47 72q3 8 6 0" fill="#142D78"/>`;
+ return `<rect width="100" height="100" fill="#FFF8EF"/>${[[22,30,'#FFA124'],[62,22,'#142D78'],[78,56,'#FFA124'],[36,64,'#142D78'],[56,80,'#FFA124'],[16,82,'#142D78']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><circle r="4" cx="0" cy="-6" fill="${c}"/><circle r="4" cx="6" cy="0" fill="${c}"/><circle r="4" cx="0" cy="6" fill="${c}"/><circle r="4" cx="-6" cy="0" fill="${c}"/><circle r="3" fill="#FFEBD1"/></g>`).join('')}`}
+const ph=(i,shape,x,y,s)=>{const id=uid();const clip=shape==='sq'?`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.12}"/>`:`<circle cx="${x+s/2}" cy="${y+s/2}" r="${s/2}"/>`;
+ return `<defs><clipPath id="${id}c">${clip}</clipPath></defs><g clip-path="url(#${id}c)"><g transform="translate(${x} ${y}) scale(${s/100})">${scene(i,id)}</g></g>`};
+const ART={
+ sq:i=>`<svg viewBox="0 0 120 120">${ph(i,'sq',6,6,108)}<rect x="6" y="6" width="108" height="108" rx="13" fill="none" stroke="#0B1942" stroke-opacity=".12" stroke-width="2"/><rect x="10" y="10" width="100" height="40" rx="10" fill="#FFF8EF" opacity=".12"/></svg>`,
+ rd:i=>`<svg viewBox="0 0 120 120">${ph(i,'rd',6,6,108)}<circle cx="60" cy="60" r="53" fill="none" stroke="#0B1942" stroke-opacity=".12" stroke-width="2"/><ellipse cx="44" cy="30" rx="26" ry="12" fill="#FFF8EF" opacity=".18" transform="rotate(-25 44 30)"/></svg>`,
+ badge:i=>`<svg viewBox="0 0 120 120"><rect x="88" y="22" width="30" height="4" rx="2" fill="#4F6096"/>${ph(i,'rd',6,6,108)}<circle cx="60" cy="60" r="53" fill="none" stroke="#DEDCDE" stroke-width="3"/><ellipse cx="42" cy="28" rx="28" ry="13" fill="#FFF8EF" opacity=".35" transform="rotate(-28 42 28)"/></svg>`,
+ mirror:i=>{const id=uid();return `<svg viewBox="0 0 220 120"><defs><linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1ECE8"/><stop offset=".5" stop-color="#DEDCDE"/><stop offset="1" stop-color="#F1ECE8"/></linearGradient></defs>${ph(i,'rd',6,8,104)}<circle cx="58" cy="60" r="52" fill="none" stroke="#DEDCDE" stroke-width="3"/><rect x="106" y="52" width="10" height="16" rx="3" fill="#4F6096"/><circle cx="164" cy="60" r="52" fill="#DEDCDE"/><circle cx="164" cy="60" r="46" fill="url(#${id}m)"/><path d="M140 40l30 -12M134 58l46 -22M150 84l34 -18" stroke="#FFF8EF" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`},
+ opener:i=>`<svg viewBox="0 0 120 160"><path d="M30 92h60v46a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" fill="#4F6096"/><path d="M44 118h32v14a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8z" fill="#F1ECE8"/><path d="M30 100h60" stroke="#4F6096" stroke-width="2"/>${ph(i,'rd',8,4,104)}<circle cx="60" cy="56" r="51" fill="none" stroke="#0B1942" stroke-opacity=".12" stroke-width="2"/></svg>`,
+ key:i=>`<svg viewBox="0 0 120 170"><circle cx="60" cy="24" r="17" fill="none" stroke="#4F6096" stroke-width="5"/><g fill="none" stroke="#4F6096" stroke-width="4"><ellipse cx="60" cy="48" rx="5" ry="8"/><ellipse cx="60" cy="61" rx="5" ry="8"/></g><circle cx="60" cy="72" r="6" fill="none" stroke="#4F6096" stroke-width="4"/>${ph(i,'rd',14,74,92)}<circle cx="60" cy="120" r="45" fill="none" stroke="#0B1942" stroke-opacity=".12" stroke-width="2"/></svg>`,
+ gallery:()=>`<svg viewBox="0 0 320 190"><rect x="2" y="2" width="316" height="186" rx="18" fill="#DEDCDE"/><rect x="2" y="2" width="316" height="186" rx="18" fill="none" stroke="#DEDCDE"/>${[['sq',0,18,18,70,-5],['rd',1,96,12,66,4],['sq',3,170,20,64,6],['rd',4,240,16,62,-6],['rd',2,30,104,66,6],['sq',5,108,98,72,-3],['sq',1,192,102,62,4],['rd',3,252,100,58,-4]].map(([s,i,x,y,w,r])=>`<g transform="rotate(${r} ${x+w/2} ${y+w/2})" filter="drop-shadow(0 4px 4px rgba(11,25,66,.18))">${ph(i,s,x,y,w)}</g>`).join('')}</svg>`,
+ nfc:()=>`<svg viewBox="0 0 460 330"><rect x="210" y="10" width="180" height="310" rx="30" fill="#0B1942"/><rect x="220" y="24" width="160" height="282" rx="22" fill="#F1ECE8"/><rect x="270" y="30" width="60" height="8" rx="4" fill="#0B1942"/><text x="236" y="64" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="#0B1942">Bali trip 2026</text><text x="236" y="80" font-family="Figtree,sans-serif" font-size="10" fill="#4F6096">248 photos · shared album</text>${[0,1,2,3,4,5,0,3,1].map((i,k)=>ph(i,'sq',236+(k%3)*44,92+Math.floor(k/3)*44,40)).join('')}<g transform="translate(40 120) rotate(-14)"><circle cx="70" cy="20" r="14" fill="none" stroke="#4F6096" stroke-width="5"/><ellipse cx="70" cy="42" rx="4" ry="7" fill="none" stroke="#4F6096" stroke-width="4"/>${ph(0,'rd',22,50,96)}<circle cx="70" cy="98" r="47" fill="none" stroke="#0B1942" stroke-opacity=".12" stroke-width="2"/></g><g fill="none" stroke="#FFA124" stroke-width="5" stroke-linecap="round"><path d="M170 150a40 40 0 0 1 0 56"/><path d="M186 136a62 62 0 0 1 0 84" opacity=".6"/><path d="M202 122a84 84 0 0 1 0 112" opacity=".3"/></g></svg>`};
+function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0);el.dataset.done=1})}
+const SITE_PAGES=['home','act','story','shop','pricing','login','account','info'];
+const SITE_TITLES={act:'Event activations · Snavvo',story:'Our story · Snavvo',shop:'Shop · Snavvo',pricing:'Pricing · Snavvo',login:'Login · Snavvo',account:'My account · Snavvo'};
+function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite','online','navopen');
+ if(pg==='login'&&CLOUD.user){location.hash='account';return}
+ SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
+ $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
+ if(pg==='shop')renderShop();if(pg==='pricing')renderPricing();if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
+ renderSiteArt();document.title=pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':SITE_TITLES[pg]||'Snavvo · Snap it. Keep it.';window.scrollTo({top:0})}
+function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
+$$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
+$('#enqForm').onsubmit=e=>{e.preventDefault();const v={name:$('#qName').value.trim(),company:$('#qCo').value.trim(),email:$('#qEmail').value.trim(),mobile:$('#qMob').value.trim(),type:$('#qType').value,date:$('#qDate').value,guests:+$('#qGuests').value||0,hours:+$('#qHours').value||0,msg:$('#qMsg').value.trim(),t:Date.now()};
+ if(!v.name)return $('#qErr').textContent='Please add your name.';if(!v.email&&!v.mobile)return $('#qErr').textContent='Please add an email or mobile so we can reply.';
+ const ok=()=>{$('#enqForm').style.display='none';$('#enqThanks').classList.add('on')};
+ if(CLOUD&&CLOUD.on){const b=$('#enqForm button');if(b)b.disabled=true;CLOUD.enquiry(v).then(ok).catch(()=>{if(b)b.disabled=false;toast('Could not send. Please check your connection and try again.','x')});return}
+ S.enquiries=S.enquiries||[];S.enquiries.push(v);save();ok()};
+
+// ===== Shop, Pricing, Login, My account =====
+const SHOP_ART={key:'key:1',sqm:'sq:2',rdm:'rd:1',bad:'badge:2',bot:'opener:0',mir:'mirror:3'};
+const shopPrice=p=>{const o=S.outlets[0]||{prices:{}};return (o.prices||{})[p.id]??p.price};
+// Bundle picture: a tray of up to 9 photo tiles.
+function bundleArt(n){const k=Math.min(n,16),c=Math.ceil(Math.sqrt(k)),r=Math.ceil(k/c),gap=6,w=(120-gap*(c+1))/c,h=w,top=(120-(r*h+gap*(r-1)))/2;let out='';
+ for(let t=0;t<k;t++){const row=Math.floor(t/c),inRow=row===r-1?k-row*c:c,left=(120-(inRow*w+gap*(inRow-1)))/2,x=left+(t-row*c)*(w+gap),y=top+row*(h+gap);out+=ph((t+n)%6,t%3===1?'rd':'sq',x,y,w)}
+ return `<svg viewBox="0 0 120 120" aria-hidden="true">${out}</svg>`}
+function prodLine(b){const ps=b.prods.map(id=>PROD(id)).filter(p=>p&&!p.custom),round=ps.filter(p=>p.spec==='r70').sort((a,b)=>['rdm','bad','mir','bot'].indexOf(a.id)-['rdm','bad','mir','bot'].indexOf(b.id)),rest=ps.filter(p=>p.spec!=='r70');
+ const r=round.length>1?`Big round as ${round.map(p=>({rdm:'magnet',bad:'badge',mir:'mirror',bot:'opener'})[p.id]||p.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' or $1')}`:round.map(p=>p.name);return [...rest.map(p=>p.name),...[].concat(r)].map(esc).join(' · ')}
+function renderShop(){const ev=S.events.find(e=>e.type==='online'),bs=liveBundles(),base=bs[0];
+ let held=null;try{held=JSON.parse(sessionStorage.getItem('snv_cart')||'null')}catch(e){}const hb=held&&held.bundle&&BUN(held.bundle);
+ $('#shopResume').innerHTML=hb&&held.cart&&held.cart.length?`<div class="resume"><span>${I('cart')}<b>${held.cart.length} of ${hb.size}</b> photos in your ${esc(hb.name)}</span><a class="sbtn teal sm" href="#order">Continue ${I('right')}</a></div>`:'';
+ $('#bundleGrid').innerHTML=bs.length?bs.map(b=>{const save=base&&b!==base&&base.price/base.size>b.price/b.size?Math.round((base.price/base.size-b.price/b.size)*b.size*100)/100:0;
+  return `<article class="bcard${b.badge?' hot':''}">${b.badge?`<span class="flag">${esc(b.badge)}</span>`:''}<div class="bart">${bundleArt(b.size)}</div>
+  <div class="bnum"><b>${b.size}</b><span>keepsake${b.size>1?'s':''}</span></div><h3>${esc(b.name)}</h3><div class="bpr">${money(b.price)}</div>
+  <span class="each">${eachL(b)} each${save?` · <em>save ${money(save)}</em>`:''}</span><span class="sz">${prodLine(b)}</span><span class="xtra">${I('plus')}Need more? Extras ${eachL(b)} each</span>
+  <a class="sbtn teal" href="#bundle-${esc(b.id)}">Choose ${b.size} ${I('right')}</a></article>`}).join(''):`<div class="empty" style="grid-column:1/-1"><b>The shop is restocking.</b><p class="mut" style="margin:6px 0 0">Please check back soon.</p></div>`;
+ $('#shopGrid').innerHTML=PRODUCTS.filter(p=>bs.some(b=>b.prods.includes(p.id))&&(!ev||prodOn(ev,p))).map(p=>`<article class="sitem"><div class="art" data-art="${SHOP_ART[p.id]||'sq:0'}"></div><h3>${esc(p.name)}</h3><span class="sz">${esc(p.sub)}</span></article>`).join('')}
+
+// Plans. price:null shows "Coming soon" until a price is set.
+const PLANS=[
+ {id:'free',name:'Free',price:0,blurb:'For ordering your own keepsakes.',features:['Order any keepsake online','Photo editor with borders, text and stickers','Track every order','Collect or get it delivered']},
+ {id:'basic',name:'Basic',price:null,blurb:'For regulars, families and gifting.',features:['Everything in Free','Save designs and re-order in one tap','Premium borders and fonts','NFC keychain gallery link']},
+ {id:'pro',name:'Pro',price:null,hot:true,blurb:'Everything unlocked, for hosts and small businesses.',features:['Everything in Basic','Your own event page and QR code','Guest gallery and proof-pack download','Your logo on frames','Bulk orders']}];
+function renderPricing(){const R=planR(),days=Math.max(1,Math.ceil(+R.monthly/Math.max(1,+R.pass24))),go=`<a class="sbtn dark wide" href="/admin">Open the operator portal</a>`;
+ const plans=[{id:'free',name:'Free',amt:'S$0 <small>always</small>',blurb:'Run your booth with the essentials.',features:['Guest ordering by QR code','Standard crop and fit to every keepsake size','Photo quality checks','Print-ready PDF per order']}];
+ if(R.passesOn)plans.push({id:'pass',name:'Event pass',amt:`${money(R.pass24)} <small>24 hours</small>`,amt2:`${money(R.pass48)} for 48 hours`,blurb:'Full Pro for one event. Ends on its own, no subscription.',features:['Everything in Free','Borders, banners and frame templates','Guest decorations: stickers, text, logo','Custom machine sizes','Download guest photos (single or ZIP)']});
+ if(R.monthlyOn)plans.push({id:'pro',name:'Pro monthly',hot:true,amt:`${money(R.monthly)} <small>/ month</small>`,blurb:`Best value from ${days} event days a month. Cancel any time.`,features:['Everything in the event pass','Every day, every event','Manage billing yourself']});
+ $('#planGrid').innerHTML=plans.map(pl=>`<div class="plan${pl.hot?' hot':''}">${pl.hot?'<span class="flag">Best value</span>':''}<span class="tierb ${pl.id==='free'?'free':pl.id==='pro'?'pro':''}">${pl.name}</span>
+  <div class="amt">${pl.amt}</div>${pl.amt2?`<div class="mut" style="margin-top:-6px;font-weight:700">or ${pl.amt2}</div>`:''}
+  <p class="mut" style="margin:0">${esc(pl.blurb)}</p><ul>${pl.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul>${go}</div>`).join('');
+ $('#planNote').innerHTML=`Plans are for businesses running Snavvo at their events. Prices include GST. New to Snavvo? <a href="#activations">Talk to us</a> to set up your account.`;
+ $('#priceTable').innerHTML=liveBundles().map(b=>`<div><span><b>${esc(b.name)}</b><span>${b.size} keepsake${b.size>1?'s':''} · ${eachL(b)} each · extras ${eachL(b)} each</span></span><em>${money(b.price)}</em></div>`).join('')||'<div><span>Bundles are being updated. Please check back soon.</span></div>';
+ {const SR=shopR(),bn=$('#bunNote');if(bn)bn.textContent=`Delivered to your door anywhere in Singapore${+SR.dispatchDays?`, dispatched within ${+SR.dispatchDays} working day${+SR.dispatchDays>1?'s':''}`:''}. Prices include GST.`;$('#priceTable').insertAdjacentHTML('beforeend',`<div><span><b>Delivery</b><span>Free on orders from ${money(SR.freeOver)}${+SR.dispatchDays?` · dispatched within ${+SR.dispatchDays} working day${+SR.dispatchDays>1?'s':''}`:''}</span></span><em>${+SR.deliveryFee?money(SR.deliveryFee):'Free'}</em></div>`)}
+ $$('[data-signup]').forEach(a=>a.onclick=()=>{setTimeout(()=>authTab('up'),0)});
+ $$('[data-want]').forEach(b=>b.onclick=async()=>{if(!CLOUD.on){toast('Plans open on snavvo.com.','x');return}if(!CLOUD.user){sessionStorage.setItem('snv_next','pricing');location.hash='login';return}
+  b.disabled=true;try{await CLOUD.customer.planInterest(b.dataset.want);b.textContent='Thanks! We will email you';toast('Noted. We will email you when it launches.','check')}catch(e){b.disabled=false;toast('Could not save. Please try again.','x')}})}
+
+function authTab(t){const sent=t==='sent';$$('.authtabs [data-at]').forEach(b=>b.setAttribute('aria-selected',b.dataset.at===t));$('#fIn').hidden=t!=='in';$('#fUp').hidden=t!=='up';$('#fSent').hidden=!sent;$('.authtabs').hidden=sent}
+function afterLogin(){const nx=sessionStorage.getItem('snv_next');sessionStorage.removeItem('snv_next');let cart=null;try{cart=sessionStorage.getItem('snv_cart')}catch(e){}location.hash=cart?'order':nx||'account'}
+function renderLogin(){authTab('in');$$('.authmsg').forEach(m=>{m.textContent='';m.classList.remove('ok')});let cart=null;try{cart=sessionStorage.getItem('snv_cart')}catch(e){}
+ if(cart)$('#inMsg').textContent='Sign in or create a free account to finish your order.',$('#inMsg').classList.add('ok')}
+(function wireAuth(){
+ $$('[data-at]').forEach(b=>b.onclick=()=>authTab(b.dataset.at));
+ const off=m=>{$(m).textContent='Accounts work on snavvo.com.';return true};
+ const busy=(f,on,label)=>{const b=f.querySelector('.sbtn');b.disabled=on;if(label)b.textContent=label};
+ $('#fIn').onsubmit=async e=>{e.preventDefault();if(!CLOUD.on)return off('#inMsg');const f=e.target,m=$('#inMsg');m.classList.remove('ok');busy(f,true,'Signing in…');
+  try{await CLOUD.customer.signIn($('#inEmail').value.trim(),$('#inPass').value);busy(f,false,'Sign in');afterLogin()}
+  catch(err){busy(f,false,'Sign in');if(err.message==='NOT_CONFIRMED'){showSent($('#inEmail').value.trim(),'Your email is not verified yet. Click the link we sent you, or resend it below.');return}m.textContent=err.message}};
+ $('#fUp').onsubmit=async e=>{e.preventDefault();if(!CLOUD.on)return off('#upMsg');const f=e.target,m=$('#upMsg'),email=$('#upEmail').value.trim();
+  if($('#upPass').value.length<8){m.textContent='Use a password with at least 8 characters.';return}busy(f,true,'Creating…');
+  try{const r=await CLOUD.customer.signUp($('#upName').value.trim(),email,$('#upPass').value);busy(f,false,'Create account');if(r==='signed-in')return afterLogin();
+   showSent(email,`We sent a verification link to ${email}. Click it to activate your account, then you're signed in.`)}catch(err){busy(f,false,'Create account');m.textContent=err.message}};
+ $('#inForgot').onclick=async()=>{const m=$('#inMsg'),email=$('#inEmail').value.trim();if(!CLOUD.on)return off('#inMsg');if(!email){m.textContent='Enter your email above first.';return}
+  await CLOUD.customer.reset(email).catch(()=>{});m.classList.add('ok');m.textContent='If that email has an account, a reset link is on its way.'};
+ $('#inLink').onclick=async()=>{const m=$('#inMsg'),email=$('#inEmail').value.trim();if(!CLOUD.on)return off('#inMsg');if(!email){m.textContent='Enter your email above first.';return}
+  m.classList.remove('ok');try{await CLOUD.customer.magicLink(email);m.classList.add('ok');m.textContent=`If ${email} has an account, a sign-in link is on its way. Open it on this device.`}catch(err){m.textContent=err.message}};
+ function showSent(email,txt){authTab('sent');$('#sentTxt').textContent=txt;$('#resendBtn').onclick=async()=>{const m=$('#sentMsg');try{await CLOUD.customer.resend(email);m.classList.add('ok');m.textContent='Sent again. Check your inbox and spam folder.'}catch(err){m.classList.remove('ok');m.textContent=err.message}}}
+})();
+
+const OST=o=>{const d=o.data||{},del=d.fulfil&&d.fulfil.method==='delivery';
+ if(o.status==='new')return d.paid||d.pay!=='paynow'?['Received','']:['Awaiting payment','pay'];
+ return ({printing:['Printing',''],ready:[del?'Packed, shipping soon':'Ready to collect','ready'],collected:[del?'Shipped':'Collected','collected']})[o.status]||[o.status,''];};
+// ===== Receipts and payment (Shop) =====
+let ACCT_FOCUS=null;
+function receiptHTML(o){const d=o.data||{},f=d.fulfil||{},b=d.bundle||{},R=shopR(),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),rate=d.gst_rate??R.gstRate,total=+d.total||0,gst=d.gst??gstOf(total,rate),counts={};
+ (d.items||[]).forEach(i=>{counts[i.pname]=(counts[i.pname]||0)+(+i.qty||0)});const when=new Date(d.paidAt||o.created_at);
+ return `<div class="rc-head"><img src="${LOGO}" alt="Snavvo"><div><b>${d.paid?(R.gstNo?'Tax invoice / receipt':'Receipt'):'Order summary'}</b><span>${esc(R.seller)}${R.gstNo?` · GST Reg. No. ${esc(R.gstNo)}`:''}</span></div></div>
+ <div class="rc-meta"><div><span>Order</span><b>${esc(o.ref)}</b></div><div><span>${d.paid?'Paid':'Placed'}</span><b>${when.toLocaleString('en-SG',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b></div><div><span>Status</span><b>${d.paid?'Paid'+(d.pay==='stripe'?' online':''):'Payment due'}</b></div></div>
+ <table class="rc-t"><tr><td>${esc(b.name||'Keepsakes')}${b.extra?` + ${b.extra} extra`:''} · ${n} keepsake${n===1?'':'s'}${Object.entries(counts).map(([k,v])=>`<small>${v} × ${esc(k)}</small>`).join('')}</td><td>${money(d.sub)}</td></tr>
+ <tr><td>Delivery</td><td>${+d.delivery_fee?money(d.delivery_fee):'Free'}</td></tr><tr class="tt"><td>Total${d.paid?' paid':''}</td><td>${money(total)}</td></tr>
+ <tr class="gl"><td>Includes GST (${rate}%)</td><td>${money(gst)}</td></tr><tr class="gl"><td>Amount before GST</td><td>${money(total-gst)}</td></tr></table>
+ ${f.address?`<div class="rc-addr"><b>Delivering to</b><br>${esc(f.name||'')}${f.phone?' · '+esc(f.phone):''}<br>${esc(f.address)}${f.unit?' '+esc(f.unit):''}<br>Singapore ${esc(f.postal||'')}${f.notes?`<br><span class="mut">Note: ${esc(f.notes)}</span>`:''}</div>`:''}
+ <p class="rc-foot">Prices include GST. Powered by Custominations.</p>`}
+function openReceipt(o){let w=$('#rcpt');if(!w){w=document.createElement('div');w.id='rcpt';w.className='rcpt-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');document.body.appendChild(w)}
+ w.innerHTML=`<div class="rcpt">${receiptHTML(o)}<div class="rc-acts"><button class="sbtn line sm" id="rcPrint">${I('printer')}Print or save PDF</button><button class="sbtn dark sm" id="rcClose">Close</button></div></div>`;w.hidden=false;
+ const close=()=>{w.hidden=true;document.body.classList.remove('printrc')};$('#rcClose').onclick=close;w.onclick=e=>{if(e.target===w)close()};
+ $('#rcPrint').onclick=()=>{document.body.classList.add('printrc');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printrc'),500)},50)}}
+async function payNow(id,btn){if(btn){btn.disabled=true;btn.textContent='Opening payment…'}try{location.href=await CLOUD.checkout({kind:'order',orderId:id})}catch(e){toast(e.code==='NOT_CONFIGURED'?'Online payment is not switched on yet. We will email you PayNow details.':e.message,'x');if(btn){btn.disabled=false;btn.textContent='Pay now'}}}
+async function renderAccount(){const box=$('#acctBody');
+ if(!CLOUD.on){box.innerHTML=`<div class="empty"><h2>My account</h2><p class="mut">Accounts work on snavvo.com.</p></div>`;return}
+ if(!CLOUD.user){location.hash='login';return}
+ const pf=CLOUD.profile||{},nm=pf.full_name||'',tier=CLOUD.tier(),op=CLOUD.isOperator(),guest=CLOUD.customer.isGuest();let gEmail='';try{gEmail=(JSON.parse(sessionStorage.getItem('snv_gmail')||'""')||'')}catch(e){}
+ box.innerHTML=`<div class="acct"><div style="display:grid;gap:18px">
+  ${guest?`<div class="acard"><h1>Your orders</h1><p class="mut" style="margin:0">You checked out as a guest, so your orders are saved on this device only.</p>
+   ${CLOUD.user.new_email?`<div class="afocus ok">${I('check')}<span>We sent a link to <b>${esc(CLOUD.user.new_email)}</b>. Open it to save your account. Check your spam folder too.</span></div>`:''}
+   <form id="gaForm" class="authform"><h3 style="margin:6px 0 0">Keep your orders on any device</h3><p class="mut" style="margin:0">We'll email you a link. No password needed.</p><label class="sfld">Email<input id="gaEmail" type="email" autocomplete="email" value="${esc(CLOUD.user.new_email||gEmail||'')}" required></label><p class="authmsg" id="gaMsg" role="status"></p><button class="sbtn teal wide">${CLOUD.user.new_email?'Send the link again':'Save my account'}</button></form>
+   <a class="linkbtn" href="#login" style="align-self:flex-start">I already have an account</a></div>`:`<div class="acard"><div class="avatar">${esc((nm||CLOUD.user.email||'?').trim()[0].toUpperCase())}</div><div><h1>${esc(nm||'Your account')}</h1><div class="mut">${esc(CLOUD.user.email)}</div></div>
+   <form id="pfForm" class="authform"><label class="sfld">Name<input id="pfName" value="${esc(nm)}" autocomplete="name"></label><label class="sfld">Mobile<input id="pfPhone" value="${esc(pf.phone||'')}" inputmode="tel" autocomplete="tel"></label><p class="authmsg" id="pfMsg"></p><button class="sbtn line wide">Save details</button></form>
+   <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>`}
+  ${(pf.delivery&&pf.delivery.address)?`<div class="acard"><h3>Delivery address</h3><p class="mut" style="margin:0">${esc(pf.delivery.name||'')}${pf.delivery.phone?' · '+esc(pf.delivery.phone):''}<br>${esc(pf.delivery.address)}${pf.delivery.unit?' '+esc(pf.delivery.unit):''}<br>Singapore ${esc(pf.delivery.postal||'')}</p><p class="mut" style="margin:0;font-size:13px">Used to fill in your next order. Change it at checkout.</p></div>`:''}
+  ${op?`<div class="acard"><h3>Operator</h3><p class="mut" style="margin:0">You also have access to the Snavvo operator portal.</p><a class="sbtn dark wide" href="/admin">Open operator portal ${I('right')}</a></div>`:''}
+ </div><div class="acard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="#shop">New order ${I('plus')}</a></div><div id="acctFocus"></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
+ const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();
+ const ga=$('#gaForm');if(ga)ga.onsubmit=async e=>{e.preventDefault();const m=$('#gaMsg'),em=$('#gaEmail').value.trim();m.classList.remove('ok');const bt=ga.querySelector('.sbtn'),busy=(f,on,l)=>{bt.disabled=on;if(l)bt.textContent=l};busy(ga,true,'Sending…');
+  try{await CLOUD.customer.linkEmail(em);m.classList.add('ok');m.textContent=`Done. Open the link we sent to ${em} to finish.`;busy(ga,false,'Send the link again')}catch(err){busy(ga,false,'Save my account');m.textContent=err.message}};
+ if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
+ try{let os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
+  const draw=()=>{L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath,shop=o.data&&d.fulfil&&d.fulfil.method==='delivery';
+   return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?' · Delivery':''}</small>
+    ${shop?`<div class="oacts"><button class="linkbtn" data-rc="${esc(o.id)}">${I('tag')}${d.paid?'Receipt':'Order summary'}</button>${!d.paid&&o.status==='new'?`<button class="sbtn teal sm" data-pn="${esc(o.id)}">Pay now</button>`:''}</div>`:''}</div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
+   :`<div class="empty"><p style="margin:0 0 12px"><b>No orders yet.</b></p><a class="sbtn teal" href="#shop">Make your first keepsake</a></div>`;
+   $$('#olist [data-ph]').forEach(img=>CLOUD.customer.photo(img.dataset.ph).then(u=>{if(u)img.src=u}).catch(()=>{}));
+   $$('#olist [data-rc]').forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.rc);if(o)openReceipt(o)});
+   $$('#olist [data-pn]').forEach(b=>b.onclick=()=>payNow(b.dataset.pn,b))};
+  draw();
+  // Back from Stripe: confirm the payment (the webhook may take a few seconds), then show the receipt.
+  const F=ACCT_FOCUS,fb=$('#acctFocus');if(F&&fb){const o=os.find(x=>x.id===F.id);history.replaceState(null,'',location.pathname+'#account');
+   if(F.mode==='unpaid'){fb.innerHTML=o&&!(o.data||{}).paid?`<div class="afocus warn">${I('lock')}<span><b>Payment not completed.</b> Your order ${esc(o.ref)} is saved. Pay whenever you're ready.</span><button class="sbtn teal sm" id="fbPay">Pay now</button></div>`:'';const fp=$('#fbPay');if(fp)fp.onclick=()=>payNow(F.id,fp);ACCT_FOCUS=null}
+   else{try{sessionStorage.removeItem('snv_cart')}catch(e){}fb.innerHTML=`<div class="afocus">${I('spark')}<span><b>Confirming your payment…</b> This takes a few seconds.</span></div>`;
+    for(let k=0;k<12;k++){const cur=os.find(x=>x.id===F.id);if(cur&&(cur.data||{}).paid)break;await new Promise(r=>setTimeout(r,2500));if(!$('#acctFocus'))return;os=await CLOUD.customer.orders().catch(()=>os);draw()}
+    const cur=os.find(x=>x.id===F.id),ok=cur&&(cur.data||{}).paid;ACCT_FOCUS=null;draw();
+    fb.innerHTML=ok?`<div class="afocus ok">${I('check')}<span><b>Payment received. Thank you!</b> Order ${esc(cur.ref)} is confirmed and a receipt is on its way to your email.</span><button class="sbtn line sm" id="fbRc">View receipt</button></div>`
+     :`<div class="afocus">${I('spark')}<span><b>Thanks! We're confirming your payment.</b> PayNow can take a few minutes. This page updates when it's done.</span></div>`;
+    const fr=$('#fbRc');if(fr){fr.onclick=()=>openReceipt(cur);openReceipt(cur)}}}}
+ catch(e){const L=$('#olist');if(L)L.innerHTML='<p class="mut">Could not load your orders. Please refresh.</p>'}}
+
+// account link + mobile menu
+function updAcctLinks(){const u=CLOUD.user,gu=u&&CLOUD.customer.isGuest();[$('#navAcct'),...$$('[data-acct-link]')].forEach(a=>{if(!a)return;a.textContent=gu?'My orders':u?'My account':'Login';a.href=u?'#account':'#login';if(a.dataset.sl!==undefined)a.dataset.sl=u?'account':'login'});
+ if(document.body.classList.contains('sitemode')){const pg=location.hash.slice(1);if(pg==='account'&&!$('#sp-account').hidden)renderAccount();if(pg==='pricing')renderPricing()}}
+window.addEventListener('snv-auth',updAcctLinks);setTimeout(updAcctLinks,0);
+$('#menuBtn').onclick=()=>{const o=document.body.classList.toggle('navopen');$('#menuBtn').setAttribute('aria-expanded',o)};
+$$('#snavLinks a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('navopen');$('#menuBtn').setAttribute('aria-expanded','false')}));
+
+// ===== Help pages: Delivery, Reprints, Terms of sale, Contact, FAQ =====
+// Approved by Eugene on 10 Dec 2026 (no cancellations or refunds after payment). Set INFO_LIVE=false to hide the pages again.
+const INFO_LIVE=true;const infoLive=()=>INFO_LIVE||/[?&]preview=1\b/.test(location.search);
+const infoVals=()=>{const R=shopR(),d=+R.dispatchDays||0;return {R,d,dd:d?`${d} working day${d>1?'s':''}`:'a few working days',fee:money(+R.deliveryFee||0),free:money(+R.freeOver||0),gst:+R.gstRate||0,seller:R.seller||'Custominations Pte. Ltd.'}};
+const waLink=n=>'https://wa.me/'+String(n).replace(/[^\d]/g,'');
+const INFO={
+ delivery:{title:'Delivery',body:()=>{const v=infoVals();return `<p class="lead">We deliver Shop orders to any address in Singapore. Online orders are not available for pickup.</p>
+  <h2>When it ships</h2><p>We print, press and pack every keepsake to order, then dispatch it within ${v.dd} of payment. Working days are Monday to Friday, excluding Singapore public holidays. For orders of more than 30 pieces we will tell you if we need longer.</p>
+  <h2>Delivery fee</h2><ul><li>Orders under ${v.free}: ${v.fee}</li><li>Orders of ${v.free} and above: free</li></ul><p>The fee is shown at checkout before you pay.</p>
+  <h2>Tracking your order</h2><p>Your order and its status are in <a href="#account">My account</a>. We email your receipt as soon as your order is paid.</p>
+  <h2>Changing the address</h2><p>Contact us before your order is dispatched and we will update it. If a parcel comes back to us because the address was wrong or nobody could receive it, we may charge the delivery fee again to resend it.</p>`}},
+ reprints:{title:'Reprints',body:()=>`<p class="lead">Every keepsake is made to order with your own photo, so all sales are final. Once you have paid, orders cannot be cancelled or refunded. If something is wrong with what we made, we will reprint it.</p>
+  <h2>Damaged or faulty pieces</h2><p>If a piece arrives damaged, misprinted or faulty, tell us within 7 days of delivery and send a photo of it. We will reprint it and deliver it again at no cost to you.</p>
+  <h2>What we cannot reprint for free</h2><ul><li>Photos that were blurry, dark or low resolution when uploaded. The editor warns you before you add a low-quality photo.</li><li>Faces or details placed outside the safe line in the editor.</li><li>Small colour differences between your screen and the printed piece.</li></ul>`},
+ terms:{title:'Terms of sale',body:()=>{const v=infoVals(),R=v.R;return `<p class="lead">These terms apply when you buy keepsakes from the Snavvo online Shop. Event orders made at a booth or station follow the event organiser's arrangements.</p>
+  <h2>Who you are buying from</h2><p>Snavvo is run by ${esc(v.seller)}${R.uen?`, UEN ${esc(R.uen)}`:''}, a company registered in Singapore${R.address?`, at ${esc(R.address)}`:''}.</p>
+  <h2>Prices and payment</h2><p>Prices are in Singapore dollars${v.gst?` and include GST at ${v.gst}%`:''}. Bundle prices and the price of extra pieces are shown before you pay. You pay online by card or PayNow through Stripe; we never see or store your card details. We start making your order once payment is received. All sales are final: paid orders cannot be cancelled or refunded.</p>
+  <h2>Your photos</h2><p>By uploading a photo you confirm that you have the right to use it and that it does not break the law or anyone else's rights. We may refuse to print a photo that is offensive, unlawful or uses someone else's brand. If we do, we will ask you for another photo.</p>
+  <h2>The products</h2><p>Sizes are listed on the Shop page and may vary by about 1 mm. Colours can look slightly different in print than on a screen. Magnets, badges and keychains contain small parts and are not toys: keep them away from young children.</p>
+  <h2>Delivery and reprints</h2><p>See <a href="#delivery">Delivery</a> and <a href="#reprints">Reprints</a>.</p>
+  <h2>Privacy</h2><p>We use your photos and details only to make, deliver and support your order, under Singapore's Personal Data Protection Act. Only you can see your orders. Photos from events are deleted 7 days after the event ends.</p>
+  <h2>Liability</h2><p>If something goes wrong, our responsibility is limited to reprinting the affected pieces. Nothing in these terms limits your rights under Singapore law.</p>
+  <h2>Governing law</h2><p>These terms are governed by the laws of Singapore.</p>`}},
+ contact:{title:'Contact us',body:()=>{const R=shopR(),bits=[];
+  if(R.whatsapp)bits.push(`<div><b>WhatsApp</b><br><a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a></div>`);
+  if(R.email)bits.push(`<div><b>Email</b><br><a href="mailto:${esc(R.email)}">${esc(R.email)}</a></div>`);
+  if(R.address)bits.push(`<div><b>Address</b><br>${esc(R.address)}</div>`);
+  return `<p class="lead">Questions about an order, a reprint or a bulk order? Message or email us and we will get back to you.</p>
+  ${bits.length?`<div class="card">${bits.join('')}</div>`:`<div class="card"><p style="margin:0">Contact details are being updated. Please check back shortly.</p></div>`}
+  <p>For your order, have your order number ready (it starts with SNV). You can find it in <a href="#account">My account</a>.</p>
+  <p>Planning an event? See <a href="#activations">Event activations</a> and send us your date.</p>
+  <p class="mut" style="font-size:14px">${esc(shopR().seller||'Custominations Pte. Ltd.')}${R.uen?` · UEN ${esc(R.uen)}`:''} · Singapore</p>`}},
+ faq:{title:'Questions and answers',body:()=>{const v=infoVals(),q=(a,b)=>`<details><summary>${a}</summary><p>${b}</p></details>`;return `<p class="lead">Quick answers about ordering online. Can't find yours? <a href="#contact">Contact us</a>.</p><div class="faq">
+  ${q('What sizes are the keepsakes?','Keychains are 37 mm round. Square magnets have a 51 mm front. The big round pieces have a 58 mm front and come as a magnet, button badge, pocket mirror or bottle opener.')}
+  ${q('Can I mix different keepsakes in one bundle?','Yes. You choose the keepsake for each photo as you go, and the bundle price stays the same.')}
+  ${q('How long does delivery take?',`We dispatch within ${v.dd} of payment, anywhere in Singapore. Delivery is ${v.fee}, or free on orders of ${v.free} and above.`)}
+  ${q('Can I collect my order instead?','Online orders are delivered only. At our events, keepsakes are made on the spot and you collect them at the booth.')}
+  ${q('Do you deliver outside Singapore?','Not at the moment.')}
+  ${q('Which photos print best?','Clear, well-lit photos straight from your phone camera work best. Keep faces inside the orange line in the editor. We warn you if a photo is too small or blurry to print well.')}
+  ${q('Something arrived damaged. What now?','Tell us within 7 days of delivery with a photo of the piece, and we will reprint and redeliver it free. See Reprints.')}
+  ${q('Can I cancel my order or get a refund?','No. Every keepsake is made to order with your photo, so all sales are final once you have paid. If a piece arrives damaged or faulty, we reprint it free.')}
+  ${q('What happens to my photos?','We use them only to make and deliver your order, and only you can see your orders. Event photos are deleted 7 days after the event ends.')}
+  ${q('Can you make keepsakes for my company or event?','Yes. For 50 or more pieces, branded pieces or a live station at your event, see Event activations or contact us.')}
+  ${q('Is paying online safe?','Payments go through Stripe, a global payment provider. We never see or store your card details.')}
+  </div>`}}};
+function renderInfo(k){const p=INFO[k]||INFO.faq,box=$('#infoBody');if(!box)return;
+ box.innerHTML=`${INFO_LIVE?'':'<div class="prevbar"><b>Preview.</b> This page is waiting for approval and is not linked anywhere on the site yet.</div>'}<span class="kick">Help</span><h1>${p.title}</h1>${p.body()}
+ <nav class="infonav" aria-label="Help pages">${Object.entries(INFO).map(([id,x])=>`<a href="#${id}"${id===k?' class="on" aria-current="page"':''}>${x.title}</a>`).join('')}</nav>`}
+function renderFootContact(){const fh=$('#footHelp'),fc=$('#footContact'),R=shopR();if(fh)fh.innerHTML=INFO_LIVE?Object.entries(INFO).map(([id,x])=>`<a href="#${id}">${x.title}</a>`).join(''):'';
+ if(fc)fc.innerHTML=[R.whatsapp&&`WhatsApp <a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a>`,R.email&&`<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>`,R.uen&&`UEN ${esc(R.uen)}`].filter(Boolean).join(' · ')}
+
+// ===== shell =====
+function renderCtx(){$('#outlet').innerHTML=S.outlets.map(o=>`<option value="${esc(o.id)}"${o.id===S.cur?' selected':''}>${esc(o.name)}</option>`).join('');
+ const evs=S.events.filter(e=>e.outlet===S.cur),sv=S.ev[S.cur]||'auto',le=liveEvent(S.cur);
+ $('#event').innerHTML=`<option value="auto"${sv==='auto'?' selected':''}>Live now (auto) · ${esc(le?le.name:'—')}</option>`+evs.map(e=>`<option value="${esc(e.id)}"${sv===e.id?' selected':''}>${esc(e.name)}</option>`).join('');
+ const w=S.orders.filter(o=>o.outlet===S.cur&&o.status==='new').length;$('#nb').hidden=!w;$('#nb').textContent=w}
+$('#outlet').onchange=e=>{S.cur=e.target.value;if(!S.ev[S.cur])S.ev[S.cur]='auto';save();resetGuest();renderAll()};
+$('#event').onchange=e=>{S.ev[S.cur]=e.target.value;save();resetGuest();renderAll()};
+let view='guest';
+function go(v){if(v!=='guest'&&!CLOUD.staffOK()){CLOUD.showLogin();return}view=v;$$('.nav [data-v]').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ ['guest','dash','booth','orders','events','users','hq'].forEach(k=>{const el=$('#v-'+k);el.hidden=k!==v;if(k===v){el.style.animation='none';el.offsetHeight;el.style.animation=''}});renderAll();window.scrollTo({top:0})}
+$$('.nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+// ===== guest =====
+const startStep=()=>document.body.classList.contains('guestmode')&&!document.body.classList.contains('kiosk')?'item':'welcome';
+function saveCart(){try{sessionStorage.setItem('snv_cart',JSON.stringify({email:g.email||'',bundle:g.bundle,moreOk:!!g.moreOk,unit:g.unit||'',dnote:g.dnote||'',cart:g.cart,name:g.name,phone:g.phone,ful:g.ful,addr:g.addr,postal:g.postal,consent:g.consent}))}catch(e){}}
+function restoreCart(){try{const c=JSON.parse(sessionStorage.getItem('snv_cart')||'null');if(c&&c.cart&&(c.cart.length||c.bundle)){Object.assign(g,c);return true}}catch(e){}return false}
+let g;function resetGuest(){g={staff:g?.staff||false,bundle:null,lastSlot:null,moreOk:false,prod:null,img:null,z:1,ox:0,oy:0,cart:[],name:'',phone:'',consent:false,pay:null,code:'',ful:'collect',addr:'',postal:'',done:null,step:startStep(),dir:'fwd'}}resetGuest();
+const STEPS=['item','photo','review'],BSTEPS=['bundle','photo','review'];
+const bmode=()=>!!(g.bundle&&BUN(g.bundle)&&isOnline(curEv()));
+const gSteps=()=>bmode()?BSTEPS:STEPS;
+function step(s,dir='fwd'){g.step=s;g.dir=dir;renderGuest();const ph=$('#phone');if(ph&&ph.getBoundingClientRect().top<0)ph.scrollIntoView({block:'start'})}
+const E=320;let edc;
+const spNow=()=>SPECS[PROD(g.prod).spec];
+const gDesign=()=>{const ev=curEv();if(!decorOK(ev))return null;return g.design!==undefined&&g.design!==null?g.design:designFor(ev)};
+hooks.add(()=>{if(edc&&document.body.contains(edc)&&g.img)draw()});
+function guestPay(ev){if(!ev)return 'booth';if(isStation(ev))return 'comp';if(isOnline(ev))return 'paynow';return g.pay||(ev.mode==='prepaid'?'prepaid':'booth')}
+const pl=p=>isStation(curEv())?'Free':money(price(p));const totL=t=>t.pay==='booth'?money(t.total):PAYL[t.pay];
+function totals(){const ev=curEv(),pay=guestPay(ev),pcs=g.cart.reduce((s,i)=>s+i.qty,0);if(bmode()){const b=BUN(g.bundle),q=bundleQuote(g.bundle,g.cart.map(c=>c.prod)),fee=delFee(q.total),total=Math.round((q.total+fee)*100)/100;return {pcs,sub:q.total,deal:0,fee,total,gst:gstOf(total),pay,bundle:b,quote:q}}const sub=g.cart.reduce((s,i)=>s+price(PROD(i.prod))*i.qty,0);
+ const deal=pay==='booth'&&ev&&ev.dmin>0&&pcs>=ev.dmin?sub*ev.doff/100:0;return {pcs,sub,deal,total:pay==='booth'||pay==='paynow'?sub-deal:0,pay}}
+// ===== Event Mode: Bazaar Booth and Live Station (separate from the online Shop) =====
+// Opening hours are in Singapore time. Each day from the event date to its last day runs from the start to
+// the end time (an end before the start runs past midnight). The server checks the same hours in place_order.
+const EVT_NAME={bazaar:'Bazaar Booth',station:'Live Station'};
+const sgDay=t=>new Date(t+8*36e5).toISOString().slice(0,10);
+const nextDay=d=>new Date(Date.parse(d+'T12:00:00Z')+864e5).toISOString().slice(0,10);
+function evWindows(ev){if(!ev||ev.walkin||isOnline(ev)||!ev.date)return null;const d1=ev.dateTo&&ev.dateTo>ev.date?ev.dateTo:ev.date,t0=ev.start||'00:00',t1=ev.end||'23:59',out=[];
+ for(let d=ev.date;d<=d1&&out.length<62;d=nextDay(d)){const st=Date.parse(`${d}T${t0}:00+08:00`);let en=Date.parse(`${d}T${t1}:00+08:00`);if(isNaN(st)||isNaN(en))return null;if(en<=st)en+=864e5;out.push([st,en])}return out}
+function evOpenState(ev,now=Date.now()){const w=evWindows(ev);if(!w)return {open:true,always:true};const cur=w.find(([a,b])=>now>=a&&now<=b);if(cur)return {open:true,closesAt:cur[1]};
+ const nx=w.find(([a])=>a>now);return {open:false,opensAt:nx?nx[0]:null,ended:!nx}}
+const fmtWhen=t=>{const d=new Date(t),same=sgDay(t)===sgDay(Date.now());return (same?'today':d.toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Singapore'}))+' at '+d.toLocaleTimeString('en-SG',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Singapore'})};
+// One guest, one order: each order is for one person, up to the event's keepsakes per guest.
+const perGuest=ev=>ev&&!isOnline(ev)?Math.max(0,+(ev.perGuest||0)):0;
+const isKiosk=()=>document.body.classList.contains('kiosk');
+const isPubKiosk=()=>document.body.classList.contains('kioskpub');
+const kioskUrl=e=>`${PUBLIC_URL}#kiosk-${e.id}`;const tvUrl=e=>`${PUBLIC_URL}#tv-${e.id}`;
+const guestGate=()=>!g.staff&&!document.body.classList.contains('preview');
+function openOrderHere(ev){if(!ev||isPubKiosk()||!guestGate())return null;const mine=new Set(MINE.get());return S.orders.find(o=>mine.has(o.id)&&o.event===ev.id&&(o.status==='new'||o.status==='printing'))||null}
+function closedScreen(ev,st){const o=outlet();return `<div class="gbody closed"><img src="/assets/logo.9d852b980a.png" alt="Snavvo" class="clogo"><span class="chip">${I('cal')}${esc(ev.name)}</span>
+ <h1 class="gt">${st.ended?'Thanks for coming!':'We open soon'}</h1><p class="gs">${st.ended?'Ordering at this event has closed. We hope you love your keepsakes.':`Ordering opens <b>${esc(fmtWhen(st.opensAt))}</b>. See you then!`}</p>
+ ${st.ended?'':`<div class="cclock" id="cclock"></div>`}<p class="mut" style="font-size:13px;margin-top:18px">${esc(o.name)} · Powered by Custominations</p></div>`}
+// Kiosk: a fresh guest each time; after 2 minutes without a touch the screen goes back to the start.
+function kioskIdle(){clearTimeout(kioskIdle.t);if(!isKiosk())return;kioskIdle.t=setTimeout(()=>{if(!isKiosk())return;if(g.step!=='welcome'&&!(g.step==='done'))toast('Starting over for the next guest.','image');CLOUD.newGuest&&CLOUD.newGuest();resetGuest();renderGuest()},120000)}
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{if(isKiosk())kioskIdle()},{passive:true}));
+// Auto-close at the end time; a guest already in the middle of an order gets up to 10 more minutes.
+setInterval(()=>{if(view!=='guest'||!guestGate())return;const ev=curEv();if(!ev||isOnline(ev))return;const st=evOpenState(ev);
+ if(!st.open&&!renderGuest.closed){if(['photo','review'].includes(g.step)){const last=(evWindows(ev)||[]).filter(([,b])=>b<=Date.now()).pop();if(last&&Date.now()-last[1]<10*6e4)return;resetGuest()}renderGuest()}
+ else if(st.open&&renderGuest.closed){resetGuest();renderGuest()}
+ const c=$('#cclock');if(c&&st.opensAt){const m=Math.max(0,Math.round((st.opensAt-Date.now())/6e4));c.textContent=m>=1440?'':m>=60?`Opens in ${Math.floor(m/60)} h ${m%60} min`:`Opens in ${m} min`}},30000);
+let wakeLock=null;async function keepAwake(on){try{if(on&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(isKiosk()||document.body.classList.contains('tvmode')))keepAwake(true)});
+function startKiosk(id){const e=evOf(id);if(!e||isOnline(e)){location.replace('#home');return}S.cur=e.outlet;S.ev[e.outlet]=e.id;g&&(g.staff=false);
+ document.body.classList.add('kiosk','kioskpub','guestmode');document.body.classList.remove('preview','fromsite','online');CLOUD.newGuest&&CLOUD.newGuest();resetGuest();go('guest');keepAwake(true);kioskIdle()}
+// ----- TV pickup board: full screen, numbers only (no names), refreshes every few seconds.
+const TV={ev:null,ready:new Set(),t:null};
+function startTV(id){const e=evOf(id);if(!e){location.replace('#home');return}TV.ev=e;TV.ready=new Set();document.body.classList.add('tvmode');let box=$('#tvb');
+ if(!box){box=document.createElement('div');box.id='tvb';document.body.appendChild(box)}keepAwake(true);clearInterval(TV.t);tvTick();TV.t=setInterval(tvTick,4000)}
+function stopTV(){clearInterval(TV.t);document.body.classList.remove('tvmode');const b=$('#tvb');if(b)b.remove();keepAwake(false)}
+async function tvTick(){const e=TV.ev,box=$('#tvb');if(!e||!box)return;let rows=[];
+ try{rows=CLOUD&&CLOUD.on?await CLOUD.board(e.id):S.orders.filter(o=>o.event===e.id&&['new','printing','ready'].includes(o.status)&&Date.now()-o.t<864e5).map(o=>({no:o.no,status:o.status}))}catch(x){box.dataset.err='1'}
+ const prep=rows.filter(r=>r.status!=='ready').map(r=>r.no).sort((a,b)=>a-b),ready=rows.filter(r=>r.status==='ready').map(r=>r.no).sort((a,b)=>a-b),fresh=ready.filter(n=>!TV.ready.has(n));
+ const st=evOpenState(e),now=new Date();
+ box.innerHTML=`<header><img src="/assets/logo.9d852b980a.png" alt="Snavvo"><div class="tvt"><h1 class="tvh">${esc(e.name)}</h1><span>${esc(EVT_NAME[e.type]||'')}${e.venue?' · '+esc(e.venue):''}</span></div><div class="tvclock">${now.toLocaleTimeString('en-SG',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Singapore'})}</div></header>
+ <main><section class="tvcol prep"><h2>${I('printer')}Preparing</h2><div class="tvn">${prep.map(n=>`<span>${pad(n)}</span>`).join('')||'<p>No orders in the queue</p>'}</div></section>
+ <section class="tvcol rdy"><h2>${I('check')}Ready for pickup</h2><div class="tvn">${ready.map(n=>`<span class="${fresh.includes(n)?'new':''}">${pad(n)}</span>`).join('')||'<p>Your number shows here when it is ready</p>'}</div></section>
+ <aside class="tvqr">${st.open?`<div class="q">${qrSvg(evUrl(e))}</div><b>Scan to order</b><span>on your phone, or use the iPad</span>`:`<b>${st.ended?'Ordering has closed':'Ordering opens '+esc(fmtWhen(st.opensAt))}</b><span>Thanks for visiting!</span>`}</aside></main>
+ <footer>Show your number at the counter to collect · Powered by Custominations${box.dataset.err?' · reconnecting…':''}</footer>`;
+ if(fresh.length&&TV.ready.size){try{const A=window.AudioContext||window.webkitAudioContext;if(A&&TV.sound){const c=tvTick.c||(tvTick.c=new A()),t=c.currentTime;[880,1175].forEach((f,i)=>{const o=c.createOscillator(),gn=c.createGain();o.frequency.value=f;gn.gain.setValueAtTime(.2,t+i*.18);gn.gain.exponentialRampToValueAtTime(.001,t+i*.18+.5);o.connect(gn).connect(c.destination);o.start(t+i*.18);o.stop(t+i*.18+.55)})}}catch(x){}}
+ TV.ready=new Set(ready);delete box.dataset.err}
+function kioskSheet(e){if(!e)return;const old=$('#planModal');if(old)old.remove();const st=evOpenState(e),d=document.createElement('div');d.id='planModal';d.className='pmodal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML=`<div class="in" style="text-align:left"><h2>${I('grid')} iPad kiosk · ${esc(e.name)}</h2><p class="mut" style="margin:0">Open this link on each iPad. Every iPad runs on its own, and they all feed the same order list. No sign-in needed.</p>
+ <div class="kshare"><div class="q">${qrSvg(kioskUrl(e))}</div><div><code id="kLink">${esc(kioskUrl(e))}</code><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" id="kCopy" style="flex:none">${I('copy')}Copy link</button><button class="btn sm" id="kOpen" style="flex:none">${I('phone')}Open here</button></div>
+ <p class="mut" style="font-size:13px;margin:10px 0 0">${st.always?'Open all day.':st.open?`Open now, closes ${esc(fmtWhen(st.closesAt))}.`:st.ended?'This event has ended, so the kiosk shows a closed screen.':`Opens ${esc(fmtWhen(st.opensAt))}. Until then it shows a closed screen.`}</p></div></div>
+ <ol class="ksteps"><li>On each iPad, scan this QR with the Camera, or open the link in Safari.</li><li>Tap Share → <b>Add to Home Screen</b> so it opens full screen.</li><li>Lock the iPad to the app with <b>Guided Access</b> (Settings → Accessibility).</li><li>Show the <b>TV screen</b> on a TV or spare tablet so guests see when their number is ready.</li></ol>
+ <div class="row" style="justify-content:flex-end"><button class="btn sm" id="kTv" style="flex:none">${I('image')}Open TV screen</button><button class="btn p sm" id="kClose" style="flex:none">Done</button></div></div>`;
+ document.body.appendChild(d);$('#kClose').onclick=()=>d.remove();d.onclick=x=>{if(x.target===d)d.remove()};
+ $('#kCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kioskUrl(e));toast('Kiosk link copied.','copy')}catch(x){toast('Copy failed. Select the link and copy it.','x')}};
+ $('#kOpen').onclick=()=>{d.remove();location.hash='kiosk-'+e.id};$('#kTv').onclick=()=>window.open(tvUrl(e),'_blank','noopener')}
+function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
+ {const st=ev&&guestGate()&&!isOnline(ev)?evOpenState(ev):{open:true};renderGuest.closed=!st.open;
+  if(!st.open&&ph&&!(g.step==='done'&&g.done)&&!['photo','review','mine'].includes(g.step)){ph.innerHTML=closedScreen(ev,st);return}
+  if(ev&&!isOnline(ev)&&guestGate()&&!isPubKiosk()&&['welcome','item'].includes(g.step)){const open=openOrderHere(ev);if(open){g.done=open.id;g.step='done';return renderDone()}}}
+ const qr=$('#gqr');if(qr&&ev){qr.innerHTML=qrSvg(evUrl(ev));$('#gqrl').textContent=ev.name}
+ if(g.step==='done'&&g.done){return renderDone()}
+ if(g.step==='mine')return renderMine();
+ const ST=gSteps(),idx=ST.indexOf(g.step),bm=bmode(),B=bm?BUN(g.bundle):null;
+ const head=g.step==='welcome'?'':`<div class="ghead"><button class="ibtn" id="gBack" aria-label="Back">${I('left')}</button><div class="prog" style="grid-template-columns:repeat(${ST.length},1fr)">${ST.map((s,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div><span class="glabel">Step ${idx+1} of ${ST.length}</span>${g.step==='item'&&!g.staff?`<button class="ibtn" id="myo2" aria-label="My orders" title="My orders">${I('cart')}</button>`:''}</div>`;
+ let body='',foot='';const t=totals();
+ if(g.step==='welcome'){
+  const nm=MINE.get().length;body=`${g.staff||isKiosk()?'':`<div class="gtop"><button class="btn sm" id="myo">${I('cart')}My orders${nm?` · ${nm}`:''}</button></div>`}<div class="hero"><img class="lg" src="${LOGO}" alt="Snavvo"><div>${ev?`<span class="chip evchip">${I('spark')}${esc(ev.name)}</span>`:''}</div>${isStation(ev)?`<div><span class="chip st-ready">${I('heart')}Complimentary${ev.client?' · courtesy of '+esc(ev.client):''}</span></div>`:''}
+  <div class="floaters"><div style="left:8%;top:40px;--r0:-10deg">${shapeArt(SPECS.sq61,110)}</div><div style="left:38%;top:0;--r0:4deg;animation-delay:.6s">${shapeArt(SPECS.r70,130)}</div><div style="right:6%;top:70px;--r0:12deg;animation-delay:1.2s">${shapeArt(SPECS.k37,96)}</div></div>
+  <h1 class="gt" style="font-size:30px">Turn your photo into a keepsake</h1><p class="gs">Made right here in minutes. No app, no sign-up.</p>${isKiosk()&&ev?`<div class="kqr"><div class="q">${qrSvg(evUrl(ev))}</div><span><b>In a queue?</b> Scan to order on your own phone. Collect here when your number is called.</span></div>`:''}
+  <div class="how"><div>${I('camera')}Pick a photo</div><div>${I('spark')}Make it yours</div><div>${I('heart')}Collect it</div></div></div>`;
+  foot=`<button class="btn p" id="gNext">Start ${I('right')}</button>`}
+ if(g.step==='item'){const LIST=PRODUCTS.filter(p=>!p.custom||(ev&&p.outlet===ev.outlet&&evPro(ev))),ons=LIST.filter(p=>prodOn(ev,p));if(g.prod&&!prodOn(ev,PROD(g.prod)))g.prod=null;if(ons.length===1)g.prod=ons[0].id;
+  body=`${g.staff?'':`<div class="gbrand"><img src="${LOGO}" alt="Snavvo"></div>`}<h1 class="gt">What would you like?</h1>${guestGate()&&perGuest(ev)&&!isOnline(ev)?`<p class="keepnote" style="margin:0 0 6px">${I('heart')}<span>Orders are just for you: up to ${perGuest(ev)} keepsake${perGuest(ev)>1?'s':''} each. Friends can order on their own phone or at the iPad.</span></p>`:''}<p class="gs">${ev&&!ev.walkin?`<b>${esc(ev.name)}</b> · `:''}${ons.length===1?`This event offers the <b>${esc(ons[0].name)}</b>. Tap Next to add your photo.`:ons.length<LIST.length?'Available at this event. You can add more later.':'Pick one to start. You can add more later.'}</p><div class="prods">${LIST.map((p,i)=>{const on=prodOn(ev,p);return `<button class="prod${on?'':' off'}" data-p="${p.id}" aria-pressed="${g.prod===p.id}" ${on?'':'disabled aria-disabled="true"'} style="animation-delay:${i*50}ms"><span class="tick">${I('check')}</span><span class="pr">${on?pl(p):'Not available'}</span><div class="art">${shapeArt(SPECS[p.spec])}</div><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></button>`}).join('')}</div>`;
+  foot=`<button class="btn p" id="gNext" ${g.prod?'':'disabled'}>Next: add photo ${I('right')}</button>`}
+ if(g.step==='bundle'){const n=g.cart.length,q=bundleQuote(g.bundle,g.cart.map(c=>c.prod)),full=q.full,ons=PRODUCTS.filter(p=>!p.custom&&B.prods.includes(p.id)&&prodOn(ev,p));if(!g.prod||!ons.find(p=>p.id===g.prod))g.prod=ons[0]?ons[0].id:null;
+  const last=g.lastSlot!=null&&g.cart[g.lastSlot]?g.cart[g.lastSlot]:null,smaller=!full&&n?liveBundles().find(x=>x.size===n&&x.id!==B.id&&g.cart.every(c=>x.prods.includes(c.prod))):null;
+  const plus=pid=>{const nq=bundleQuote(g.bundle,[...g.cart.map(c=>c.prod),pid]);return nq.total-q.total};
+  body=`<div class="bhd"><span class="chip evchip">${I('tag')}${esc(B.name)} · ${B.size} for ${money(B.price)}</span><button class="lnk" id="bChange">Change bundle</button></div>
+  <h1 class="gt">${!full?(n?`Now photo ${n+1}`:'Add your first photo'):q.extra?`${n} keepsakes`:'Your bundle is ready'}</h1><p class="gs">${!full?`Upload and edit one photo at a time. ${B.size-n} to go.`:q.capped?`Check out now, or add ${q.toNext} more at no extra cost.`:`Check out now, or add more at ${money(q.each)} each.`}</p>
+  <div class="bprog" role="progressbar" aria-label="Bundle progress" aria-valuemin="0" aria-valuemax="${Math.max(B.size,n)}" aria-valuenow="${n}"><div><b>${full?`${n} keepsake${n>1?'s':''}`:`${n} of ${B.size} done`}</b><span>${full?I('check')+esc(q.tier.name)+(q.extra?` + ${q.extra} extra`:''):eachL(B)+' each'}</span></div><div class="bar"><span style="width:${Math.min(1,n/B.size)*100}%"></span></div></div>
+  ${full&&q.next?(q.capped?`<div class="nudge ok">${I('spark')}<span>You're paying the <b>${esc(q.next.name)}</b> price already. Add ${q.toNext} more photo${q.toNext>1?'s':''} at no extra cost.</span></div>`
+   :`<div class="nudge">${I('tag')}<span>Add <b>${q.toNext}</b> more for <b>${esc(q.next.name)}</b>: ${q.next.size} for ${money(q.next.price)}, just ${eachL(q.next)} each.${q.next.price>q.total?` That's <b>${money(q.next.price-q.total)}</b> more than now.`:''}</span><button class="btn sm" data-up="${esc(q.next.id)}">Upgrade</button></div>`):''}
+  ${last?`<div class="dupe"><img src="${last.img}" alt="" style="${clipStyle(SPECS[last.spec])}"><div><b>Photo ${g.lastSlot+1} added</b><span>Want it again? Copy it into slot ${n+1}${full?` (${addLabel(plus(last.prod))})`:''}.</span></div><button class="btn sm" data-dup="${g.lastSlot}">${I('copy')}Duplicate</button></div>`:''}
+  ${bPicker(ev,B,'Next keepsake')}
+  <div class="slots">${Array.from({length:Math.max(B.size,n)},(_,i)=>{const c=g.cart[i];if(c)return `<div class="slot on${i>=B.size?' xtra':''}" style="animation-delay:${Math.min(i,8)*30}ms"><img src="${c.img}" alt="Photo ${i+1}" style="${clipStyle(SPECS[c.spec])}"><span class="sn">${i+1}</span><small>${esc(BACK[c.prod]&&c.prod!=='rdm'?BACK[c.prod]:PROD(c.prod).name)}</small><div class="sact"><button data-ed="${i}" aria-label="Change photo ${i+1}" title="Change">${I('pen')}</button><button data-dup="${i}" aria-label="Duplicate photo ${i+1}" title="Duplicate">${I('copy')}</button><button data-rm="${i}" aria-label="Remove photo ${i+1}" title="Remove">${I('trash')}</button></div></div>`;
+   return i===n?`<button class="slot add" data-add aria-label="Add photo ${i+1}">${I('plus')}<span>Add photo</span><span class="sn">${i+1}</span></button>`:`<div class="slot empty"><span class="sn">${i+1}</span></div>`}).join('')}
+   ${full?`<button class="slot add more1" data-addx aria-label="Add one more photo">${I('plus')}<span>Add one more</span><small>${g.prod?addLabel(plus(g.prod)):''}</small></button>`:''}</div>
+  ${!full&&B.size-n>1?`<label class="multi">${I('image')}<span><b>Choose ${B.size-n===B.size?'all your':`your other ${B.size-n}`} photos at once</b><small>Then position each one in turn</small></span><input type="file" accept="image/*" multiple id="multi" class="sr"></label>`:''}
+  ${smaller?`<p class="mut bsw">Only need ${n}? <button class="lnk" data-sw="${smaller.id}">Switch to ${esc(smaller.name)}, ${smaller.size} for ${money(smaller.price)}</button></p>`:''}`;
+  foot=`<div class="tot"><span class="mut">Total</span><b>${money(q.total)}</b></div>${full?`<button class="btn p" id="gNext">Check out ${I('right')}</button>`:`<button class="btn p" id="gNext" ${g.prod?'':'disabled'}>${I('camera')}Add photo ${n+1} of ${B.size}</button>`}`}
+ if(g.step==='photo'){const p=PROD(g.prod);
+  body=`<h1 class="gt">${g.img?'Position your photo':'Add your photo'}</h1><p class="gs">${esc(p.name)} · ${bm&&g.replace!=null?`Replacing photo ${g.replace+1} in your ${esc(B.name)}`:bm?(g.cart.length<B.size?`Photo ${g.cart.length+1} of ${B.size} in your ${esc(B.name)}${g.queue&&g.queue.length?` · ${g.queue.length} more waiting`:''}`:`Extra photo ${g.cart.length+1} · ${addLabel(bundleQuote(g.bundle,[...g.cart.map(c=>c.prod),g.prod]).total-totals().total)}`):pl(p)}</p>${bm?bPicker(ev,B,'Keepsake for this photo',true):''}`+(g.img?`<div class="ed" id="ed"><canvas id="edc"></canvas></div><div class="edbar"><button class="ibtn" id="zo" aria-label="Zoom out">${I('minus')}</button><input type="range" id="zoom" min="1" max="4" step="0.01" aria-label="Zoom"><button class="ibtn" id="zi" aria-label="Zoom in">${I('plus')}</button><button class="ibtn" id="rot" aria-label="Rotate">${I('rotate')}</button><button class="ibtn" id="chg" aria-label="Change photo">${I('image')}</button></div>
+   <div class="pvw"><canvas id="pvc" aria-hidden="true"></canvas><div><b>How it will look</b><span>${esc(pvLabel())}</span></div></div>
+   <div class="hint"><i></i>Keep faces inside the orange line</div><div class="qa" id="qa"></div><div class="bctl" id="bctl"></div><p class="mut" style="margin:4px 0 0">Drag to move · pinch or slide to zoom${spNow().wraps?' · the pale edge wraps round the back':''}</p>
+   ${ev&&ev.guestDecor!==false&&decorOK(ev)?`<button class="deco" id="deco">${I('spark')}More: border, stickers, emoji, logo</button>`:''}`
+   :`<label class="drop"><span class="big">${I('camera')}</span><b>Take or choose a photo</b><span>From your camera or gallery</span><input type="file" accept="image/*" id="file"${bm&&g.replace==null&&B.size-g.cart.length>1?' multiple':''}></label>${bm&&g.replace==null&&B.size-g.cart.length>1?`<p class="mut" style="text-align:center;margin:8px 0 0">Tip: select several photos at once and we'll take you through each one.</p>`:''}<p class="mut" style="text-align:center;margin:14px 0 6px">We check every photo for you:</p><div class="tips"><span class="chip">${I('spark')}Lighting</span><span class="chip">${I('zoom')}Sharpness</span><span class="chip">${I('image')}Print quality</span></div>${!isOnline(ev)?`<p class="keepnote">${I('lock')}<span>${keepNote(ev)}</span></p>`:''}`);
+  foot=`${bm&&g.img&&g.queue&&g.queue.length?`<button class="btn ghost" id="gSkip">Skip</button>`:''}<button class="btn p" id="gNext" ${g.img?'':'disabled'}>${I('cart')}${bm&&g.replace!=null?'Replace photo':bm?(g.queue&&g.queue.length?'Add and next photo':'Add to my bundle'):'Add to my order'}</button>`}
+ if(g.step==='review'){const need=ev&&ev.dmin>0&&t.pay==='booth'?Math.max(0,ev.dmin-t.pcs):null;const modes=ev?(ev.mode==='both'?['booth','prepaid']:[ev.mode]):['booth'];
+  body=bm?(()=>{const q=t.quote;return `<h1 class="gt">Review and place order</h1><p class="gs">${esc(q.tier.name)}${q.extra?` + ${q.extra} extra`:''} · ${t.pcs} keepsake${t.pcs>1?'s':''}</p><div class="bsum"><div class="bthumbs">${g.cart.map(c=>`<img src="${c.img}" alt="" style="${clipStyle(SPECS[c.spec])}">`).join('')}</div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span><b>${esc(q.tier.name)}${q.extra?` + ${q.extra} extra`:''}</b><span class="mut" style="display:block">${q.tier.size} for ${money(q.tier.price)}${q.extra?` · extras ${money(q.each)} each`:''}${q.capped?` · capped at the ${esc(q.next.name)} price`:''}</span></span><b style="font-size:20px;flex:none">${money(q.total)}</b></div></div>
+  <button class="addmore" id="more">${I('pen')}Edit or add more</button>${t.pcs<B.size?`<div class="deal">Add <b>${B.size-t.pcs}</b> more photo${B.size-t.pcs>1?'s':''} to complete your bundle.</div>`:q.capped?`<div class="deal">${I('spark')} You can add ${q.toNext} more photo${q.toNext>1?'s':''} at no extra cost.</div>`:''}`})():`<h1 class="gt">Review and place order</h1><p class="gs">${t.pcs} keepsake${t.pcs===1?'':'s'} so far${guestGate()&&perGuest(ev)?` · up to ${perGuest(ev)} per guest`:''} · pick up at the booth</p>${g.cart.map((c,i)=>`<div class="ci"><img src="${c.img}" alt="" style="${clipStyle(SPECS[c.spec])}"><div><b>${esc(PROD(c.prod).name)}</b><span class="mut">${isStation(ev)?'Complimentary':money(price(PROD(c.prod))*c.qty)}</span></div><div class="qty"><button data-dq="${i}" aria-label="One less">${c.qty===1?I('trash'):I('minus')}</button><span>${c.qty}</span><button data-iq="${i}" aria-label="One more">${I('plus')}</button></div></div>`).join('')}
+  <button class="addmore" id="more">${I('plus')}Add another keepsake</button>
+  ${bm||need===null?'':need>0?`<div class="deal">Add <b>${need}</b> more to get <b>${ev.doff}% off</b> everything<div class="bar"><span style="width:${t.pcs/ev.dmin*100}%"></span></div></div>`:`<div class="deal got">${I('spark')} Pack deal unlocked: ${ev.doff}% off (−${money(t.deal)})</div>`}`;
+  if(isOnline(ev)){const u=CLOUD.on&&CLOUD.user,needLogin=CLOUD.on&&!u&&!shopR().guests,guest=CLOUD.on&&!needLogin&&(!u||CLOUD.customer.isGuest()),pf=CLOUD.profile,dv=(pf&&pf.delivery)||{},R=shopR();g.ful='delivery';
+   if(pf&&!g.name&&(dv.name||pf.full_name))g.name=dv.name||pf.full_name;if(pf&&!g.phone&&(dv.phone||pf.phone))g.phone=dv.phone||pf.phone;if(!g.addr&&dv.address){g.addr=dv.address;g.unit=dv.unit||'';g.postal=dv.postal||''}if(g.saveAddr===undefined)g.saveAddr=true;
+   const gap=Math.round((+R.freeOver-t.sub)*100)/100;
+   body+=`${t.fee?`<div class="nudge">${I('truck')}<span>Spend <b>${money(gap)}</b> more for <b>free delivery</b> (orders from ${money(R.freeOver)}).</span><button class="btn sm" id="moreFree">Add more</button></div>`:`<div class="nudge ok">${I('truck')}<span><b>Free delivery</b> on this order.</span></div>`}
+   <h3 style="margin:20px 0 8px">Delivery address</h3><p class="mut" style="margin:-4px 0 10px">Delivered anywhere in Singapore.${dispatchBy()?` Pay today and we dispatch by <b>${dispatchBy()}</b>.`:''}${u&&u.email&&!guest?` Updates go to <b>${esc(u.email)}</b>.`:''}</p>
+   <div class="row"><label class="fld">Name<input id="nm" value="${esc(g.name)}" autocomplete="name" autocapitalize="words" placeholder="Who receives it"></label><label class="fld">Mobile<input id="mb" type="tel" value="${esc(g.phone)}" inputmode="tel" autocomplete="tel" placeholder="8123 4567"></label></div>
+   ${guest?`<label class="fld" style="margin-top:10px">Email for your receipt<input id="em" type="email" value="${esc(g.email||'')}" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com"></label>`:''}
+   <label class="fld" style="margin-top:10px">Address<input id="ad" value="${esc(g.addr)}" autocomplete="street-address" placeholder="Block and street, e.g. 10 Anson Road"></label>
+   <div class="row" style="margin-top:10px"><label class="fld">Unit no. <span class="mut" style="font-weight:400">(optional)</span><input id="un" value="${esc(g.unit||'')}" placeholder="#12-01"></label><label class="fld">Postal code<input id="pc" value="${esc(g.postal)}" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="079903" aria-describedby="pcHint"></label></div><p class="mut" id="pcHint" aria-live="polite" style="margin:6px 0 0;font-size:13px">Type your postal code and we'll fill in the street.</p>
+   <label class="fld" style="margin-top:10px">Delivery notes <span class="mut" style="font-weight:400">(optional)</span><input id="dn" value="${esc(g.dnote||'')}" maxlength="200" placeholder="e.g. leave with the guardhouse"></label>
+   ${u&&!guest?`<label class="tog" style="margin:12px 0 0"><input type="checkbox" id="svA" ${g.saveAddr?'checked':''}><span>Save this address for next time</span></label>`:''}
+   <h3 style="margin:22px 0 8px">Order summary</h3><div class="sumtab"><div><span>Keepsakes (${t.pcs})</span><b>${money(t.sub)}</b></div><div><span>Delivery</span><b>${t.fee?money(t.fee):'Free'}</b></div><div class="tt"><span>Total</span><b>${money(t.total)}</b></div><div class="gl"><span>Includes GST (${R.gstRate}%)</span><span>${money(t.gst)}</span></div></div>
+   <div class="deal" style="margin-top:12px">${I('lock')} Pay securely by card or PayNow with Stripe. We email your receipt and start printing straight away.</div>
+   <label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photos and details are used only to make and deliver my order.</span></label>
+   ${guest&&!u?`<p class="mut" style="margin:12px 0 0;font-size:14px">No account needed. Already have one? <button class="lnk" id="gLogin">Sign in</button> to use your saved address.</p>`:''}${needLogin?`<div class="deal" style="margin-top:14px">${I('lock')} Sign in or create a free account to pay. Your keepsakes stay in your cart.</div>`:''}<p class="err" id="ferr"></p>`;
+   foot=`<div class="tot"><span class="mut">Total</span><b>${money(t.total)}</b></div>${needLogin?`<button class="btn p" id="gLogin">${I('lock')}Sign in to pay</button>`:`<button class="btn p paybtn" id="gNext" ${g.cart.length&&(!bm||t.pcs>=B.size)?'':'disabled'}>${I('lock')}<span><b>Pay ${money(t.total)}</b><small>Card or PayNow · secured by Stripe</small></span></button>`}`;
+  }else{
+  body+=`<h3 style="margin:22px 0 8px">Your details</h3><p class="mut" style="margin:-4px 0 10px">So we can call you when it's ready.</p><div class="row"><label class="fld">Name<input id="nm" value="${esc(g.name)}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Your name"></label><label class="fld">Mobile<input id="mb" type="tel" value="${esc(g.phone)}" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="8123 4567"></label></div>
+  ${isStation(ev)?`<div class="deal got" style="margin-top:18px">${I('heart')} These keepsakes are complimentary${ev.client?', courtesy of '+esc(ev.client):''}.</div>`:`<h3 style="margin:20px 0 10px">How would you like to pay?</h3><div class="paycards">${modes.map(m=>`<button class="pay" data-pay="${m}" aria-pressed="${t.pay===m}"><span class="ic">${I(m==='booth'?'money':'tag')}</span><span><b>${m==='booth'?'Pay at the booth':'Prepaid by organiser'}</b><small>${m==='booth'?'Cash or PayNow when your number is called':'Enter your event claim code'}</small></span><span class="rd"></span></button>`).join('')}</div>`}
+  ${t.pay==='prepaid'?`<label class="fld" style="margin-top:12px">Claim code<input id="cc" value="${esc(g.code)}" autocapitalize="characters" placeholder="From your invitation"></label><p class="mut">Covers up to ${ev.quota} piece${ev.quota>1?'s':''} per guest.</p>`:''}
+  ${g.staff?`<p class="mut" style="margin-top:14px">${I('check')} Staff capture: consent is collected at the booth. Name is optional.</p>`:`<label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photo, name and mobile number are used only to make and hand over my keepsake${isStation(ev)?', and that a copy of my keepsake photo is shared with the event organiser as a record of the event':''}. Photos are deleted automatically ${EVENT_KEEP_DAYS} days after ${ev&&!ev.walkin&&ev.date?'the event ends':'your order'}.</span></label>`}<p class="err" id="ferr"></p>`;
+  foot=`<div class="tot"><span class="mut">Total</span><b>${totL(t)}</b></div><button class="btn p" id="gNext" ${g.cart.length?'':'disabled'}>${I('check')}Place order</button>`}}
+ ph.innerHTML=head+`<div class="gbody ${g.dir}">${body}</div><div class="gfoot">${foot}</div>`;
+ const bk=$('#gBack');if(bk)bk.onclick=()=>{if(bm){if(g.step==='bundle'){saveCart();location.hash='shop';return}g.queue=[];g.replace=null;g.img=null;return step('bundle','back')}const i=STEPS.indexOf(g.step);if(i===0&&document.body.classList.contains('fromsite')){location.hash=document.body.classList.contains('online')?'shop':'home';return}if(g.step==='photo'&&!g.img&&document.body.classList.contains('online')&&!g.cart.length){location.hash='shop';return}if(g.step==='photo'&&g.img){g.img=null;return renderGuest()}if(g.step==='review')return step('item','back');step(i<=0?'welcome':STEPS[i-1],'back')};
+ const nx=$('#gNext');
+ if(g.step==='welcome'){nx.onclick=()=>step('item');const my=$('#myo');if(my)my.onclick=()=>step('mine')}
+ const my2=$('#myo2');if(my2)my2.onclick=()=>step('mine');
+ if(g.step==='item'){$$('.prod').forEach(b=>b.onclick=()=>{buzz(12);g.prod=b.dataset.p;$$('.prod').forEach(x=>x.setAttribute('aria-pressed',x===b));nx.disabled=false;clearTimeout(g._a);g._a=setTimeout(()=>step('photo'),380)});nx.onclick=()=>step('photo')}
+ if(g.step==='bundle'){const full=g.cart.length>=B.size,addOne=()=>{g.lastSlot=null;step('photo')};
+  nx.onclick=()=>full?step('review'):addOne();$$('[data-add]').forEach(b=>b.onclick=addOne);
+  $$('[data-addx]').forEach(b=>b.onclick=()=>moreSheet(addOne));
+  $('#bChange').onclick=()=>{saveCart();location.hash='shop'};
+  const mu=$('#multi');if(mu)mu.onchange=e=>queueFiles(e.target.files);
+  $$('[data-ed]').forEach(b=>b.onclick=()=>slotSheet(+b.dataset.ed));
+  $$('[data-dup]').forEach(b=>b.onclick=()=>dupSlot(+b.dataset.dup));
+  $$('[data-up]').forEach(b=>b.onclick=()=>{g.bundle=b.dataset.up;saveCart();buzz([20,40,20]);toast(`Upgraded to ${BUN(g.bundle).name}`,'spark');g.dir='';renderGuest()});
+  $$('[data-rm]').forEach(b=>b.onclick=()=>{g.cart.splice(+b.dataset.rm,1);g.lastSlot=null;saveCart();g.dir='';renderGuest()});
+  $$('[data-sw]').forEach(b=>b.onclick=()=>{g.bundle=b.dataset.sw;saveCart();g.dir='';renderGuest();toast('Switched to '+BUN(g.bundle).name,'tag')})}
+ if(bm&&(g.step==='bundle'||g.step==='photo')){$$('[data-bsp]').forEach(b=>b.onclick=()=>{buzz(12);const sp=b.dataset.bsp;if(!g.prod||PROD(g.prod).spec!==sp){const ons=PRODUCTS.filter(p=>!p.custom&&B.prods.includes(p.id)&&prodOn(ev,p)&&p.spec===sp);g.prod=(ons.find(p=>p.id==='rdm')||ons[0]).id}g.dir='';renderGuest()});
+  $$('[data-bp]').forEach(b=>b.onclick=()=>{buzz(12);g.prod=b.dataset.bp;g.dir='';renderGuest()})}
+ if(g.step==='photo'){const f=$('#file');if(f)f.onchange=e=>{const fl=e.target.files;if(bm&&fl&&fl.length>1)return queueFiles(fl);load(fl[0])};if(g.img)buildEditor();nx.onclick=addToCart;
+  const sk=$('#gSkip');if(sk)sk.onclick=()=>{g.img=null;if(g.queue&&g.queue.length)load(g.queue.shift());else step('bundle')}}
+ if(g.step==='review'){$$('[data-dq]').forEach(b=>b.onclick=()=>{const c=g.cart[+b.dataset.dq];c.qty--;if(!c.qty)g.cart.splice(+b.dataset.dq,1);if(!g.cart.length)return step('item','back');renderGuest()});
+  $$('[data-iq]').forEach(b=>b.onclick=()=>{const lim=guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest.`,'x');return}g.cart[+b.dataset.iq].qty++;renderGuest()});$('#more').onclick=()=>{const lim=!bm&&guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest. Orders are just for you.`,'x');return}step(bm?'bundle':'item','back')};$('#nm').oninput=e=>g.name=e.target.value;$('#mb').oninput=e=>g.phone=e.target.value;const csb=$('#cs');if(csb)csb.onchange=e=>g.consent=e.target.checked;
+  const cc=$('#cc');if(cc)cc.oninput=e=>g.code=e.target.value;$$('[data-pay]').forEach(b=>b.onclick=()=>{g.pay=b.dataset.pay;g.dir='';renderGuest()});
+  $$('[data-ful]').forEach(b=>b.onclick=()=>{g.ful=b.dataset.ful;g.dir='';renderGuest()});const ad=$('#ad');if(ad)ad.oninput=e=>{g.addr=e.target.value;g.addrAuto=false};const pcI=$('#pc');if(pcI)pcI.oninput=async e=>{g.postal=e.target.value.replace(/\D/g,'').slice(0,6);if(g.postal.length===6&&(!g.addr||g.addrAuto)){const hint=$('#pcHint'),pc=g.postal;if(hint)hint.textContent='Looking up your address…';const a=await postalLookup(pc);if(pc!==g.postal)return;if(a){g.addr=a;g.addrAuto=true;const ai=$('#ad');if(ai)ai.value=a;if(hint)hint.textContent='Found it. Add your unit number if you have one.'}else if(hint)hint.textContent="We couldn't find that postal code. Please type your address."}};const un=$('#un');if(un)un.oninput=e=>g.unit=e.target.value;const dn=$('#dn');if(dn)dn.oninput=e=>g.dnote=e.target.value;const sv=$('#svA');if(sv)sv.onchange=e=>g.saveAddr=e.target.checked;const emI=$('#em');if(emI)emI.oninput=e=>g.email=e.target.value;const mf=$('#moreFree');if(mf)mf.onclick=()=>step('bundle','back');
+  const gl=$('#gLogin');if(gl)gl.onclick=()=>{saveCart();location.hash='login'};if(nx)nx.onclick=place}
+ g.dir=''}
+function renderDone(){const od=S.orders.find(x=>x.id===g.done),ph=$('#phone');if(!od){resetGuest();return renderGuest()}
+ if(od.fulfil){try{sessionStorage.removeItem('snv_cart')}catch(e){}const steps=['new','printing','ready','collected'],idx=steps.indexOf(od.status),del=od.fulfil.method==='delivery';
+  ph.innerHTML=`<div class="gbody" style="padding-top:20px"><div style="text-align:center"><span class="chip st-ready">${I('check')}Order placed</span></div>
+  <div class="ticket"><div class="ref">Your order</div><div class="qno" style="font-size:44px">${esc(od.ref)}</div><div class="ref">${esc(od.name)} · ${pcsCount(od)} keepsake${pcsCount(od)>1?'s':''} · ${money(od.total)}</div></div>
+  <div class="track">${['Received','Printing',del?'Packed':'Ready',del?'Shipped':'Collected'].map((l,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'now':''}"><span class="dot">${i<=idx?I('check'):''}</span>${l}</div>`).join('')}</div>
+  <p style="text-align:center;margin:14px 6px">${od.paid?'Payment received. ':`We will email PayNow details for <b>${money(od.total)}</b>${od.email?` to <b>${esc(od.email)}</b>`:''}. `}${del?'We deliver once it is printed.':'We message you when it is ready to collect.'}</p>${od.gst?`<p class="mut" style="text-align:center;margin:0 6px 10px;font-size:13px">Total ${money(od.total)}${+od.delivery_fee?` incl. ${money(od.delivery_fee)} delivery`:' with free delivery'} · includes GST ${money(od.gst)}</p>`:''}
+  <div style="display:grid;gap:10px;margin-top:8px"><a class="btn" href="#account">${I('cart')}See my orders</a><a class="btn ghost" href="#shop">Keep shopping</a></div></div>`;return}
+ const steps=['new','printing','ready','collected'],idx=steps.indexOf(od.status);
+ const rd=od.status==='ready';if(g.lastSt&&g.lastSt!==od.status&&rd)readyAlert(od);g.lastSt=od.status;
+ ph.innerHTML=`<div class="gbody" style="padding-top:20px">${rd?`<div class="readyhd">${I('check')}<b>Ready for pickup!</b><span>Come to the booth and show this screen</span></div>`:`<div style="text-align:center"><span class="chip st-ready">${I('check')}Order placed</span></div>`}
+ <div class="ticket${rd?' ready':''}"><div class="ref">${rd?'Collect with number':'Your queue number'}</div><div class="qno">#${pad(od.no)}</div><div class="ref">${esc(od.name)} · ${pcsCount(od)} keepsake${pcsCount(od)>1?'s':''}</div><hr><div class="ref">Order ${esc(od.ref)}</div></div>
+ ${(()=>{const x=photoExpiry(od);return x?`<p class="keepnote" style="justify-content:center;margin:4px 0 10px">${I('lock')}<span>Your photo is deleted automatically on ${fmtDay(x)}.</span></p>`:''})()}<div class="track">${['Received','Printing','Ready','Collected'].map((l,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'now':''}"><span class="dot">${i<=idx?I('check'):''}</span>${l}</div>`).join('')}</div>
+ <p style="text-align:center;margin:14px 6px">${od.status==='ready'?`<b>Your keepsake${pcsCount(od)>1?'s are':' is'} ready.</b>${od.pay==='booth'&&!od.paid?` Please pay <b>${money(od.total)}</b> when you collect.`:''}`:od.status==='collected'?'Collected. Enjoy your keepsake!':od.pay==='booth'&&!od.paid?`Please pay <b>${money(od.total)}</b> at the booth when we call <b>#${pad(od.no)}</b>.`:'We will call your number when it is ready. This screen updates by itself.'}</p></div>
+ ${(()=>{const evd=evOf(od.event),blocked=!g.staff&&!isKiosk()&&guestGate()&&(od.status==='new'||od.status==='printing');return `<div class="gfoot">${g.staff||isKiosk()?'':`<button class="btn" id="tomine" style="flex:none">${I('cart')}My orders</button>`}${blocked?`<p class="mut" style="margin:0;font-size:13px;align-self:center">Each guest has one order at a time. You can order again once this one is ready.</p>`:`<button class="btn p" id="again">${I(g.staff?'camera':'plus')}${g.staff?'Next photo':isKiosk()?'Done, next guest':'Start a new order'}</button>`}</div>`})()}`;
+ const ag=$('#again');if(ag)ag.onclick=()=>{if(isKiosk()&&CLOUD.newGuest)CLOUD.newGuest();resetGuest();step(isKiosk()?'welcome':'item')};const tm=$('#tomine');if(tm)tm.onclick=()=>step('mine','back')}
+function readyAlert(od){buzz([220,90,220,90,420]);try{const A=window.AudioContext||window.webkitAudioContext;if(A){const c=readyAlert.c||(readyAlert.c=new A()),t=c.currentTime;[784,1047,1319].forEach((f,i)=>{const o=c.createOscillator(),gn=c.createGain();o.frequency.value=f;o.type='sine';gn.gain.setValueAtTime(0,t+i*.16);gn.gain.linearRampToValueAtTime(.25,t+i*.16+.02);gn.gain.exponentialRampToValueAtTime(.001,t+i*.16+.5);o.connect(gn).connect(c.destination);o.start(t+i*.16);o.stop(t+i*.16+.55)})}}catch(e){}
+ toast(`#${pad(od.no)} is ready for pickup!`,'heart');const T=document.title;let k=0;clearInterval(readyAlert.f);readyAlert.f=setInterval(()=>{document.title=k++%2?T:`Ready! #${pad(od.no)}`;if(k>12){clearInterval(readyAlert.f);document.title=T}},900)}
+document.addEventListener('pointerdown',()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!readyAlert.c){readyAlert.c=new A()}if(readyAlert.c&&readyAlert.c.state==='suspended')readyAlert.c.resume()}catch(e){}},{once:false,passive:true});
+function renderMine(){const ph=$('#phone'),ids=MINE.get(),list=S.orders.filter(o=>ids.includes(o.id)).sort((a,b)=>b.t-a.t);
+ ph.innerHTML=`<div class="ghead"><button class="ibtn" id="gBack" aria-label="Back">${I('left')}</button><b style="flex:1">My orders</b></div><div class="gbody ${g.dir}">
+ <h1 class="gt">Your keepsakes</h1><p class="gs">${I('lock')} Private to you. Only orders placed on this phone, or found with both the order number and your mobile, appear here.</p>
+ <div class="mine">${list.length?list.map(o=>`<button class="mo${o.status==='ready'?' rdy':''}" data-mo="${o.id}"><div class="row" style="flex-wrap:nowrap"><span style="flex:1"><b>Queue #${pad(o.no)}</b><small class="mut" style="display:block">${esc((evOf(o.event)||{}).name||'')} · ${fmtT(o.t)}</small></span><span class="chip st-${o.status}" style="flex:none">${o.status==='ready'?'Ready for pickup':STL[o.status]}</span></div>
+  <div class="ph">${pieceCodes(o).slice(0,8).map(p=>`<img src="${p.it.img||BLANK}" alt="" style="${clipStyle(SPECS[p.it.spec])}">`).join('')}</div><div class="row"><span class="mut">${esc(o.ref)} · ${pcsCount(o)} piece${pcsCount(o)>1?'s':''}</span><b style="flex:none">${o.pay==='booth'?money(o.total):PAYL[o.pay]}</b></div></button>`).join(''):`<div class="empty">${I('cart')}<span>No orders on this phone yet.</span></div>`}</div>
+ <div class="panel" style="margin-top:18px;box-shadow:none"><h3>Find an order</h3><p class="mut" style="margin:4px 0 10px">Ordered on another phone? Enter both details from your ticket.</p>
+ <label class="fld">Order number<input id="fRef" placeholder="e.g. HQ-E01-007" autocapitalize="characters"></label><label class="fld" style="margin-top:10px">Mobile used<input id="fMob" type="tel" inputmode="tel" placeholder="8123 4567"></label><p class="err" id="fErr"></p><button class="btn block" id="fGo">${I('search')}Find my order</button></div></div>
+ <div class="gfoot"><button class="btn p" id="again">${I('plus')}Start a new order</button></div>`;
+ $('#gBack').onclick=()=>step(g.cart.length?'review':'item','back');$('#again').onclick=()=>{resetGuest();step('item')};
+ $$('[data-mo]').forEach(b=>b.onclick=()=>{g.done=b.dataset.mo;step('done')});
+ $('#fGo').onclick=()=>{const r=$('#fRef').value.trim().toUpperCase(),m=$('#fMob').value.replace(/\D/g,'').slice(-8),o=S.orders.find(x=>x.ref.toUpperCase()===r&&m.length>=8&&x.phone.replace(/\D/g,'').slice(-8)===m);
+  if(!o){$('#fErr').textContent='No order matches both details. Check the number on your ticket.';buzz(60);return}MINE.add(o.id);toast('Order added to this phone','check');renderMine()};g.dir=''}
+function load(file){if(!file)return;if(file.size>40e6){toast('That photo is too large. Try a smaller one.','x');return}const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,2400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);g.orig=c;g.img=c;g.lowOk=false;g.adj={auto:false,bright:false,sharp:false};g.qa=analyse(c);fit();g.dir='';renderGuest()};im.onerror=()=>toast('That photo could not be opened. Try a JPG or PNG.','x');im.src=url}
+const cover=()=>Math.max(E/g.img.width,E/g.img.height);
+function fit(){g.z=cover();g.ox=E/2;g.oy=E/2}
+function clamp(){g.z=Math.max(g.z,cover());const mx=(g.img.width*g.z-E)/2,my=(g.img.height*g.z-E)/2;g.ox=Math.min(E/2+mx,Math.max(E/2-mx,g.ox));g.oy=Math.min(E/2+my,Math.max(E/2-my,g.oy))}
+function buildEditor(){edc=$('#edc');const dpr=window.devicePixelRatio||1;edc.width=E*dpr;edc.height=E*dpr;$('#zoom').value=(g.z/cover()).toFixed(2);draw();
+ const ed=$('#ed'),pts=new Map();let last=null;const sc=()=>E/ed.clientWidth;
+ ed.onpointerdown=e=>{if(e.target.closest('.edbar'))return;ed.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);last=null};
+ ed.onpointermove=e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);if(pts.size===1){g.ox+=(e.clientX-p[0])*sc();g.oy+=(e.clientY-p[1])*sc()}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last)zoomBy(d/last);last=d}clamp();draw()};
+ ed.onpointerup=ed.onpointercancel=e=>{pts.delete(e.pointerId);last=null};
+ ed.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY<0?1.06:1/1.06);clamp();draw()};
+ $('#zoom').oninput=e=>{g.z=cover()*+e.target.value;clamp();draw()};$('#zi').onclick=()=>{zoomBy(1.15);clamp();draw()};$('#zo').onclick=()=>{zoomBy(1/1.15);clamp();draw()};
+ $('#rot').onclick=()=>{const c=document.createElement('canvas'),s=g.orig||g.img;c.width=s.height;c.height=s.width;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(Math.PI/2);x.drawImage(s,-s.width/2,-s.height/2);g.orig=c;g.img=processImg(c,g.adj||{});fit();draw();$('#zoom').value=1};
+ $('#chg').onclick=()=>{g.img=null;renderGuest()};
+ renderQA();bannerCtl();const dc=$('#deco');if(dc)dc.onclick=()=>openDesigner({design:gDesign(),specKey:PROD(g.prod).spec,lockSpec:true,title:'Decorate your keepsake',saveLabel:'Done',bg:(x,W)=>{drawPhoto(x,W/E)},onSave:dd=>{g.design=dd||{...blankDesign()};draw();bannerCtl()}})}
+// ===== photo quality: analyse + enhance =====
+function analyse(src){const k=Math.min(1,480/Math.max(src.width,src.height)),W=Math.max(8,Math.round(src.width*k)),H=Math.max(8,Math.round(src.height*k)),c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);const a=x.getImageData(0,0,W,H).data,L=new Float32Array(W*H);let sum=0,hi=0,lo=0;
+ for(let i=0,p=0;i<a.length;i+=4,p++){const l=(.2126*a[i]+.7152*a[i+1]+.0722*a[i+2])/255;L[p]=l;sum+=l;if(l>.97)hi++;if(l<.04)lo++}
+ const n=W*H,mean=sum/n;let ls=0,lq=0,m=0;for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const p=y*W+xx,v=(4*L[p]-L[p-1]-L[p+1]-L[p-W]-L[p+W])*255;ls+=v;lq+=v*v;m++}
+ const lap=lq/m-(ls/m)**2;return {mean,hi:hi/n,lo:lo/n,sharp:lap}}
+function lightState(q){if(q.mean<.3||q.lo>.35)return ['warn','Looks dark','Tap Brighten or Auto-enhance'];if(q.mean>.78||q.hi>.25)return ['warn','Looks washed out','Tap Auto-enhance to balance it'];return ['ok','Good lighting','']}
+function sharpState(q){if(q.sharp<40)return ['warn','May be out of focus','If faces look blurry, try another photo or tap Sharpen'];if(q.sharp<110)return ['mid','Slightly soft','Sharpen can help'];return ['ok','Sharp','']}
+function processImg(src,adj){if(!adj.auto&&!adj.bright&&!adj.sharp)return src;const W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);
+ const D=x.getImageData(0,0,W,H),a=D.data;let lo=0,hi=255,gam=1,sat=1;
+ if(adj.auto){const hist=new Uint32Array(256);for(let i=0;i<a.length;i+=16)hist[(.2126*a[i]+.7152*a[i+1]+.0722*a[i+2])|0]++;const tot=hist.reduce((s,v)=>s+v,0);let acc=0;
+  for(let v=0;v<256;v++){acc+=hist[v];if(acc>tot*.01){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>tot*.01){hi=v;break}}if(hi-lo<40){lo=0;hi=255}
+  let ms=0;for(let v=0;v<256;v++)ms+=hist[v]*Math.min(1,Math.max(0,(v-lo)/(hi-lo)));const mn=Math.max(.05,ms/tot);gam=Math.min(1.5,Math.max(.6,Math.log(.5)/Math.log(mn)));sat=1.1}
+ if(adj.bright)gam*=.75;
+ const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++){const t=Math.min(1,Math.max(0,(v-lo)/(hi-lo)));lut[v]=255*Math.pow(t,gam)}
+ for(let i=0;i<a.length;i+=4){let r=lut[a[i]],g2=lut[a[i+1]],b=lut[a[i+2]];if(sat!==1){const l=.2126*r+.7152*g2+.0722*b;r=l+(r-l)*sat;g2=l+(g2-l)*sat;b=l+(b-l)*sat}a[i]=r;a[i+1]=g2;a[i+2]=b}
+ if(adj.sharp){const o=new Uint8ClampedArray(a),amt=.6;for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const p=(y*W+xx)*4;for(let ch=0;ch<3;ch++){const q=p+ch,v=o[q],lap=4*v-o[q-4]-o[q+4]-o[q-W*4]-o[q+W*4];a[q]=v+amt*lap}}}
+ x.putImageData(D,0,0);return c}
+function updRes(){const el=$('#qRes');if(!el||!g.dpi)return;const st=g.dpi<150?'warn':g.dpi<220?'mid':'ok';el.className='qb '+st;el.querySelector('b').textContent=st==='warn'?'Low resolution':st==='mid'?'OK for print':'Print-ready';el.querySelector('small').textContent=st==='warn'?'Zoom out or use a sharper photo':''}
+function renderQA(){const box=$('#qa');if(!box||!g.qa)return;const q=g.adjQa||g.qa,[ls,lt,lh]=lightState(q),[ss,stt,sh]=sharpState(q),ic=st=>I(st==='ok'?'check':'spark');
+ box.innerHTML=`<div class="qrow"><div class="qb ${ls}">${ic(ls)}<span><b>${lt}</b><small>${lh}</small></span></div><div class="qb ${ss}">${ic(ss)}<span><b>${stt}</b><small>${sh}</small></span></div><div class="qb ok" id="qRes">${I('image')}<span><b>Print-ready</b><small></small></span></div></div>
+ <div class="qfix">${[['auto','spark','Auto-enhance'],['bright','spark','Brighten'],['sharp','zoom','Sharpen']].map(([k,i2,l])=>`<button class="chip qt" data-adj="${k}" aria-pressed="${!!g.adj[k]}">${I(i2)}${l}</button>`).join('')}${(g.adj.auto||g.adj.bright||g.adj.sharp)?`<button class="chip qt" data-adj="reset">${I('rotate')}Original</button>`:''}</div>`;
+ $$('[data-adj]').forEach(b=>b.onclick=()=>{buzz(10);const k=b.dataset.adj;if(k==='reset')g.adj={auto:false,bright:false,sharp:false};else g.adj[k]=!g.adj[k];
+  b.disabled=true;setTimeout(()=>{g.img=processImg(g.orig,g.adj);g.adjQa=(g.adj.auto||g.adj.bright||g.adj.sharp)?analyse(g.img):null;draw();renderQA()},20)});updRes()}
+const BSW=['#5B3DF5','#1f3a68','#c0392b','#e2432f','#d4a017','#f06292','#2e7d32','#111111','#ffffff'];
+const bText=d=>d.items.find(i=>i.kind==='text'&&(i.y>.7||i.y<.3));
+function bannerCtl(){const box=$('#bctl');if(!box)return;if(!decorOK(curEv())){box.innerHTML='';return}const d=gDesign(),on=!!(d&&d.layout==='banner'),t=on&&bText(d);
+ box.innerHTML=`<label class="tog" style="margin:14px 0 8px"><input type="checkbox" id="bOn" ${on?'checked':''}><b>Add a banner</b><span class="mut" style="font-weight:400">optional</span></label>
+ ${on?`<div class="bpanel"><label class="fld">Banner text<input id="bTx" value="${esc(t?t.text:'')}" maxlength="40" placeholder="e.g. Birthday 2026" enterkeyhint="done"></label>
+ <div class="row" style="margin-top:10px;flex-wrap:nowrap"><div class="seg" style="flex:none"><button data-bp="top" aria-pressed="${d.pos==='top'}">Top</button><button data-bp="bottom" aria-pressed="${d.pos!=='top'}">Bottom</button></div>
+ <div class="bsw">${BSW.map(c=>`<button data-bc="${c}" style="background:${c}" aria-label="Banner colour ${c}" aria-pressed="${d.color===c}"></button>`).join('')}</div></div></div>`:''}`;
+ $('#bOn').onchange=e=>{buzz(10);let n=JSON.parse(JSON.stringify(gDesign()||blankDesign()));
+  if(e.target.checked){n.layout='banner';n.pos=n.pos||'bottom';n.bh=n.bh||.26;if(!bText(n))n.items.push({id:'bt',kind:'text',text:'',font:'Figtree',color:'#ffffff',x:.5,y:n.pos==='top'?.15:.85,size:.075,rot:0})}
+  else{n.layout='none';n.items=n.items.filter(i=>!(i.kind==='text'&&(i.y>.7||i.y<.3)))}
+  g.design=n;draw();bannerCtl();const tx=$('#bTx');if(tx)tx.focus()};
+ if(!on)return;
+ $('#bTx').oninput=e=>{const n=g.design||(g.design=JSON.parse(JSON.stringify(gDesign())));const it=bText(n);if(it)it.text=e.target.value;draw()};
+ $$('[data-bp]').forEach(b=>b.onclick=()=>{const n=g.design||(g.design=JSON.parse(JSON.stringify(gDesign())));const old=n.pos;n.pos=b.dataset.bp;if(old!==n.pos)n.items.forEach(i=>{if(i.y>.7||i.y<.3)i.y=1-i.y});draw();bannerCtl()});
+ $$('[data-bc]').forEach(b=>b.onclick=()=>{const n=g.design||(g.design=JSON.parse(JSON.stringify(gDesign())));n.color=b.dataset.bc;const it=bText(n);if(it)it.color=['#ffffff','#f5c542','#d4a017'].includes(n.color)?'#120e2f':'#ffffff';draw();bannerCtl()})}
+function zoomBy(f){g.ox=E/2+(g.ox-E/2)*f;g.oy=E/2+(g.oy-E/2)*f;g.z*=f;const zr=$('#zoom');if(zr)zr.value=(Math.max(g.z,cover())/cover()).toFixed(2)}
+function drawPhoto(ctx,k){const w=g.img.width*g.z*k,h=g.img.height*g.z*k;ctx.drawImage(g.img,g.ox*k-w/2,g.oy*k-h/2,w,h)}
+// Live preview of the finished piece: only the front face shows (the rest wraps round the back),
+// with a little light and shadow, and the key ring for keychains.
+const PV_BACK={key:'Key ring at the top',sqm:'Magnet on the back',rdm:'Magnet on the back',bad:'Safety pin on the back',mir:'Pocket mirror on the back',bot:'Bottle opener on the back'};
+const pvLabel=()=>{const sp=spNow();return `${sp.face||sp.cut||sp.print} mm front${PV_BACK[g.prod]?' · '+PV_BACK[g.prod]:''}`};
+function drawKeepsakePv(){const pc=$('#pvc');if(!pc||!g.img)return;const sp=spNow(),P=112,dpr=window.devicePixelRatio||1;if(pc.width!==P*dpr){pc.width=pc.height=P*dpr;pc.style.width=pc.style.height=P+'px'}
+ const x=pc.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,P,P);const face=sp.face||sp.cut||sp.print,key=g.prod==='key',F=key?P*.62:P*.8,cx=P/2,cy=key?P*.6:P/2,k=(F/face)/(E/sp.print);
+ if(key){x.lineWidth=3;x.strokeStyle='#4F6096';x.beginPath();x.arc(cx,cy-F/2-9,8,0,Math.PI*2);x.stroke();x.lineWidth=2;x.beginPath();x.moveTo(cx,cy-F/2-1);x.lineTo(cx,cy-F/2-3);x.stroke()}
+ x.save();x.shadowColor='rgba(20,45,120,.32)';x.shadowBlur=10;x.shadowOffsetY=4;x.beginPath();shapePath(x,sp,face,cx,cy,F/face);x.fillStyle='#FFF8EF';x.fill();x.restore();
+ x.save();x.beginPath();shapePath(x,sp,face,cx,cy,F/face);x.clip();x.translate(cx-E/2*k,cy-E/2*k);drawPhoto(x,k);x.setTransform(dpr,0,0,dpr,0,0);
+ try{renderDesign(x,sp,gDesign(),cx,cy,F/face*(face/sp.print)*(sp.print/face));drawArt(x,sp,cx,cy,F/face)}catch(e){}
+ const gl=x.createLinearGradient(cx-F/2,cy-F/2,cx+F/2,cy+F/2);gl.addColorStop(0,'rgba(255,248,239,.38)');gl.addColorStop(.45,'rgba(255,248,239,0)');gl.addColorStop(1,'rgba(11,25,66,.12)');x.fillStyle=gl;x.fillRect(cx-F/2,cy-F/2,F,F);x.restore();
+ x.beginPath();shapePath(x,sp,face,cx,cy,F/face);x.lineWidth=1.5;x.strokeStyle=g.prod==='bad'||g.prod==='mir'||g.prod==='bot'?'rgba(79,96,150,.9)':'rgba(20,45,120,.18)';x.stroke()}
+function draw(){const sp=spNow(),ctx=edc.getContext('2d'),dpr=edc.width/E,s=E/sp.print;
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,E,E);drawPhoto(ctx,1);renderDesign(ctx,sp,gDesign(),E/2,E/2,s);drawArt(ctx,sp,E/2,E/2,s);
+ ctx.beginPath();ctx.rect(0,0,E,E);shapePath(ctx,sp,sp.print,E/2,E/2,s);ctx.fillStyle='rgba(11,25,66,.86)';ctx.fill('evenodd');
+ if(sp.face<sp.print){ctx.beginPath();shapePath(ctx,sp,sp.print,E/2,E/2,s);shapePath(ctx,sp,sp.face,E/2,E/2,s);ctx.fillStyle='rgba(255,248,239,.38)';ctx.fill('evenodd')}
+ ctx.beginPath();shapePath(ctx,sp,sp.safe,E/2,E/2,s);ctx.setLineDash([7,5]);ctx.lineWidth=2.5;ctx.strokeStyle='#FFA124';ctx.stroke();ctx.setLineDash([]);
+ g.dpi=(E/g.z)/(sp.print/25.4);updRes();drawKeepsakePv()}
+function addToCart(){if(!g.img)return;{const d=gDesign();if(d&&!designReady(d))return ensureDesignAssets(d).then(addToCart)}if(g.dpi&&g.dpi<150&&!g.lowOk)return lowResSheet();g.lowOk=false;{const lim=!bmode()&&guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest.`,'x');g.img=null;return step('review')}}const sp=spNow(),O=Math.round(sp.print/25.4*300),c=document.createElement('canvas');c.width=c.height=O;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,O,O);x.save();x.beginPath();shapePath(x,sp,sp.print,O/2,O/2,O/sp.print);x.clip();drawPhoto(x,O/E);x.restore();renderDesign(x,sp,gDesign(),O/2,O/2,O/sp.print);drawArt(x,sp,O/2,O/2,O/sp.print);
+ buzz(20);const item={prod:g.prod,spec:PROD(g.prod).spec,qty:1,img:c.toDataURL('image/jpeg',.9)};g.img=null;
+ if(bmode()&&g.replace!=null&&g.cart[g.replace]){const i=g.replace;g.cart[i]=item;g.replace=null;g.lastSlot=null;saveCart();toast(`Photo ${i+1} replaced`,'check');return step('bundle')}
+ g.cart.push(item);
+ if(bmode()){g.lastSlot=g.cart.length-1;saveCart();if(g.queue&&g.queue.length&&g.cart.length<BUN(g.bundle).size){toast(`Photo ${g.cart.length} added`,'check');g.lastSlot=null;return load(g.queue.shift())}g.queue=[];return step('bundle')}
+ toast('Added to your order','cart');step('review')}
+// Bundle keepsake picker (shape, then the back for the big round). Shared by the bundle and photo steps.
+function bPicker(ev,B,label,compact){const ons=PRODUCTS.filter(p=>!p.custom&&B.prods.includes(p.id)&&prodOn(ev,p));if(ons.length<2)return '';
+ const specs=[...new Set(ons.map(p=>p.spec))],curSpec=g.prod?PROD(g.prod).spec:null,variants=ons.filter(p=>p.spec===curSpec),repr=sp=>ons.find(p=>p.spec===sp&&p.id==='rdm')||ons.find(p=>p.spec===sp),shapeName=sp=>ons.filter(p=>p.spec===sp).length>1?'Big round':repr(sp).name;
+ return `<p class="blbl">${label}</p><div class="bpick${compact?' sm':''}">${specs.map(sp=>`<button class="bp" data-bsp="${sp}" aria-pressed="${curSpec===sp}">${shapeArt(SPECS[sp],compact?24:34)}<span>${esc(shapeName(sp))}</span></button>`).join('')}</div>
+  ${variants.length>1?`<p class="blbl">Back of the big round</p><div class="bbacks">${variants.map(p=>`<button class="chip qt" data-bp="${p.id}" aria-pressed="${g.prod===p.id}">${esc(BACK[p.id]||p.name)}</button>`).join('')}</div>`:''}`}
+// Several photos picked at once: edit the first now, the rest follow one by one.
+function queueFiles(list){const B=BUN(g.bundle);if(!B)return;const room=Math.max(0,B.size-g.cart.length);let fs=[...(list||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));if(!fs.length)return;
+ if(room&&fs.length>room){toast(`Your ${B.name} has room for ${room} more. Starting with the first ${room}.`,'image');fs=fs.slice(0,room)}
+ g.queue=fs.slice(1);g.replace=null;g.lastSlot=null;g.img=null;g.step='photo';g.dir='';load(fs[0])}
+// Change a finished slot: swap the back of a big round, replace the photo, or remove it.
+function slotSheet(i){const c=g.cart[i],ev=curEv(),B=BUN(g.bundle),ph=$('#phone');if(!c||!B||!ph)return;const old=$('#ups');if(old)old.remove();
+ const backs=PRODUCTS.filter(p=>!p.custom&&B.prods.includes(p.id)&&prodOn(ev,p)&&p.spec===c.spec);
+ const d=document.createElement('div');d.id='ups';d.className='ups';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','upsT');
+ d.innerHTML=`<div class="in"><img class="sthumb" src="${c.img}" alt="" style="${clipStyle(SPECS[c.spec])}"><h2 id="upsT">Photo ${i+1}</h2><p class="mut">${esc(BACK[c.prod]&&c.prod!=='rdm'?BACK[c.prod]:PROD(c.prod).name)}</p>
+  ${backs.length>1?`<p class="blbl" style="text-align:left">Back of the big round</p><div class="bbacks" style="justify-content:center">${backs.map(p=>`<button class="chip qt" data-sb="${p.id}" aria-pressed="${c.prod===p.id}">${esc(BACK[p.id]||p.name)}</button>`).join('')}</div>`:''}
+  <button class="btn p block" id="stRep">${I('image')}Replace photo or keepsake</button><button class="btn block danger" id="stRm">${I('trash')}Remove</button><button class="btn ghost block" id="stNo">Done</button></div>`;
+ ph.appendChild(d);const close=()=>d.remove();$('#stNo').onclick=close;d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape')close()};$('#stRep').focus();
+ $$('#ups [data-sb]').forEach(b=>b.onclick=()=>{c.prod=b.dataset.sb;saveCart();buzz(12);close();g.dir='';renderGuest();toast(`Photo ${i+1} is now a ${(BACK[c.prod]||PROD(c.prod).name).toLowerCase()}`,'check')});
+ $('#stRep').onclick=()=>{close();g.replace=i;g.queue=[];g.prod=c.prod;g.img=null;step('photo')};
+ $('#stRm').onclick=()=>{close();g.cart.splice(i,1);g.lastSlot=null;saveCart();g.dir='';renderGuest()}}
+// A photo too small for its keepsake: say so before it goes in the order.
+function lowResSheet(){const ph=$('#phone'),sp=spNow();if(!ph)return;const old=$('#ups');if(old)old.remove();
+ const d=document.createElement('div');d.id='ups';d.className='ups';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','upsT');
+ d.innerHTML=`<div class="in"><span class="upic warn">${I('image')}</span><h2 id="upsT">This photo may print blurry</h2><p class="mut">It's small for a ${sp.face} mm keepsake, especially at this zoom. Zoom out, or choose a sharper photo for the best result.</p>
+  <button class="btn p block" id="lrBack">Adjust or change photo</button><button class="btn ghost block" id="lrGo">Use it anyway</button></div>`;
+ ph.appendChild(d);const close=()=>d.remove();d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape')close()};$('#lrBack').focus();
+ $('#lrBack').onclick=close;$('#lrGo').onclick=()=>{close();g.lowOk=true;addToCart()}}
+// Bundle: copy a finished photo into the next slot. Past the bundle size it becomes an extra piece.
+function dupSlot(i){const b=BUN(g.bundle),c=g.cart[i];if(!b||!c)return;const go=()=>{buzz(15);g.cart.push({...c});g.lastSlot=i;saveCart();g.dir='';renderGuest();const sl=$$('.slot.on')[g.cart.length-1];if(sl&&sl.animate)sl.animate([{transform:'scale(.7)'},{transform:'scale(1.06)'},{transform:'none'}],{duration:350})};
+ if(g.cart.length>=b.size)return moreSheet(go,c.prod);go()}
+// Going past the bundle: offer the bigger bundle (saves money) or one extra at the bundle's per-piece price.
+// Asked once per order; after "Just add one" extras are added straight away, with a tip in the builder.
+function moreSheet(then,pid){const b=BUN(g.bundle),ph=$('#phone');if(!b||!ph)return;const prods=g.cart.map(c=>c.prod),q=bundleQuote(g.bundle,prods),add=pid||g.prod,q1=bundleQuote(g.bundle,[...prods,add]),up=q.next;
+ if(g.moreOk||!up)return then();const old=$('#ups');if(old)old.remove();
+ const d=document.createElement('div');d.id='ups';d.className='ups';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','upsT');
+ const save=Math.round(((q.total/Math.max(1,q.n))*up.size-up.price)*100)/100;
+ d.innerHTML=`<div class="in"><span class="upic">${I('spark')}</span><h2 id="upsT">Want more keepsakes?</h2><p class="mut">Your ${esc(b.name)} is full. Go bigger and save, or just add one.</p>
+  <button class="upc pick" id="upYes"><div><b>Upgrade to ${esc(up.name)}</b><span>${up.size} keepsakes · ${eachL(up)} each${save>0?` · save ${money(save)}`:''}${up.price>q.total?` · ${money(up.price-q.total)} more than now`:''}</span></div><em>${money(up.price)}</em></button>
+  <button class="upc pick alt" id="upOne"><div><b>Just add one more</b><span>${q1.n} keepsakes · ${money(q1.total)} in total</span></div><em>${addLabel(q1.total-q.total)}</em></button>
+  <button class="btn ghost block" id="upNo">Not now</button></div>`;
+ ph.appendChild(d);const close=()=>d.remove();$('#upNo').onclick=close;d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape')close()};$('#upYes').focus();
+ $('#upYes').onclick=()=>{close();g.bundle=up.id;saveCart();buzz([20,40,20]);toast(`Upgraded to ${up.name}`,'spark');then()};
+ $('#upOne').onclick=()=>{close();g.moreOk=true;saveCart();then()}}
+function place(e){const btn=e&&e.currentTarget,ev=curEv(),t=totals(),err=m=>{buzz(60);$('#ferr').textContent=m;$('#ferr').animate&&$('#ferr').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})};
+ if(isOnline(ev)){if(CLOUD.on&&!CLOUD.user&&!shopR().guests){saveCart();location.hash='login';return}const guest=CLOUD.on&&(!CLOUD.user||CLOUD.customer.isGuest());if(!g.name.trim())return err('Please enter your name.');if(!/^[689]\d{7}$/.test(g.phone.replace(/\s/g,'')))return err('Please enter your Singapore mobile number.');if(g.addr.trim().length<5)return err('Please enter your delivery address.');if(!/^\d{6}$/.test(g.postal.trim()))return err('Please enter your 6-digit postal code.');if(guest&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((g.email||'').trim()))return err('Please enter your email so we can send your receipt.');
+  if(!bmode())return err('Please choose a bundle in the Shop first.');if(t.pcs<t.bundle.size)return err(`Your ${t.bundle.name} needs ${t.bundle.size} photos. You have ${t.pcs}.`)}
+ if(!g.name.trim()&&!g.staff)return err('Please enter your name so we can call you.');if(ev&&!isOnline(ev)&&guestGate()){const lim=perGuest(ev);if(lim&&t.pcs>lim)return err(`Up to ${lim} keepsake${lim>1?'s':''} per guest. Orders are just for you.`);const os=evOpenState(ev);if(!os.open){const last=(evWindows(ev)||[]).filter(([,b])=>b<=Date.now()).pop();if(!(last&&Date.now()-last[1]<10*6e4))return err('Ordering is closed right now.')}}
+ if(!g.consent&&!g.staff)return err('Please tick the consent box to continue.');
+ if(isStation(ev)){const left=compLeft(ev);if(!left)return err('All complimentary keepsakes for this event have been made. Thank you!');if(t.pcs>left)return err(`Only ${left} complimentary keepsake${left>1?'s are':' is'} left. Please remove ${t.pcs-left}.`);if(ev.perGuest&&t.pcs>ev.perGuest)return err(`Each guest can have up to ${ev.perGuest} keepsake${ev.perGuest>1?'s':''}.`)}
+ if(t.pay==='prepaid'){if(!ev||(!(CLOUD&&CLOUD.on&&!CLOUD.me)&&g.code.trim().toUpperCase()!==String(ev.claim||'').toUpperCase()))return err('That claim code is not valid for this event.');if(t.pcs>ev.quota)return err(`This prepaid event covers ${ev.quota} piece${ev.quota>1?'s':''} per guest. Remove some or pay at the booth.`)}
+ const o=outlet(),no=S.orders.filter(x=>x.outlet===S.cur&&x.event===(ev&&ev.id)).reduce((m,x)=>Math.max(m,x.no),0)+1;
+ const od={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ref:`${o.code}-${ev?ev.code:'E00'}-${pad(no)}`,no,outlet:S.cur,event:ev&&ev.id,name:g.name.trim()||'Walk-in',phone:g.phone.trim(),consent:true,staff:!!g.staff,pay:t.pay,paid:t.pay==='prepaid'||t.pay==='comp',status:'new',t:Date.now(),
+  items:g.cart.map(c=>({prod:c.prod,pname:PROD(c.prod).name,spec:c.spec,qty:c.qty,unit:t.quote?Math.round(t.quote.total/t.quote.n*100)/100:price(PROD(c.prod)),img:c.img})),sub:t.sub,deal:t.deal,total:t.total,printed:{}};
+ if(t.quote){const q=t.quote;od.bundle={id:q.tier.id,name:q.tier.name,size:q.tier.size,price:q.tier.price,chosen:q.chosen.id,extra:q.extra,each:q.each,capped:q.capped}}
+ if(isOnline(ev)){od.email=(CLOUD.user&&CLOUD.user.email)||(g.email||'').trim();try{if(od.email)sessionStorage.setItem('snv_gmail',JSON.stringify(od.email))}catch(x){}od.fulfil={method:'delivery',name:g.name.trim(),phone:g.phone.trim(),address:g.addr.trim(),unit:(g.unit||'').trim(),postal:g.postal.trim(),notes:(g.dnote||'').trim()};od.delivery_fee=t.fee;od.gst=t.gst}
+ if(CLOUD&&CLOUD.on){if(g.busy)return;g.busy=true;if(btn){btn.disabled=true;btn.dataset.l=btn.innerHTML;btn.textContent='Sending…'}
+  (async()=>{if(isOnline(ev)&&!CLOUD.user){if(btn)btn.textContent='Starting checkout…';const ok=await CLOUD.customer.guest();if(!ok){g.busy=false;saveCart();toast('Please sign in or create a free account to pay. Your keepsakes stay in your cart.','lock');location.hash='login';return false}}return true})().then(go=>go&&CLOUD.placeOrder(od,`${o.code}-${ev?ev.code:'W'}`,g.code.trim()).then(async()=>{if(isOnline(ev)){if(g.saveAddr&&CLOUD.customer.saveDelivery)CLOUD.customer.saveDelivery(od.fulfil).catch(()=>{});if(btn)btn.textContent='Opening secure payment…';try{const url=await CLOUD.checkout({kind:'order',orderId:od.id});try{sessionStorage.removeItem('snv_cart')}catch(x){}S.orders.push(od);MINE.add(od.id);location.href=url;return}catch(x){if(x.code!=='NOT_CONFIGURED')toast(x.message,'x')}}g.busy=false;finish()})).catch(x=>{g.busy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=btn.dataset.l}err(CLOUD.errMsg(x))});return}
+ finish();function finish(){
+ buzz([30,60,30]);S.orders.push(od);save();if(!g.staff)MINE.add(od.id);if(CLOUD&&CLOUD.on&&!CLOUD.me&&od.event)CLOUD.pieces[od.event]=(CLOUD.pieces[od.event]||0)+pcsCount(od);g.done=od.id;g.step='done';renderGuest();const ph=$('#phone');if(ph&&ph.getBoundingClientRect().top<0)ph.scrollIntoView({block:'start'});renderCtx();confetti();
+ if(document.body.classList.contains('kiosk')){clearTimeout(g._k);g._k=setTimeout(()=>{resetGuest();renderGuest()},25000)}}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const cols=['#FFA124','#142D78','#FFA124','#FFF8EF','#142D78','#FFA124'],ps=Array.from({length:140},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+ let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<150)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+
+// ===== booth =====
+let sheet=null;
+function activeOrders(){return S.orders.filter(o=>o.outlet===S.cur&&o.status!=='collected'&&(!$('#evOnly').checked||o.event===(curEv()&&curEv().id)))}
+const kpi=(ic,label,val)=>`<div class="kpi"><span class="ic">${I(ic)}</span><div><span>${label}</span><b>${val}</b></div></div>`;
+function renderBooth(){const act=activeOrders().sort((a,b)=>a.no-b.no),col=S.orders.filter(o=>o.outlet===S.cur&&o.pay==='booth'&&o.paid).reduce((s,o)=>s+o.total,0),due=act.filter(o=>o.pay==='booth'&&!o.paid).reduce((s,o)=>s+o.total,0);
+ $('#bk').innerHTML=kpi('cart','Received',act.filter(o=>o.status==='new').length)+kpi('printer','Printing',act.filter(o=>o.status==='printing').length)+kpi('check','Ready to collect',act.filter(o=>o.status==='ready').length)+kpi('money','To collect at booth',money(due));
+ const colDef=[['new','Received','cart'],['printing','Printing','printer'],['ready','Ready for pickup','check']];
+ $('#board').innerHTML=colDef.map(([k,l,ic])=>{const list=act.filter(o=>o.status===k);return `<div class="col"><h3>${I(ic)}${l}<span class="chip">${list.length}</span></h3>${list.length?list.map(o=>`<div class="oc"><div class="top"><span class="thumbs">${o.items.slice(0,3).map(i=>`<img src="${i.img||BLANK}" alt="">`).join('')}</span><span class="qn">#${pad(o.no)}</span><span style="flex:1;font-weight:700">${esc(o.name)}</span></div>
+  <div class="meta">${o.items.map(i=>`${i.qty}× ${esc(i.pname)}`).join(' · ')}<br>${o.pay!=='booth'?`<span class="chip">${PAYL[o.pay]}</span>`:o.paid?`<span class="chip st-ready">Paid ${money(o.total)}</span>`:`<span class="chip st-new">To collect ${money(o.total)}</span>`}</div>
+  <div class="acts">${o.pay==='booth'&&!o.paid?`<button class="btn sm" data-a="paid" data-id="${o.id}">${I('money')}Paid</button>`:''}${k!=='ready'?`<button class="btn sm" data-a="ready" data-id="${o.id}">${I('check')}Ready</button>`:`<button class="btn sm p" data-a="collected" data-id="${o.id}">${I('heart')}Collected</button>`}<button class="btn sm ghost" data-a="open" data-id="${o.id}">Details</button></div></div>`).join(''):`<div class="empty" style="padding:22px 10px">${I(ic)}<span>Nothing here</span></div>`}</div>`}).join('');
+ $$('#board [data-a]').forEach(b=>b.onclick=()=>act1(b.dataset.a,b.dataset.id));
+ const pend=pendingPieces();
+ $('#specbtns').innerHTML=Object.entries(SPECS).map(([k,sp])=>{const n=pend.filter(p=>p.it.spec===k).length;return `<button data-sheet="${k}" aria-pressed="${!!(sheet&&sheet.k===k)}" ${n?'':'disabled'}>${esc(sp.name)}<small>${n} piece${n===1?'':'s'}</small></button>`}).join('');
+ $$('[data-sheet]').forEach(b=>b.onclick=()=>{sheet={k:b.dataset.sheet};renderBooth()});
+ if(!sheet){const first=Object.keys(SPECS).find(k=>pend.some(p=>p.it.spec===k));if(first)sheet={k:first}}
+ if(sheet)sheet.list=pend.filter(p=>p.it.spec===sheet.k);if(sheet&&!sheet.list.length)sheet=null;
+ $$('[data-sheet]').forEach(b=>b.setAttribute('aria-pressed',!!(sheet&&sheet.k===b.dataset.sheet)));drawPreview();renderServe();renderStation()}
+function renderStation(){const ev=curEv(),box=$('#stn');if(!box)return;if(!isStation(ev)){box.hidden=true;return}box.hidden=false;
+ const os=S.orders.filter(o=>o.event===ev.id),made=os.reduce((s,o)=>s+pcsCount(o),0),printed=os.reduce((s,o)=>s+Object.keys(o.printed).length,0),comp=ev.comp||0;
+ const at=t=>{if(!ev.date||!t)return null;const [h,m]=t.split(':').map(Number),d=new Date(ev.date+'T00:00');d.setHours(h,m,0,0);return d};const st=at(ev.start),en=at(ev.end),now=new Date();
+ let tl='—',tsub='Set start and end times';if(st&&en){if(now<st){const m=Math.round((st-now)/6e4);tl=m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`;tsub='until start'}else if(now<en){const m=Math.round((en-now)/6e4);tl=`${Math.floor(m/60)}:${pad(m%60,2)}`;tsub='time left'}else{tl='Ended';tsub=`${ev.start}–${ev.end}`}}
+ const hl=st&&en&&now>st&&now<en?(en-now)/36e5:null,el=st&&now>st?Math.min(now,en||now)-st:0,pace=el>6e5?printed/(el/36e5):null,need=hl?Math.ceil(Math.max(0,comp-printed)/hl):null;
+ box.innerHTML=`<div><span class="kicker">Live Station${ev.client?' · '+esc(ev.client):''}</span><div class="big">${printed} <span class="mut" style="font-size:18px">of ${comp} printed</span></div><div class="pb"><span style="width:${Math.min(100,printed/comp*100)}%"></span></div><p class="mut" style="margin:6px 0 0">${made} ordered · ${Math.max(0,comp-made)} complimentary left</p></div>
+ <div><span class="mut">${tsub}</span><div class="big">${tl}</div></div><div><span class="mut">Current pace</span><div class="big">${pace?Math.round(pace):'—'}<span class="mut" style="font-size:14px"> /hr</span></div></div><div><span class="mut">Pace needed for ${comp}</span><div class="big">${need!==null?need:'—'}<span class="mut" style="font-size:14px"> /hr</span></div></div>
+ <div class="acts">${ev.capture!=='guest'?`<button class="btn p" id="stCap">${I('camera')}Staff capture</button>`:''}<button class="btn" id="stZip">${I('download')}Proof pack for client (ZIP)</button></div>`;
+ const sc=$('#stCap');if(sc)sc.onclick=staffCapture;$('#stZip').onclick=()=>proofPack(ev)}
+setInterval(()=>{if(view==='booth')renderStation()},30000);
+function pendingPieces(){const out=[];activeOrders().sort((a,b)=>a.no-b.no).forEach(o=>pieceCodes(o).forEach(p=>{if(!o.printed[p.code])out.push({...p,o})}));return out}
+function act1(a,id){const o=S.orders.find(x=>x.id===id);if(!o)return;if(a==='open')return openDrawer(id);
+ if(a==='paid')o.paid=true;if(a==='ready'){o.status='ready';toast(`#${pad(o.no)} is ready. The guest's screen has updated.`)}if(a==='collected'){o.status='collected';if(o.pay==='booth')o.paid=true;toast(`#${pad(o.no)} collected`,'heart')}save();renderAll()}
+function drawPreview(){const c=$('#pv'),x=c.getContext('2d'),s=c.width/210;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);$('#dl').disabled=!sheet;
+ if(!sheet){$('#pvmsg').textContent='Nothing waiting to print.';x.fillStyle='#4F6096';x.font='600 16px Figtree,sans-serif';x.textAlign='center';x.fillText('Sheet preview',c.width/2,c.height/2);return}
+ const sp=SPECS[sheet.k],sl=slots(sheet.k),page=sheet.list.slice(0,sl.length);
+ $('#pvmsg').textContent=`${sheet.list.length} piece${sheet.list.length>1?'s':''} · ${Math.ceil(sheet.list.length/sl.length)} page${Math.ceil(sheet.list.length/sl.length)>1?'s':''} · ${sl.length} per A4`;
+ sl.forEach(([cx,cy],i)=>{x.beginPath();shapePath(x,sp,sp.cut,cx*s,cy*s,s);x.strokeStyle='#DEDCDE';x.lineWidth=1;x.setLineDash([3,3]);x.stroke();x.setLineDash([]);const pc=page[i];if(!pc)return;
+  if(!pc.it.img)return;const im=new Image();im.onload=()=>{const w=sp.print*s;x.save();x.beginPath();shapePath(x,sp,sp.print,cx*s,cy*s,s);x.clip();x.drawImage(im,cx*s-w/2,cy*s-w/2,w,w);x.restore()};im.src=pc.it.img})}
+$('#evOnly').onchange=()=>{sheet=null;renderBooth()};
+$('#dl').onclick=async()=>{if(!sheet)return;const sp=SPECS[sheet.k],sl=slots(sheet.k),J=await needLib('jspdf');if(!J){toast('PDF library did not load. Check your connection.','x');return}
+ const doc=new J.jsPDF({unit:'mm',format:'a4'}),gd=$('#guides').checked,o=outlet(),sid='S'+pad(S.sheets.filter(x=>x.outlet===S.cur).length+1),log=[];
+ for(let p=0;p*sl.length<sheet.list.length;p++){if(p)doc.addPage();
+  sheet.list.slice(p*sl.length,(p+1)*sl.length).forEach((pc,i)=>{const [cx,cy]=sl[i],P=sp.print;
+   doc.saveGraphicsState();if(sp.shape==='circle')doc.circle(cx,cy,P/2,null);else doc.roundedRect(cx-P/2,cy-P/2,P,P,sp.radius,sp.radius,null);doc.clip();doc.discardPath();if(pc.it.img)doc.addImage(pc.it.img,'JPEG',cx-P/2,cy-P/2,P,P);doc.restoreGraphicsState();
+   if(gd){doc.setDrawColor(0);doc.setLineWidth(.15);if(sp.shape==='circle')doc.circle(cx,cy,sp.cut/2,'S');else{const r=sp.radius*sp.cut/sp.print;doc.roundedRect(cx-sp.cut/2,cy-sp.cut/2,sp.cut,sp.cut,r,r,'S')}}
+   const ly=cy+P/2+2.6;doc.setFontSize(5.5);const w=doc.getTextWidth(pc.code)+1.4;doc.setFillColor(255,255,255);doc.rect(cx-w/2,ly-2,w,2.6,'F');doc.setTextColor(60);doc.text(pc.code,cx,ly,{align:'center'});
+   log.push({code:pc.code,oid:pc.o.id,page:p+1,slot:i+1})});
+  doc.setFontSize(7);doc.setTextColor(120);doc.text(`Snavvo by Custominations · ${o.name} · ${sid} · ${sp.name} · page ${p+1} · print at 100% / Actual size`,8,293)}
+ const ok=await download(`${o.code}_${sid}_${sp.name.replace(/\s/g,'_')}.pdf`,doc.output('blob'));if(!ok)return;
+ S.sheets.push({id:sid,outlet:S.cur,spec:sheet.k,t:Date.now(),pieces:log.map(l=>l.code)});
+ log.forEach(l=>{const od=S.orders.find(x=>x.id===l.oid);od.printed[l.code]=`${sid} p${l.page} #${l.slot}`});
+ S.orders.forEach(od=>{if(od.status==='new'&&pieceCodes(od).every(p=>od.printed[p.code]))od.status='printing'});save();sheet=null;renderAll()};
+function renderServe(){const act=S.orders.filter(o=>o.outlet===S.cur&&o.event===(curEv()&&curEv().id));
+ $('#sReady').innerHTML=act.filter(o=>o.status==='ready').map(o=>`<span>#${pad(o.no)}</span>`).join('')||'<p style="color:#BDBFCE">None yet</p>';
+ $('#sMaking').innerHTML=act.filter(o=>o.status==='new'||o.status==='printing').map(o=>`<span>#${pad(o.no)}</span>`).join('')||'<p style="color:#BDBFCE">—</p>'}
+$('#openServe').onclick=()=>{const ev=curEv();if(!ev||isOnline(ev)){renderServe();$('#serve').classList.add('on');return}window.open(tvUrl(ev),'_blank','noopener')};$('#closeServe').onclick=()=>$('#serve').classList.remove('on');
+
+// ===== orders =====
+function filtered(){const q=$('#q').value.trim().toLowerCase(),fe=$('#fEv').value,fs=$('#fSt').value,ft=$('#fType').value;
+ return S.orders.filter(o=>o.outlet===S.cur&&(!ft||(ft==='shop')===isShopOrder(o))&&(!fe||o.event===fe)&&(!fs||o.status===fs)&&(!q||[o.ref,o.name,o.phone,...pieceCodes(o).map(p=>p.code)].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.t-a.t)}
+// ===== Guest photo downloads (booth owners): one at a time, or a ZIP of the ones ticked =====
+const GAL={sel:new Set(),shown:60,loaded:''};
+const safeName=t=>String(t||'').normalize('NFKD').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,30);
+const photoName=p=>`${p.code}${p.o.name?'_'+safeName(p.o.name):''}.jpg`;
+function galPieces(){const out=[];filtered().forEach(o=>{if(o.purged)return;pieceCodes(o).forEach(p=>{if(p.qtyIdx)return;out.push({...p,o})})});
+ const seen=new Set();return out.filter(p=>{const k=p.o.id+':'+p.ii;if(seen.has(k))return false;seen.add(k);return true})}
+function renderGallery(){const box=$('#gal');if(!box)return;const gb=$('#galPanel .galbar');if(bizPlan(S.cur)!=='pro'){if(gb)gb.style.display='none';$('#galMore').style.display='none';box.innerHTML=`<div class="deal" style="grid-column:1/-1">${I('lock')} <b>Photo downloads are part of Pro.</b> Get a 24-hour pass, a 48-hour pass or Pro monthly in Users and plans. <button class="btn sm" id="galUp" style="margin-left:8px">See plans</button></div>`;$('#galUp').onclick=()=>{go('users');setTimeout(()=>{const p=$('#planPanel');if(p)p.scrollIntoView({behavior:'smooth'})},100)};return}if(gb)gb.style.display='';const all=galPieces(),keys=new Set(all.map(p=>p.code));[...GAL.sel].forEach(c=>{if(!keys.has(c))GAL.sel.delete(c)});
+ const list=all.slice(0,GAL.shown);
+ box.innerHTML=list.length?list.map(p=>`<label class="gi${GAL.sel.has(p.code)?' on':''}"><input type="checkbox" data-gc="${esc(p.code)}" ${GAL.sel.has(p.code)?'checked':''} aria-label="Select ${esc(p.code)}"><img src="${p.it.img||BLANK}" alt="" loading="lazy" style="${clipStyle(SPECS[p.it.spec]||SPECS.r70)}"><span class="gc"><code>${esc(p.code)}</code><small>${esc(p.o.name||'')} · ${esc(p.it.pname)}${p.it.qty>1?` ×${p.it.qty}`:''}</small></span><button type="button" class="ibtn" data-gd="${esc(p.code)}" aria-label="Download ${esc(p.code)}" title="Download">${I('download')}</button></label>`).join('')
+  :`<div class="empty" style="grid-column:1/-1">${I('image')}<span>No photos for these filters.</span></div>`;
+ $('#galMore').style.display=all.length>GAL.shown?'':'none';$('#galMore').onclick=()=>{GAL.shown+=60;renderGallery()};
+ const n=GAL.sel.size;$('#galCount').textContent=`${all.length} photo${all.length===1?'':'s'}${n?` · ${n} selected`:''}`;$('#galDl').disabled=!n;$('#galDl').lastChild.textContent=n>1?`Download ${n} as ZIP`:n?'Download photo':'Download selected';
+ $('#galAll').checked=!!all.length&&n===all.length;$('#galAll').indeterminate=n>0&&n<all.length;
+ $$('#gal [data-gc]').forEach(c=>c.onchange=()=>{c.checked?GAL.sel.add(c.dataset.gc):GAL.sel.delete(c.dataset.gc);renderGallery()});
+ $$('#gal [data-gd]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const p=all.find(x=>x.code===b.dataset.gd);if(p)dlPhotos([p])});
+ $('#galAll').onchange=e=>{if(e.target.checked)all.forEach(p=>GAL.sel.add(p.code));else GAL.sel.clear();renderGallery()};
+ $('#galClear').onclick=()=>{GAL.sel.clear();renderGallery()};
+ $('#galDl').onclick=()=>dlPhotos(all.filter(p=>GAL.sel.has(p.code)));
+ if(CLOUD&&CLOUD.on){const need=[...new Set(list.filter(p=>!p.it.img).map(p=>p.o))],sig=need.map(o=>o.id).join();if(need.length&&sig!==GAL.loaded){GAL.loaded=sig;CLOUD.ensureImgs(need).then(()=>{if(view==='orders')renderGallery()}).catch(()=>{})}}}
+async function dlPhotos(ps){if(!ps.length)return;const btn=$('#galDl');if(btn)btn.disabled=true;
+ try{if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs([...new Set(ps.map(p=>p.o))])}
+  const ok=ps.filter(p=>p.it.img);if(!ok.length){toast('These photos could not be loaded. Try again in a moment.','x');return}
+  const blobOf=async src=>(await fetch(src)).blob();
+  if(ok.length===1){await download(photoName(ok[0]),await blobOf(ok[0].it.img));return}
+  const Z=await needLib('JSZip');if(!Z){toast('ZIP library did not load. Check your connection.','x');return}
+  const zip=new Z(),used=new Set();for(const p of ok){let n=photoName(p);while(used.has(n))n=n.replace(/\.jpg$/,'_2.jpg');used.add(n);zip.file(n,await blobOf(p.it.img))}
+  const ev=evOf($('#fEv').value),nm=`${outlet().code}_${ev?safeName(ev.name):'photos'}_${todayStr()}.zip`;
+  await download(nm,await zip.generateAsync({type:'blob'}));if(ok.length<ps.length)toast(`${ps.length-ok.length} photo${ps.length-ok.length>1?'s':''} could not be loaded and were left out.`,'x')}
+ finally{if(btn&&btn.isConnected)btn.disabled=!GAL.sel.size}}
+const OSEL=new Set();
+function renderOrders(){const ft=$('#fType').value,evs=S.events.filter(e=>e.outlet===S.cur&&(!ft||(ft==='shop')===isOnline(e))),fe=evs.some(e=>e.id===$('#fEv').value)?$('#fEv').value:'';
+ $('#fEv').innerHTML='<option value="">All events</option>'+evs.map(e=>`<option value="${esc(e.id)}"${e.id===fe?' selected':''}>${esc(e.name)}</option>`).join('');
+ const list=filtered(),rev=list.reduce((s,o)=>s+o.total,0),pcs=list.reduce((s,o)=>s+pcsCount(o),0);
+ $('#stats').innerHTML=kpi('cart','Orders',list.length)+kpi('heart','Pieces',pcs)+kpi('money','Revenue',money(rev))+kpi('tag','Avg per order',money(list.length?rev/list.length:0))+kpi('printer','Sheets printed',S.sheets.filter(s=>s.outlet===S.cur).length);
+ $('#otab').innerHTML=list.length?list.map(o=>`<tr class="click${OSEL.has(o.id)?' sel':''}" data-o="${o.id}"><td class="ck"><input type="checkbox" data-ock="${o.id}" ${OSEL.has(o.id)?'checked':''} aria-label="Select ${esc(o.ref)}"></td><td style="white-space:nowrap"><span class="thumbs" style="vertical-align:middle;margin-right:8px">${o.items.slice(0,2).map(i=>`<img src="${i.img||BLANK}" alt="">`).join('')}</span><b>${esc(o.ref)}</b><br><span class="evtag${isShopOrder(o)?' shop':''}">${isShopOrder(o)?'Shop · delivery':esc((evOf(o.event)||{}).name||'Event')+' · pickup'}</span></td><td>${fmtT(o.t)}</td><td>${esc(o.name)}</td><td>${esc(o.phone||'—')}</td><td>${o.items.map(i=>`${i.qty}× ${esc(i.pname)}`).join('<br>')}</td><td class="n">${pcsCount(o)}</td><td class="n">${o.pay!=='booth'?PAYL[o.pay]:money(o.total)}</td><td>${o.pay!=='booth'?PAYL[o.pay]:o.paid?'Paid':'Unpaid'}</td><td><span class="chip st-${o.status}">${stLabel(o)}</span></td></tr>`).join(''):`<tr><td colspan="10"><div class="empty">${I('db')}<span>No orders yet. Place one from Guest experience.</span></div></td></tr>`;
+ $$('#otab tr[data-o]').forEach(r=>r.onclick=e=>{if(e.target.closest('td.ck'))return;openDrawer(r.dataset.o)});
+ const ids=new Set(list.map(o=>o.id));[...OSEL].forEach(id=>{if(!ids.has(id))OSEL.delete(id)});
+ $$('#otab [data-ock]').forEach(c=>c.onchange=()=>{c.checked?OSEL.add(c.dataset.ock):OSEL.delete(c.dataset.ock);renderOrders()});
+ const n=OSEL.size,printable=list.filter(o=>!o.purged).length;$('#oAll').checked=!!list.length&&n===list.length;$('#oAll').indeterminate=n>0&&n<list.length;
+ $('#oCount').textContent=n?`${n} of ${list.length} selected`:`Select all ${list.length}`;$('#oClear').hidden=!n;
+ $('#oPdf').lastChild.textContent=n?`PDF of ${n} selected`:`PDF of all ${printable} shown`;$('#oPdf').disabled=!(n||printable);
+ $('#oAll').onchange=e=>{if(e.target.checked)list.forEach(o=>OSEL.add(o.id));else OSEL.clear();renderOrders()};$('#oClear').onclick=()=>{OSEL.clear();renderOrders()};
+ $('#oPdf').onclick=async()=>{const b=$('#oPdf'),pick=(n?list.filter(o=>OSEL.has(o.id)):list).filter(o=>!o.purged);if(!pick.length){toast('These orders have no photos left to print.','x');return}
+  if(pick.length>60)toast(`Making one PDF of ${pick.length} orders. This can take a minute.`,'printer');b.disabled=true;try{await ordersPdf(pick)}finally{if(b.isConnected)b.disabled=false}};
+ const by={};list.forEach(o=>o.items.forEach(i=>{by[i.pname]=by[i.pname]||{n:0,r:0};by[i.pname].n+=i.qty;by[i.pname].r+=o.pay!=='booth'?0:i.unit*i.qty}));const mx=Math.max(1,...Object.values(by).map(v=>v.n));
+ $('#byprod').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div><span>${esc(k)}</span><span class="tr"><span style="width:${v.n/mx*100}%"></span></span><span class="n">${v.n} pcs · ${money(v.r)}</span></div>`).join(''):'<p class="mut">No sales yet.</p>';
+ renderGallery()}
+['#q','#fType','#fEv','#fSt'].forEach(s=>$(s).addEventListener('input',renderOrders));
+// Print-ready PDF for one event order. Each keepsake is placed at its machine template's image size,
+// with the template's gap between images (2–3 mm makes cutting easy) and a thin cut guide.
+const pdfTxt=t=>String(t||'').replace(/[^\x20-\x7E]/g,'').trim();
+// One order, or a batch (ticked or filtered orders). Pieces are grouped by print spec so each page uses one
+// machine template. Batches end with a pick list: page and slot (left to right, top to bottom) for every piece.
+async function ordersPdf(orders){const J=await needLib('jspdf');if(!J){toast('PDF library did not load. Check your connection.','x');return false}
+ orders=orders.filter(o=>!o.purged).sort((a,b)=>a.t-b.t);if(!orders.length){toast(`These photos were deleted after ${EVENT_KEEP_DAYS} days.`,'x');return false}
+ if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs(orders)}
+ const bad=new Set();orders.forEach(o=>{if(pieceCodes(o).some(p=>!p.it.img))bad.add(o.id)});
+ if(bad.size&&orders.length===1){toast('Some photos could not be loaded. Try again in a moment.','x');return false}
+ const use=orders.filter(o=>!bad.has(o.id));if(!use.length){toast('These photos could not be loaded. Try again in a moment.','x');return false}
+ const one=use.length===1?use[0]:null,pcs=[];use.forEach(o=>pieceCodes(o).forEach(p=>pcs.push({...p,o})));
+ const groups={};pcs.forEach(p=>(groups[p.it.spec]=groups[p.it.spec]||[]).push(p));
+ let doc=null,pageNo=0;const total=Object.entries(groups).reduce((n,[k,l])=>n+Math.ceil(l.length/gridFor(machineFor(k)).slots.length),0),marks=[],pick=[],day=fmtDay(Date.now());
+ for(const [k,list] of Object.entries(groups)){const sp=SPECS[k],mt=machineFor(k),gr=gridFor(mt),per=gr.slots.length,sc=mt.img/sp.print,P=mt.img;
+  for(let pg=0;pg*per<list.length;pg++){pageNo++;const fmt=[gr.W,gr.H];if(!doc)doc=new J.jsPDF({unit:'mm',format:fmt,orientation:'portrait'});else doc.addPage(fmt,'portrait');
+   const ev=one&&evOf(one.event);doc.setTextColor(30);doc.setFontSize(10);
+   doc.text(pdfTxt(one?`${one.ref}  |  ${one.name}  |  ${pcsCount(one)} keepsake${pcsCount(one)>1?'s':''}${isShopOrder(one)?'  |  DELIVERY':''}`:`Batch  |  ${use.length} orders  |  ${pcs.length} keepsakes  |  ${day}`),mt.margin,mt.margin+3);
+   doc.setFontSize(7);doc.setTextColor(110);doc.text(pdfTxt(`${ev&&!isOnline(ev)?ev.name+'  |  ':''}${sp.name}  |  image ${P} mm  |  gap ${mt.gap} mm  |  page ${pageNo} of ${total}${one?'':'  |  slots run left to right, top to bottom; pick list at the end'}`),mt.margin,mt.margin+7.5);
+   list.slice(pg*per,(pg+1)*per).forEach((pc,i)=>{const [cx,cy]=gr.slots[i];
+    doc.saveGraphicsState();if(sp.shape==='circle')doc.circle(cx,cy,P/2,null);else doc.roundedRect(cx-P/2,cy-P/2,P,P,sp.radius*sc,sp.radius*sc,null);doc.clip();doc.discardPath();
+    doc.addImage(pc.it.img,/^data:image\/png/.test(pc.it.img)?'PNG':'JPEG',cx-P/2,cy-P/2,P,P);doc.restoreGraphicsState();
+    const C=sp.cut*sc;doc.setDrawColor(150);doc.setLineWidth(.12);if(sp.shape==='circle')doc.circle(cx,cy,C/2,'S');else{const r=sp.radius*C/sp.print;doc.roundedRect(cx-C/2,cy-C/2,C,C,r,r,'S')}
+    marks.push([pc.o,pc.code,`${one?one.ref:'Batch '+day} PDF p${pageNo} #${i+1}`]);pick.push([pageNo,i+1,pc.code,pc.o.ref,pc.o.name,pc.it.pname,isShopOrder(pc.o)?'Delivery':'Pickup'])});
+   doc.setFontSize(6.5);doc.setTextColor(120);doc.text(pdfTxt(`Print at 100% / Actual size (no scaling). Thin grey lines are cut guides.  |  Snavvo`),mt.margin,gr.H-mt.margin+2)}}
+ if(!doc)return false;
+ if(!one){const cols=[[12,'Page'],[24,'Slot'],[36,'Piece code'],[72,'Order'],[104,'Guest'],[146,'Product'],[183,'']];let y=0;
+  const head=()=>{doc.addPage([210,297],'portrait');doc.setTextColor(30);doc.setFontSize(11);doc.text(pdfTxt(`Pick list  |  ${use.length} orders  |  ${pcs.length} keepsakes  |  ${day}`),12,16);doc.setFontSize(7.5);doc.setTextColor(110);cols.forEach(([x,t])=>doc.text(t,x,24));doc.setDrawColor(200);doc.line(12,26,198,26);y=31};
+  head();pick.forEach(r=>{if(y>285)head();doc.setTextColor(40);doc.setFontSize(8);r.forEach((v,ci)=>doc.text(pdfTxt(String(v)).slice(0,ci===4?24:ci===5?22:30),cols[ci][0],y));y+=5});
+  doc.setFontSize(6.5);doc.setTextColor(120);doc.text('Pick list for packing. Do not print this page on keepsake paper.',12,292)}
+ const name=one?`${one.ref}_print.pdf`:`${outlet().code}_batch_${todayStr()}_${use.length}orders.pdf`;
+ const ok=await download(name,doc.output('blob'));if(!ok)return false;
+ marks.forEach(([o,c,l])=>{o.printed[c]=l});use.forEach(o=>{if(o.status==='new')o.status='printing'});save();renderAll();
+ toast(one?`${one.ref}: print-ready PDF saved.`:`Print-ready PDF saved: ${use.length} orders, ${pcs.length} keepsakes.${bad.size?` ${bad.size} left out (photos did not load).`:''}`,'printer');return true}
+const orderPdf=o=>ordersPdf([o]);
+function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
+ $('#dIn').innerHTML=`<div class="row" style="justify-content:space-between;align-items:start"><div style="flex:1"><span class="kicker">Order</span><h2 style="font-size:26px">${esc(o.ref)}</h2></div><button class="ibtn" id="dClose" aria-label="Close" style="flex:none">${I('x')}</button></div>
+ <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:6px"><span class="chip st-${o.status}" style="flex:none">${stLabel(o)}</span><span class="chip" style="flex:none">${isShopOrder(o)?'Shop · delivery':'Event · pickup'}</span><span class="chip" style="flex:none">Queue #${pad(o.no)}</span><span class="chip" style="flex:none">${fmtT(o.t)}</span></div>
+ <div class="panel" style="box-shadow:none;background:var(--card);border:0"><b>${esc(o.name)}</b> · ${esc(o.phone||'no mobile')}<div class="mut">${esc(ev?ev.name:'No event')} · consent given</div>${(()=>{const x=photoExpiry(o);return o.purged?`<div class="mut">${I('trash')} Photos deleted${o.purgedAt?' on '+fmtDay(o.purgedAt):''}</div>`:x?`<div class="mut">${I('lock')} Photos auto-delete on ${fmtDay(x)}</div>`:''})()}${o.email?`<div>${I('mail')} ${esc(o.email)}</div>`:''}${o.bundle?`<div style="margin-top:4px">${I('tag')} <b>${esc(o.bundle.name)}</b> bundle · ${o.bundle.size} for ${money(o.bundle.price)}</div>`:''}${o.fulfil?`<div style="margin-top:4px"><b>${o.fulfil.method==='delivery'?'Delivery':'Self-collect'}</b>${o.fulfil.method==='delivery'?` · ${esc(o.fulfil.address)} ${esc(o.fulfil.postal)}`:''}</div>`:''}<div style="margin-top:6px">${o.pay!=='booth'&&o.pay!=='paynow'?PAYL[o.pay]:`Subtotal ${money(o.sub)}${o.deal?` · deal −${money(o.deal)}`:''} · <b>${money(o.total)}</b> ${o.paid?'paid':'unpaid'}`}</div></div>
+ ${!o.purged?`<button class="btn p block" id="dPdf" style="margin-top:14px">${I('printer')}Print-ready PDF for this order</button><p class="mut" style="margin:6px 0 0;font-size:13px">Laid out with the gap and image size from Settings → Machine templates.</p>`:''}
+ <h3 style="margin-top:18px">Pieces</h3><div class="pcs">${pieceCodes(o).map(p=>`<div class="pc"><img src="${p.it.img||BLANK}" alt="" style="${clipStyle(SPECS[p.it.spec])}"><code>${esc(p.code)}</code><div>${esc(p.it.pname)}</div><div class="mut">${o.printed[p.code]?'Sheet '+esc(o.printed[p.code]):'Not printed yet'}</div>${o.printed[p.code]?`<button class="btn sm" data-re="${esc(p.code)}" style="margin-top:6px">${I('rotate')}Reprint</button>`:''}</div>`).join('')}</div>
+ <h3>Status</h3><div class="seg" style="margin:8px 0 12px">${['new','printing','ready','collected'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${stLabel(o,s)}</button>`).join('')}</div>${o.pay==='booth'||o.pay==='paynow'?`<button class="btn" data-pd>${I('money')}${o.paid?'Mark unpaid':'Mark paid'}</button>`:''}`;
+ $('#drawer').classList.add('on');$('#dClose').onclick=()=>$('#drawer').classList.remove('on');
+ $$('#dIn [data-s]').forEach(b=>b.onclick=()=>{o.status=b.dataset.s;save();renderAll();openDrawer(id)});
+ const pd=$('#dIn [data-pd]');if(pd)pd.onclick=()=>{o.paid=!o.paid;save();renderAll();openDrawer(id)};
+ const dp=$('#dPdf');if(dp)dp.onclick=async()=>{dp.disabled=true;try{await ordersPdf([o])}finally{if(dp.isConnected)dp.disabled=false}openDrawer(id)};
+ $$('#dIn [data-re]').forEach(b=>b.onclick=()=>{delete o.printed[b.dataset.re];if(o.status!=='new')o.status='new';save();renderAll();openDrawer(id);toast(b.dataset.re+' is back in the print queue.','printer')})}
+$('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
+$('#csv').onclick=()=>{const rows=[['piece_code','order_ref','queue_no','event','guest','mobile','product','spec','sheet','payment','paid','status','time']];
+ filtered().forEach(o=>pieceCodes(o).forEach(p=>rows.push([p.code,o.ref,o.no,(evOf(o.event)||{}).name||'',o.name,o.phone,p.it.pname,SPECS[p.it.spec].name,o.printed[p.code]||'',o.pay,o.paid?'yes':'no',STL[o.status],new Date(o.t).toLocaleString('en-SG')])));
+ download(`${outlet().code}_orders_${new Date().toLocaleDateString('en-CA')}.csv`,rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'))};
+
+// ===== proof pack =====
+async function proofPack(ev){if(CLOUD&&CLOUD.on){toast('Loading photos…','download');await CLOUD.ensureImgs(S.orders.filter(o=>o.event===ev.id))}const Z=await needLib('JSZip'),J=await needLib('jspdf');if(!Z||!J){toast('Zip or PDF library did not load. Check your connection.','x');return}
+ const os=S.orders.filter(o=>o.event===ev.id).sort((a,b)=>a.no-b.no),pcs=[];os.forEach(o=>pieceCodes(o).forEach(p=>pcs.push({...p,o})));
+ if(!pcs.length){toast('No keepsakes for this event yet.','x');return}toast('Building proof pack…','download');
+ const zip=new Z(),ph=zip.folder('photos');let withImg=0;pcs.forEach(p=>{if(p.it.img){ph.file(`${p.code}.jpg`,p.it.img.split(',')[1],{base64:true});withImg++}});
+ const rows=[['piece_code','order_ref','queue_no','guest','product','print_spec','status','printed_on_sheet','time']];pcs.forEach(p=>rows.push([p.code,p.o.ref,p.o.no,p.o.name,p.it.pname,SPECS[p.it.spec].name,STL[p.o.status],p.o.printed[p.code]||'',new Date(p.o.t).toLocaleString('en-SG')]));
+ zip.file('keepsakes.csv',rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'));
+ const doc=new J.jsPDF({unit:'mm',format:'a4'}),printed=pcs.filter(p=>p.o.printed[p.code]).length;
+ try{doc.addImage(await logoData(),'PNG',15,12,60,60*151/640)}catch(e){}
+ doc.setTextColor(28,27,58);doc.setFontSize(20);doc.text(isStation(ev)?'Live Station report':'Bazaar Booth report',15,48);doc.setFontSize(13);doc.text(ev.name,15,56);
+ const info=[['Client',ev.client||'—'],['Date and time',evWhen(ev)||'—'],['Venue',ev.venue||'—'],['Hours booked',ev.hours?ev.hours+' h':'—'],['Complimentary allowance',isStation(ev)?String(ev.comp):'—'],['Keepsakes made',String(pcs.length)],['Printed',String(printed)],['Guests served',String(os.length)]];
+ doc.setFontSize(11);info.forEach(([k,v],i)=>{doc.setTextColor(94,98,120);doc.text(k,15,70+i*8);doc.setTextColor(28,27,58);doc.text(String(v),75,70+i*8,{maxWidth:120})});
+ const by={};os.forEach(o=>{const h=new Date(o.t).getHours();by[h]=(by[h]||0)+pcsCount(o)});let y=142;doc.setFontSize(13);doc.text('Keepsakes by hour',15,y);y+=4;const mx=Math.max(1,...Object.values(by));
+ Object.keys(by).sort((a,b)=>a-b).forEach(h=>{y+=8;doc.setFontSize(10);doc.setTextColor(94,98,120);doc.text(`${pad(h,2)}:00`,15,y);doc.setFillColor(255,161,36);doc.rect(32,y-3.5,140*by[h]/mx,4.5,'F');doc.setTextColor(28,27,58);doc.text(String(by[h]),176,y)});
+ doc.setFontSize(8);doc.setTextColor(120);doc.text('Snavvo by Custominations · generated '+new Date().toLocaleString('en-SG'),15,290);
+ const cw=36,chh=44,cols=5,rws=6;pcs.forEach((p,i)=>{if(i%(cols*rws)===0){doc.addPage();doc.setFontSize(13);doc.setTextColor(28,27,58);doc.text('Contact sheet: every keepsake made',15,14)}const k=i%(cols*rws),cx=15+(k%cols)*(cw+1.5),cy=20+Math.floor(k/cols)*chh;
+  if(p.it.img)doc.addImage(p.it.img,'JPEG',cx,cy,cw,cw);else{doc.setFillColor(255,236,212);doc.rect(cx,cy,cw,cw,'F')}doc.setFontSize(6.5);doc.setTextColor(60);doc.text(p.code,cx+cw/2,cy+cw+3.5,{align:'center'})});
+ zip.file(`${ev.code}_report.pdf`,doc.output('arraybuffer'));
+ zip.file('README.txt',`Proof pack for ${ev.name}\n${evWhen(ev)} ${ev.venue||''}\n\nphotos/  one image per keepsake, named by its piece code (${withImg} files)\nkeepsakes.csv  one row per keepsake\n${ev.code}_report.pdf  summary and contact sheet\n\nThese photos are personal data. Share only with the event organiser, who should keep them secure and delete them when no longer needed.\n`);
+ const blob=await zip.generateAsync({type:'blob',compression:'STORE'});download(`${ev.code}_${ev.name.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')}_proof_pack.zip`,blob)}
+
+// ===== events =====
+const qrSvg=(text)=>{if(!window.qrcode)return '<p class="mut">QR library did not load.</p>';const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})};
+const evUrl=e=>`${PUBLIC_URL}#ev-${e.id}`;const shopUrl=oid=>`${PUBLIC_URL}#shop-${oid}`;
+let editing=null;
+let evType='bazaar';function setType(t){if(evType!==t&&!editing&&$('#ePer'))$('#ePer').value=t==='station'?2:5;evType=t;$$('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===t));$$('[data-for]').forEach(x=>x.hidden=x.dataset.for!==t)}
+$$('[data-ty]').forEach(b=>b.onclick=()=>setType(b.dataset.ty));
+const hrs=()=>{const [a,b]=[$('#eStart').value,$('#eEnd').value].map(v=>{const [h,m]=(v||'0:0').split(':').map(Number);return h+m/60});return b>a?Math.round((b-a)*2)/2:0};
+['#eStart','#eEnd'].forEach(k=>$(k).addEventListener('change',()=>{const h=hrs();if(h)$('#eHours').value=h}));
+let evProds=null;function renderProdTog(){const PL=evProdList(S.cur);$('#eProds').innerHTML=PL.map(p=>{const on=!evProds||evProds.includes(p.id);return `<label class="pt ${on?'on':''}"><span class="art">${shapeArt(SPECS[p.spec],40)}</span><span><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span><span class="tog" style="margin:0"><input type="checkbox" data-ep="${p.id}" ${on?'checked':''} aria-label="${esc(p.name)} available"></span></label>`}).join('');
+ $$('[data-ep]').forEach(c=>c.onchange=()=>{const cur=evProds||PL.map(p=>p.id);let nx=c.checked?[...new Set([...cur,c.dataset.ep])]:cur.filter(x=>x!==c.dataset.ep);if(!nx.length){c.checked=true;toast('Keep at least one product switched on.','x');return}evProds=nx.length===PL.length?null:PL.map(p=>p.id).filter(x=>nx.includes(x));renderProdTog()})}
+function openEvForm(e){editing=e?e.id:null;evProds=e&&Array.isArray(e.products)?[...e.products]:null;$('#efTitle').textContent=e?'Edit event':'New event';$('#evform').reset();setType(e?e.type||'bazaar':'bazaar');if(!e)$('#ePer').value=5;
+ if(e){$('#eName').value=e.name;$('#eDate').value=e.date||'';$('#eDateTo').value=e.dateTo||'';$('#eStart').value=e.start||'';$('#eEnd').value=e.end||'';$('#eVenue').value=e.venue||'';$('#eDetails').value=e.details||'';$('#eClient').value=e.client||'';$('#eContact').value=e.contact||'';$('#eHours').value=e.hours||2;$('#eComp').value=e.comp||150;$('#ePer').value=e.perGuest||0;$('#eCap').value=e.capture||'both';
+  $('#eMode').value=e.mode||'booth';$('#eCode').value=e.claim||'';$('#eQuota').value=e.quota||2;$('#eDmin').value=e.dmin??3;$('#eDoff').value=e.doff??10;$('#eDeco').checked=!!e.guestDecor;$('#eBanner').checked=!!e.banner&&!!e.design}
+ {const pro=bizPlan(S.cur)==='pro';['#eDeco','#eBanner'].forEach(q=>{const el=$(q);el.disabled=!pro;if(!pro)el.checked=false;el.closest('.tog').style.opacity=pro?'':'.5'});$('#eProNote').hidden=pro}
+ renderProdTog();$('#typeRow').hidden=!!(e&&e.walkin);$('#evPanel').classList.add('on');$('#evPanel').scrollIntoView({behavior:'smooth',block:'center'});$('#eName').focus()}
+$('#newEv').onclick=()=>openEvForm(null);$('#evCancel').onclick=()=>$('#evPanel').classList.remove('on');
+function renderEvents(){const evs=S.events.filter(e=>e.outlet===S.cur).sort((a,b)=>(b.walkin?1:0)-(a.walkin?1:0)||String(b.date).localeCompare(String(a.date))),o=outlet(),le=liveEvent(S.cur);
+ $('#shopqr').innerHTML=`<div class="qr">${qrSvg(shopUrl(S.cur))}</div><div><span class="kicker">Always-on shop QR · ${esc(o.name)}</span><h2>One QR code for everything</h2><p class="mut" style="margin:6px 0 10px">Print this once for your banner, standee and website. It always opens the event running right now. When nothing is scheduled it opens the <b>Walk-in shop</b>.</p>
+ <div class="tags" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip st-ready">${I('spark')}Live now: ${esc(le?le.name:'—')}</span></div>
+ <div class="row" style="justify-content:flex-start;gap:8px"><button class="btn sm p" id="shopPoster" style="flex:none">${I('qr')}Download shop poster</button><button class="btn sm" id="shopOpen" style="flex:none">${I('phone')}Open as a guest</button></div></div>`;
+ $('#shopPoster').onclick=()=>poster({name:o.name,code:'SHOP_'+o.code},shopUrl(S.cur));$('#shopOpen').onclick=()=>{S.ev[S.cur]='auto';g.staff=false;guestMode(true)};
+ $('#evlist').innerHTML=evs.length?evs.map((e,i)=>{const os=S.orders.filter(o=>o.event===e.id),pc=os.reduce((s,o)=>s+pcsCount(o),0),claimed=os.filter(o=>o.pay==='prepaid').reduce((s,o)=>s+pcsCount(o),0);
+  return `<div class="panel evc" style="animation-delay:${i*60}ms"><canvas width="264" height="264" data-th="${e.id}"></canvas><div><span class="kicker">${e.walkin?'Walk-in shop':EVT_NAME[e.type]||'Bazaar Booth'} · ${esc(e.code)}${le&&le.id===e.id?' · <span class="livetag">LIVE NOW</span>':''}</span><h2>${esc(e.name)}</h2><p class="mut" style="margin:4px 0 0">${e.walkin?'Opens from the shop QR whenever no event is running. Edit its prices, products and deal like any event.':`${I('cal')} ${esc(evWhen(e)||'No date')}${e.venue?' · '+esc(e.venue):''}${e.client?' · '+esc(e.client):''}`}</p>
+  <div class="tags">${isStation(e)?`<span class="chip">${I('heart')}${e.comp} complimentary${e.hours?' · '+e.hours+' h':''}</span><span class="chip">${I('camera')}${{both:'Guests + staff',guest:'Guests scan',staff:'Staff capture'}[e.capture||'both']}</span>`:`<span class="chip">${I('money')}${e.mode==='both'?'Booth or prepaid':e.mode==='prepaid'?'Prepaid':'Pay at booth'}</span>`}${e.claim?`<span class="chip">${I('tag')}Code ${esc(e.claim)} · ${e.quota}/guest</span>`:''}${e.dmin>0?`<span class="chip">${I('spark')}${e.doff}% off ${e.dmin}+</span>`:''}<span class="chip">${I('tag')}${!Array.isArray(e.products)?'All products':e.products.length===1?esc(PROD(e.products[0]).name)+' only':e.products.length+' of '+PRODUCTS.length+' products'}</span><span class="chip">${I('palette')}${designFor(e)?'Event banner on':'No event banner'}${e.guestDecor?' · guests decorate':''}</span></div>
+  <div class="nums"><span><b>${os.length}</b>${isStation(e)?'guests':'orders'}</span><span><b>${pc}</b>${isStation(e)?'of '+e.comp+' made':'pieces'}</span>${isStation(e)?'':`<span><b>${claimed}</b>prepaid claimed</span><span><b>${money(os.reduce((s,o)=>s+o.total,0))}</b>sales</span>`}</div>
+  ${e.details?`<p class="mut" style="margin:-4px 0 12px">${esc(e.details)}</p>`:''}<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${[['p'+(decorOK(e)?'':' locked'),`data-edz="${e.id}"`,decorOK(e)?'palette':'lock',decorOK(e)?'Design frame':'Design frame · Pro'],['',`data-ego="${e.id}"`,'phone','Guest view'],['',`data-ekio="${e.id}"`,'grid','iPad kiosk'],['',`data-etv="${e.id}"`,'image','TV screen'],['',`data-epo="${e.id}"`,'qr','QR poster'],['',`data-ezp="${e.id}"`,'download','Proof pack'],['ghost',`data-eed="${e.id}"`,'pen','Edit'],...(e.walkin?[]:[['ghost danger',`data-edel="${e.id}"`,'trash','Delete']])].map(([c,a,ic,l])=>`<button class="btn sm ${c}" ${a} style="flex:none">${I(ic)}<span>${l}</span></button>`).join('')}</div></div>
+  <div class="qr">${qrSvg(evUrl(e))}</div></div>`}).join(''):`<div class="empty">${I('cal')}<span>No events yet.</span><button class="btn p" onclick="document.getElementById('newEv').click()">Create your first event</button></div>`;
+ $$('[data-ego]').forEach(b=>b.onclick=()=>{S.ev[S.cur]=b.dataset.ego;save();resetGuest();go('guest')});
+ $$('[data-eed]').forEach(b=>b.onclick=()=>openEvForm(evOf(b.dataset.eed)));
+ $$('[data-ekio]').forEach(b=>b.onclick=()=>kioskSheet(evOf(b.dataset.ekio)));$$('[data-etv]').forEach(b=>b.onclick=()=>window.open(tvUrl(evOf(b.dataset.etv)),'_blank','noopener'));
+ $$('[data-edel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.lastChild.textContent='Tap again to delete';b.style.background='#FFA124';b.style.color='#142D78';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.lastChild.textContent='Delete';b.style.color=''}},3000);return}const id=b.dataset.edel;S.events=S.events.filter(x=>x.id!==id);Object.keys(S.ev).forEach(k=>{if(S.ev[k]===id)S.ev[k]='auto'});save();renderAll();toast('Event deleted. Its past orders stay in Orders.','trash')});
+ $$('[data-epo]').forEach(b=>b.onclick=()=>poster(evOf(b.dataset.epo)));$$('[data-ezp]').forEach(b=>b.onclick=()=>proofPack(evOf(b.dataset.ezp)));
+ $$('[data-edz]').forEach(b=>b.onclick=()=>{const ev=evOf(b.dataset.edz);if(!decorOK(ev)){toast('Borders and templates are on the Pro plan. Ask your HQ admin to upgrade this business.','lock');return}openDesigner({design:designFor(ev),specKey:'r70',title:ev.name,onSave:dd=>{ev.design=dd;ev.banner=!!dd;delete ev.frame;save();renderAll();toast('Frame saved. It prints on every keepsake at this event.','palette')}})});
+ drawThumbs()}
+function drawThumbs(){$$('[data-th]').forEach(c=>thumb(c,SPECS.r70,designFor(evOf(c.dataset.th))))}
+hooks.add(()=>{if(view==='events')drawThumbs()});
+$('#evform').onsubmit=e=>{e.preventDefault();const st=evType==='station';const v={type:evType,name:$('#eName').value.trim(),date:$('#eDate').value,dateTo:$('#eDateTo').value&&$('#eDateTo').value>$('#eDate').value?$('#eDateTo').value:'',start:$('#eStart').value,end:$('#eEnd').value,venue:$('#eVenue').value.trim(),details:$('#eDetails').value.trim(),client:$('#eClient').value.trim(),contact:$('#eContact').value.trim(),hours:+$('#eHours').value||0,comp:Math.max(1,+$('#eComp').value||150),perGuest:Math.min(60,Math.max(0,Math.round(+$('#ePer').value||0))),capture:$('#eCap').value,mode:st?'comp':$('#eMode').value,claim:st?'':$('#eCode').value.trim().toUpperCase(),quota:Math.max(1,+$('#eQuota').value||1),dmin:st?0:+$('#eDmin').value||0,doff:+$('#eDoff').value||0,guestDecor:$('#eDeco').checked,banner:$('#eBanner').checked,products:evProds?[...evProds]:null};
+ if(!v.name)return;const isNew=!editing;if(editing){const ex=evOf(editing);if(ex.walkin){v.type='bazaar';v.mode=v.mode==='comp'?'booth':v.mode}Object.assign(ex,v)}else{const n=S.events.filter(x=>x.outlet===S.cur).length+1,id='e'+Date.now().toString(36);S.events.push({id,outlet:S.cur,code:'E'+pad(n,2),...v});S.ev[S.cur]=id}
+ editing=null;$('#evPanel').classList.remove('on');save();renderAll();toast(isNew?'Event created. Tap Design frame to brand it.':'Event updated.','cal')};
+function poster(e,url){const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.fillStyle='#142D78';x.fillRect(0,1500,1240,254);
+ const lg=new Image(),q=document.createElement('canvas'),qq=window.qrcode&&qrcode(0,'M');if(!qq){toast('QR library did not load.','x');return}qq.addData(url||evUrl(e));qq.make();
+ const n=qq.getModuleCount(),cell=Math.floor(760/(n+4));q.width=q.height=cell*(n+4);const qx=q.getContext('2d');qx.fillStyle='#fff';qx.fillRect(0,0,q.width,q.height);qx.fillStyle='#0B1942';
+ for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qq.isDark(r,k))qx.fillRect((k+2)*cell,(r+2)*cell,cell,cell);
+ lg.onload=()=>{const w=760,h=lg.height*w/lg.width;x.drawImage(lg,(1240-w)/2,90,w,h);x.textAlign='center';x.fillStyle='#142D78';x.font='800 64px Figtree,sans-serif';x.fillText(e.name,620,90+h+110,1100);
+  x.drawImage(q,(1240-q.width)/2,90+h+170);x.fillStyle='#142D78';x.font='800 58px Figtree,sans-serif';x.fillText('Scan to turn your photo into a keepsake',620,90+h+170+q.width+90,1150);
+  x.fillStyle='#FFF8EF';x.font='700 46px Figtree,sans-serif';x.fillText('No app needed · ready in minutes',620,1640);c.toBlob(b=>download(`QR_poster_${e.code}.png`,b),'image/png')};lg.src=LOGO}
+
+// ===== HQ =====
+const isHQ=()=>!(CLOUD&&CLOUD.on)||!!(CLOUD.me&&CLOUD.me.role==='hq');
+// ===== Event plan per business: Free, or Pro bought as a 24/48-hour pass or monthly (Stripe) =====
+const leftTxt=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m>=2880?`${Math.round(m/1440)} days`:m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
+function planStatus(oid){const i=(S.planInfo||{})[oid]||{},t=bizPlan(oid),exp=i.expires_at?Date.parse(i.expires_at):null,now=Date.now(),pk=i.plan_kind==='pass48'?'48-hour':'24-hour';
+ if(t!=='pro'){if(exp&&exp<=now&&i.source==='pass')return {t,label:'Free',note:`Your ${pk} pass ended ${fmtT(exp)}.`,ended:true,kind:pk+' pass'};
+  if(exp&&exp<=now&&i.source==='subscription')return {t,label:'Free',note:'Your monthly plan has ended.',ended:true,kind:'monthly plan'};return {t,label:PLAN_NAMES[t]||'Free',note:'Guests get standard crop and fit.'}}
+ if(i.source==='pass')return {t,label:`Pro · ${pk} pass`,note:`Ends ${fmtT(exp)} · ${leftTxt(exp-now)} left`,pass:true};
+ if(i.source==='subscription')return {t,label:'Pro · monthly',note:exp?`Cancelled. Pro stays on until ${fmtDay(exp)}.`:'Renews every month. Cancel any time.',sub:!exp,subEnding:!!exp};
+ return {t,label:'Pro',note:oid==='hq'?'Included for Snavvo HQ.':'Given by HQ.'}}
+const canBuy=oid=>!!(CLOUD&&CLOUD.on&&CLOUD.me&&(CLOUD.me.role==='hq'||(CLOUD.me.role==='owner'&&CLOUD.me.outlet_id===oid)));
+function planCards(oid){const R=planR(),st=planStatus(oid),days=Math.max(1,Math.ceil(+R.monthly/Math.max(1,+R.pass24))),cards=[];
+ if(R.passesOn&&!st.sub){cards.push(['pass24',st.pass?'Add 24 hours':'24-hour pass',money(R.pass24),'Full Pro for one event day.']);cards.push(['pass48',st.pass?'Add 48 hours':'48-hour pass',money(R.pass48),'For two-day events and weekends.'])}
+ if(R.monthlyOn&&!st.sub)cards.push(['monthly','Pro monthly',money(R.monthly)+'<small>/month</small>',`Best value from ${days} event days a month. Cancel any time.`]);
+ return `<div class="pcards">${cards.map(([k,t,p,d])=>`<button class="pcard${k==='monthly'?' best':''}" data-buy="${k}" data-oid="${esc(oid)}"><b>${t}</b><em>${p}</em><span>${d}</span><i>${I('lock')}Pay with Stripe</i></button>`).join('')}</div>
+ ${st.sub||st.subEnding?`<button class="btn sm" data-bill="${esc(oid)}" style="margin-top:10px">${I('money')}Manage billing or cancel</button>`:''}`}
+function wirePlanCards(root){$$(root+' [data-buy]').forEach(b=>b.onclick=async()=>{const oid=b.dataset.oid;if(!(CLOUD&&CLOUD.on)){toast('Payments work on snavvo.com.','x');return}if(!canBuy(oid)){toast('Only the business owner can buy a plan.','lock');return}
+  b.disabled=true;const old=b.innerHTML;b.querySelector('i').textContent='Opening Stripe…';try{location.href=await CLOUD.checkout({kind:'plan',plan:b.dataset.buy,outlet:oid})}catch(e){toast(e.code==='NOT_CONFIGURED'?'Stripe is not connected yet. Add the Stripe keys in Vercel.':e.message,'x');b.disabled=false;b.innerHTML=old}});
+ $$(root+' [data-bill]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{location.href=await CLOUD.billingPortal(b.dataset.bill)}catch(e){toast(e.message,'x');b.disabled=false}})}
+const PRO_LIST='Borders, banners and frame templates · guest decorations · custom machine sizes · guest photo downloads';
+function renderPlans(){const box=$('#planBody');if(!box)return;const list=FEATURES.franchise?S.outlets:[outlet()],hq=isHQ(),R=planR();
+ box.innerHTML=list.map(o=>{const st=planStatus(o.id),buy=canBuy(o.id)||!(CLOUD&&CLOUD.on);return `<div class="planrow"><div><b>${esc(o.name)}</b> <span class="tierb ${st.t==='pro'?'pro':'free'}">${esc(st.label)}</span><div class="mut" style="font-size:13px;margin-top:4px">${esc(st.note)}</div></div>
+  ${hq?`<label class="fld" style="flex:none;max-width:170px;font-size:12px">HQ override<select data-plan="${esc(o.id)}" aria-label="HQ override for ${esc(o.name)}">${Object.entries(PLAN_NAMES).map(([k,l])=>`<option value="${k}"${k===st.t&&!st.pass&&!st.sub?' selected':''}>${l}${k==='pro'?' (free of charge)':''}</option>`).join('')}</select></label>`:''}</div>
+  ${st.t!=='pro'||st.pass||st.sub||st.subEnding?(buy?planCards(o.id):`<p class="mut" style="font-size:13px">Ask the business owner to choose a plan.</p>`):''}`}).join('')+
+  `<p class="mut" style="font-size:13px;margin:12px 0 0">${I('spark')} <b>Pro includes:</b> ${PRO_LIST}. Prices include GST.</p>
+  ${hq?`<p class="mut" style="font-size:13px;margin:6px 0 0">Pass and subscription prices are set in Settings → Pricing model.</p>`:''}`;
+ $$('[data-plan]').forEach(sel=>sel.onchange=async()=>{const oid=sel.dataset.plan,t=sel.value;sel.disabled=true;
+  try{if(CLOUD&&CLOUD.on)await CLOUD.setPlan(oid,t);S.plans=S.plans||{};S.plans[oid]=t;S.planInfo=S.planInfo||{};S.planInfo[oid]={outlet_id:oid,tier:t,expires_at:null,source:'hq'};save();toast(`${(S.outlets.find(x=>x.id===oid)||{}).name} is now on ${PLAN_NAMES[t]}.`,'tag')}catch(e){toast('Could not change the plan: '+(e.message||e),'x')}
+  sel.disabled=false;renderAll()});
+
+ wirePlanCards('#planBody')}
+// Settings → Pricing model: how businesses pay for Pro. HQ edits; everyone else sees what's on sale.
+function renderPricingModel(){const box=$('#pmBody');if(!box)return;const R=planR(),hq=isHQ();
+ if(!hq){box.innerHTML=`<div class="pmro"><div><span class="mut">24-hour pass</span><b>${R.passesOn?money(R.pass24):'Not on sale'}</b></div><div><span class="mut">48-hour pass</span><b>${R.passesOn?money(R.pass48):'Not on sale'}</b></div><div><span class="mut">Pro monthly</span><b>${R.monthlyOn?money(R.monthly)+' / month':'Not on sale'}</b></div></div>`;return}
+ box.innerHTML=`<div class="form">
+   <label class="tog full" style="margin:0"><input type="checkbox" data-pr2="passesOn" ${R.passesOn?'checked':''}><span><b>Sell event passes</b> (24 and 48 hours of full Pro access, then back to Free)</span></label>
+   <label class="fld">24-hour pass (S$)<input type="number" min="1" step="0.5" data-pr2="pass24" value="${R.pass24}"></label><label class="fld">48-hour pass (S$)<input type="number" min="1" step="0.5" data-pr2="pass48" value="${R.pass48}"></label>
+   <label class="tog full" style="margin:6px 0 0"><input type="checkbox" data-pr2="monthlyOn" ${R.monthlyOn?'checked':''}><span><b>Sell the monthly subscription</b> (Pro until cancelled)</span></label>
+   <label class="fld">Monthly (S$)<input type="number" min="1" step="0.5" data-pr2="monthly" value="${R.monthly}"></label></div>
+   <p class="mut" style="font-size:13px;margin:8px 0 0">New prices apply to new purchases. Existing monthly subscribers keep their price until they re-subscribe. Turn both off to stop selling Pro.</p>`;
+ $$('#pmBody [data-pr2]').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.pr2;let v=inp.type==='checkbox'?inp.checked:Math.round(+inp.value*100)/100;if(inp.type!=='checkbox'&&!(v>=1)){toast('Enter a price of at least S$1.','x');return renderPricingModel()}
+  S.planRules={...planR(),[k]:v};if(!S.planRules.monthlyOn&&!S.planRules.passesOn)toast('Nothing is on sale now. Businesses cannot upgrade.','x');else toast('Pricing model saved.','tag');save();renderPricingModel();renderPlans()})}
+// ===== Users and plans: team logins (HQ), customer accounts and tiers, business plans =====
+function renderUsers(){renderPlans();const ul=$('#usersLocal');if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers();const hq=!!(CLOUD.me&&CLOUD.me.role==='hq');ul.hidden=hq;if(!hq)ul.innerHTML='<h2>Team logins</h2><p class="mut">Only HQ admins can add or remove team logins. Ask HQ if someone needs access.</p>'}else ul.hidden=false}
+// ===== Sales dashboard. Revenue = paid orders (prepaid and complimentary event orders are counted as orders, not revenue).
+const DASH={r:'30'};const sgStart=d=>Date.parse(d+'T00:00:00+08:00');
+const isRev=o=>!!o.paid&&o.pay!=='prepaid'&&o.pay!=='comp';const sumT=l=>l.reduce((a,o)=>a+(+o.total||0),0);
+function renderDash(){const now=Date.now(),td=sgDay(now),r=DASH.r,start=r==='all'?0:r==='today'?sgStart(td):sgStart(td)-(+r-1)*864e5;
+ $$('#dRange [data-r]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===r);b.onclick=()=>{DASH.r=b.dataset.r;renderDash()}});
+ const list=S.orders.filter(o=>o.outlet===S.cur&&o.t>=start),paid=list.filter(isRev),rev=sumT(paid),due=list.filter(o=>!o.paid&&(o.pay==='booth'||o.pay==='paynow'));
+ const pcs=list.reduce((a,o)=>a+pcsCount(o),0),side=sh=>{const l=list.filter(o=>isShopOrder(o)===sh),p=l.filter(isRev);return {n:l.length,rev:sumT(p),paid:p.length,pcs:l.reduce((a,o)=>a+pcsCount(o),0)}},A=side(true),B=side(false);
+ $('#dKpis').innerHTML=kpi('money','Paid revenue',money(rev))+kpi('cart','Orders',list.length)+kpi('tag','Avg order value',money(paid.length?rev/paid.length:0))+kpi('heart','Keepsakes',pcs)+kpi('clock',due.length?`Awaiting payment (${due.length})`:'Awaiting payment',money(sumT(due)));
+ const bar=(lab,a,b,fmt)=>{const mx=Math.max(a,b,1e-9);return `<div class="dsm"><div class="dsl">${lab}</div>${[['Shop',a,'s'],['Events',b,'e']].map(([n,v,c])=>`<div class="dsr"><span>${n}</span><span class="dtr"><span class="d${c}" style="width:${v?Math.max(2,v/mx*100):0}%"></span></span><b>${fmt(v)}</b></div>`).join('')}</div>`},pc=(a,b)=>a+b?Math.round(a/(a+b)*100):0;
+ $('#dSplit').innerHTML=`<div class="dleg"><span><i class="ds"></i>Shop (delivery)</span><span><i class="de"></i>Events (pickup)</span></div>`+bar('Paid revenue',A.rev,B.rev,money)+bar('Orders',A.n,B.n,v=>v)+bar('Keepsakes',A.pcs,B.pcs,v=>v)
+  +`<p class="mut" style="font-size:13px;margin:10px 0 0">Shop brought in ${pc(A.rev,B.rev)}% of paid revenue and ${pc(A.n,B.n)}% of orders in this period.</p>`;
+ // trend: hours for today, days up to 60, months beyond
+ const first=list.length?Math.min(...list.map(o=>o.t)):now,span=r==='all'?Math.ceil((now-sgStart(sgDay(first)))/864e5)+1:r==='today'?1:+r,unit=r==='today'?'h':span>60?'m':'d',keys=[];
+ if(unit==='h')for(let h=0;h<24;h++)keys.push(String(h).padStart(2,'0'));
+ else if(unit==='d')for(let i=span-1;i>=0;i--)keys.push(sgDay(sgStart(td)-i*864e5));
+ else{const s0=sgDay(first).slice(0,7);let [y,m]=s0.split('-').map(Number);const [ey,em]=td.slice(0,7).split('-').map(Number);while(y<ey||(y===ey&&m<=em)){keys.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++}}}
+ const kOf=o=>unit==='h'?new Date(o.t+288e5).toISOString().slice(11,13):unit==='d'?sgDay(o.t):sgDay(o.t).slice(0,7),agg={};keys.forEach(k=>agg[k]={s:0,e:0,n:0});
+ paid.forEach(o=>{const a=agg[kOf(o)];if(a){a[isShopOrder(o)?'s':'e']+=+o.total||0;a.n++}});
+ const lab=k=>unit==='h'?`${+k%12||12}${+k<12?'am':'pm'}`:unit==='d'?new Date(sgStart(k)).toLocaleDateString('en-SG',{day:'numeric',month:'short',timeZone:'Asia/Singapore'}):new Date(sgStart(k+'-01')).toLocaleDateString('en-SG',{month:'short',year:'2-digit',timeZone:'Asia/Singapore'});
+ $('#dTrendH').textContent=`Paid revenue by ${unit==='h'?'hour':unit==='d'?'day':'month'}`;
+ const W=640,H=220,L=48,Bm=24,T=10,mx=Math.max(1,...keys.map(k=>agg[k].s+agg[k].e)),nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(mx))),f=mx/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p})(),bw=(W-L-8)/keys.length,y=v=>H-Bm-(v/nice)*(H-Bm-T),every=Math.ceil(keys.length/8);
+ let g='';for(let i=0;i<=2;i++){const v=nice*i/2;g+=`<line x1="${L}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" class="dgl"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" class="dax">${v>=1000?'$'+(v/1000).toFixed(v%1000?1:0)+'k':'$'+Math.round(v)}</text>`}
+ keys.forEach((k,i)=>{const a=agg[k],w=Math.max(1,Math.min(32,bw-Math.min(4,bw*.3))),x=L+i*bw+(bw-w)/2,ys=y(a.s),ye=y(a.s+a.e);
+  if(a.s)g+=`<rect x="${x}" y="${ys}" width="${w}" height="${H-Bm-ys}" rx="${Math.min(3,w/2)}" class="ds"/>`;
+  if(a.e)g+=`<rect x="${x}" y="${ye}" width="${w}" height="${Math.max(0,ys-ye-(a.s?2:0))}" rx="${Math.min(3,w/2)}" class="de"/>`;
+  if(i%every===0)g+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" class="dax">${lab(k)}</text>`;
+  g+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-Bm-T}" fill="transparent" data-dk="${k}"/>`});
+ $('#dTrend').innerHTML=paid.length?`<div class="dleg"><span><i class="ds"></i>Shop</span><span><i class="de"></i>Events</span></div><div class="dch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Paid revenue over time, Shop and Events">${g}</svg><div class="dtip" hidden></div></div>`:`<div class="empty">${I('chart')}<span>No paid orders in this period.</span></div>`;
+ const tip=$('#dTrend .dtip');$$('#dTrend [data-dk]').forEach(h=>{h.onmouseenter=h.onfocus=()=>{const k=h.dataset.dk,a=agg[k];tip.innerHTML=`<b>${lab(k)}${unit==='h'?'':''}</b><div><i class="ds"></i>Shop ${money(a.s)}</div><div><i class="de"></i>Events ${money(a.e)}</div><div class="mut">${a.n} paid order${a.n===1?'':'s'}</div>`;tip.hidden=false;
+  const bb=h.getBoundingClientRect(),cb=h.ownerSVGElement.getBoundingClientRect(),left=bb.left-cb.left+bb.width/2;tip.style.left=Math.min(cb.width-150,Math.max(0,left-75))+'px'};h.onmouseleave=()=>{tip.hidden=true}});
+ // by event
+ const by={};list.forEach(o=>{const k=isShopOrder(o)?'__shop':o.event||'__none';const b=by[k]=by[k]||{n:0,p:0,r:0,u:0};b.n++;b.p+=pcsCount(o);if(isRev(o))b.r+=+o.total||0;else if(!o.paid&&(o.pay==='booth'||o.pay==='paynow'))b.u+=+o.total||0});
+ const rows=Object.entries(by).sort((a,b)=>b[1].r-a[1].r||b[1].n-a[1].n);
+ $('#dEv').innerHTML=rows.length?rows.map(([k,b])=>{const ev=evOf(k);return `<tr><td><b>${k==='__shop'?'Online Shop':esc(ev?ev.name:'No event')}</b>${ev&&ev.date&&k!=='__shop'?`<div class="mut">${esc(fmtDay(sgStart(ev.date)))}</div>`:''}</td><td>${k==='__shop'?'Shop · delivery':ev?(isStation(ev)?'Live station':'Bazaar booth'):'—'}</td><td class="n">${b.n}</td><td class="n">${b.p}</td><td class="n">${money(b.r)}</td><td class="n">${b.u?money(b.u):'—'}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty">${I('chart')}<span>No orders in this period.</span></div></td></tr>`}
+$$('.setnav [data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#'+a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+// When a pass or a cancelled subscription ends: back to Free, and ask what they'd like next (once).
+function checkPlanExpiry(){if(view==='guest'||!(CLOUD.staffOK&&CLOUD.staffOK())||$('#planModal'))return;const oid=S.cur,i=(S.planInfo||{})[oid],st=planStatus(oid);if(!st.ended||!i)return;
+ const key=`snv_ack_${oid}_${i.expires_at}`;try{if(localStorage.getItem(key))return}catch(e){}
+ const d=document.createElement('div');d.id='planModal';d.className='pmodal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML=`<div class="in"><span class="upic">${I('spark')}</span><h2>Your ${esc(st.kind)} has ended</h2><p class="mut">${esc(outlet().name)} is back on Free: guests get standard crop and fit. Choose how to continue for your next event.</p>${canBuy(oid)?planCards(oid):'<p class="mut">Ask the business owner to choose a plan.</p>'}<button class="btn ghost block" id="pmFree" style="margin-top:10px">Stay on Free for now</button></div>`;
+ document.body.appendChild(d);wirePlanCards('#planModal');$('#pmFree').onclick=()=>{try{localStorage.setItem(key,'1')}catch(e){}d.remove();renderAll()}}
+async function planReturn(){toast('Payment received. Turning on Pro…','check');for(let k=0;k<12;k++){await new Promise(r=>setTimeout(r,2500));try{await CLOUD.loadPlans()}catch(e){}if(bizPlan(S.cur)==='pro'){const m=$('#planModal');if(m)m.remove();go('users');toast('Pro is on. Enjoy your event!','spark');return}}
+ toast('Still confirming your payment. Your plan will update shortly.','x');renderAll()}
+setInterval(()=>{if(view==='hq'&&$('#planBody'))renderPlans();checkPlanExpiry()},60000);
+function renderMachines(){const t=$('#mtt');if(!t)return;syncMachines();const pro=bizPlan(S.cur)==='pro',mine=S.machines.custom.filter(c=>c.outlet===S.cur);
+ const keys=[...Object.keys(SPECS).filter(k=>!SPECS[k].custom),...mine.map(c=>'c_'+c.id)];
+ t.innerHTML=keys.map(k=>{const sp=SPECS[k],mt=machineFor(k),c=sp.custom?mine.find(x=>'c_'+x.id===k):null,per=gridFor(mt).slots.length;
+  return `<tr data-mk="${k}"><td data-l="Template"><div class="row" style="flex-wrap:nowrap;gap:10px">${c&&c.art?`<img src="${c.art}" alt="" class="mtart">`:`<span style="flex:none">${shapeArt(sp,36)}</span>`}<span><b>${esc(sp.name)}</b>${sp.custom?' <span class="tierb pro">Custom</span>':''}<div class="mut" style="font-size:12px">${sp.shape==='circle'?'Circle':'Rounded square'} · front ${sp.face} mm${sp.wraps?' · wraps':''}</div></span></div></td>
+  <td data-l="Image size" class="n"><input type="number" data-mf="img" min="10" max="150" step="0.1" value="${mt.img}" aria-label="Image size in mm" style="width:84px;min-width:84px"></td>
+  <td data-l="Gap" class="n"><input type="number" data-mf="gap" min="0" max="10" step="0.5" value="${mt.gap}" aria-label="Gap in mm" style="width:74px;min-width:74px"></td>
+  <td data-l="Paper"><select data-mf="page" aria-label="Paper size">${Object.entries(PAGES).map(([pk,v])=>`<option value="${pk}"${pk===mt.page?' selected':''}>${v[2]}</option>`).join('')}</select></td>
+  <td data-l="Per page" class="n">${per}</td>
+  <td data-l="Price" class="n">${c?`<input type="number" data-mf="price" min="0" step="0.5" value="${c.price}" aria-label="Price" style="width:84px;min-width:84px">`:'<span class="mut">Products table</span>'}</td>
+  <td class="n">${c?`<button class="ibtn danger" data-mdel="${esc(c.id)}" aria-label="Delete ${esc(c.name)}" title="Delete">${I('trash')}</button>`:''}</td></tr>`}).join('');
+ $$('#mtt [data-mf]').forEach(inp=>inp.onchange=()=>{const k=inp.closest('tr').dataset.mk,f=inp.dataset.mf,sp=SPECS[k],c=sp.custom?S.machines.custom.find(x=>'c_'+x.id===k):null;let v=inp.value;
+  if(f==='img'){v=Math.round(+v*10)/10;if(!(v>=10&&v<=150)){toast('Image size must be 10 to 150 mm.','x');return renderMachines()}}
+  if(f==='gap'){v=Math.round(+v*10)/10;if(!(v>=0&&v<=10)){toast('Gap must be 0 to 10 mm.','x');return renderMachines()}}
+  if(f==='price'){v=Math.max(0,Math.round(+v*100)/100)}
+  if(c){if(f==='img'){const r=v/c.img;c.face=Math.round(c.face*r*10)/10;c.cut=Math.round(c.cut*r*10)/10;c.safe=c.safe?Math.round(c.safe*r*10)/10:0}c[f]=v}else{S.machines.std[k]={...(S.machines.std[k]||{}),[f]:v}}
+  syncMachines();save();renderMachines();toast(f==='gap'&&(v<2||v>3)?'Saved. Tip: a 2–3 mm gap is easiest to cut.':'Machine template saved.','layout')});
+ $$('#mtt [data-mdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.classList.add('armed');b.innerHTML=I('check');toast('Tap the tick to delete this template.','trash');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.classList.remove('armed');b.innerHTML=I('trash')}},4000);return}
+  S.machines.custom=S.machines.custom.filter(x=>x.id!==b.dataset.mdel);syncMachines();save();renderAll();toast('Template deleted. Past orders keep their photos.','trash')});
+ const cb=$('#mtCustom');
+ cb.innerHTML=pro?`<details class="mtadd"${mine.length?'':' open'}><summary>${I('plus')}<b>Add a custom machine template</b><span class="tierb pro">Pro</span></summary>
+  <p class="mut" style="margin:6px 0 12px">For machines with non-standard sizes. Measure your die: the image size is the full printed circle or square (including any part that wraps round the back), the front is what shows, and the cut line is where you cut. Optional artwork is a PNG with a see-through centre, laid over every photo.</p>
+  <form class="form" id="mtForm"><label class="fld">Name<input id="mtName" required maxlength="40" placeholder="e.g. 44 mm round magnet"></label>
+  <label class="fld">Shape<select id="mtShape"><option value="circle">Circle</option><option value="rsq">Rounded square</option></select></label>
+  <label class="fld">Image size (mm)<input id="mtImg" type="number" min="10" max="150" step="0.1" required placeholder="e.g. 50"></label>
+  <label class="fld">Visible front (mm)<input id="mtFace" type="number" min="5" max="150" step="0.1" required placeholder="e.g. 44"></label>
+  <label class="fld">Cut line (mm)<input id="mtCut" type="number" min="5" max="150" step="0.1" placeholder="Same as image size"></label>
+  <label class="fld">Gap between images (mm)<input id="mtGap" type="number" min="0" max="10" step="0.5" value="2.5"></label>
+  <label class="fld">Paper<select id="mtPage">${Object.entries(PAGES).map(([pk,v])=>`<option value="${pk}">${v[2]}</option>`).join('')}</select></label>
+  <label class="fld">Price per piece (S$)<input id="mtPrice" type="number" min="0" step="0.5" value="10"></label>
+  <label class="fld full">Template artwork (optional PNG, JPG or SVG)<input id="mtArt" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
+  <p class="err full" id="mtErr"></p><button class="btn p">${I('plus')}Add template</button></form></details>`
+  :`<div class="deal">${I('lock')} <b>Custom machine templates are on the Pro plan.</b> Pro businesses can add their own machine sizes and template artwork for events.</div>`;
+ const f=$('#mtForm');if(f)f.onsubmit=async e=>{e.preventDefault();const err=m=>{$('#mtErr').textContent=m},num=q=>+$(q).value;
+  const name=$('#mtName').value.trim(),img=Math.round(num('#mtImg')*10)/10,face=Math.round(num('#mtFace')*10)/10,cut=$('#mtCut').value?Math.round(num('#mtCut')*10)/10:img,gap=Math.round(num('#mtGap')*10)/10;
+  if(!name)return err('Give the template a name.');if(!(img>=10&&img<=150))return err('Image size must be 10 to 150 mm.');if(!(face>0&&face<=img))return err('The visible front must be no bigger than the image size.');
+  if(!(cut>=face&&cut<=img))return err('The cut line must sit between the visible front and the image size.');if(!(gap>=0&&gap<=10))return err('Gap must be 0 to 10 mm.');
+  let art=null;const fl=$('#mtArt').files[0];if(fl){if(fl.size>8e6)return err('That artwork file is too large (8 MB max).');try{art=await artData(fl)}catch(x){return err('Could not read that artwork file.')}}
+  S.machines.custom.push({id:'m'+Date.now().toString(36),outlet:S.cur,name,shape:$('#mtShape').value,img,face,cut,safe:Math.round(face*.9*10)/10,radius:4,gap,page:$('#mtPage').value,margin:8,price:Math.max(0,num('#mtPrice')||0),art});
+  syncMachines();save();renderAll();toast(`${name} added. Switch it on for an event under Events → Edit.`,'layout')}}
+// Template artwork: scaled to at most 1000 px and kept as a PNG (or WebP if the PNG is too big).
+function artData(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{let n=1000;for(;;){const k=Math.min(1,n/Math.max(im.width||n,im.height||n)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.width||n)*k));c.height=Math.max(1,Math.round((im.height||n)*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let d=c.toDataURL('image/png');if(d.length>700e3)d=c.toDataURL('image/webp',.85);if(d.length<=700e3||n<=300)return d.length<=900e3?res(d):rej(new Error('too big'));n=Math.round(n*.75)}};im.src=fr.result};fr.readAsDataURL(file)})}
+function renderAutoDel(){const box=$('#autoDel');if(!box)return;const now=Date.now(),ev=S.orders.filter(o=>photoExpiry(o)),soon=ev.filter(o=>!o.purged&&photoExpiry(o)-now<2*864e5).length,gone=ev.filter(o=>o.purged).length,cloud=CLOUD&&CLOUD.on;
+ box.innerHTML=`${I('lock')} <b>Event photos delete themselves.</b> Photos from booths and keepsake stations are deleted ${EVENT_KEEP_DAYS} days after each event ends (walk-in orders: ${EVENT_KEEP_DAYS} days after the order), together with the guest's mobile number. Guests see this notice before they upload. ${cloud?'The clean-up runs every night.':'The clean-up runs whenever this app is open.'}
+  <div class="mut" style="margin-top:6px">${soon} order${soon===1?'':'s'} due within 2 days · ${gone} already deleted. Shop orders follow the setting below.</div>${isHQ()?`<button class="btn sm" id="runClean" style="margin-top:10px">${I('trash')}Run clean-up now</button>`:''}`;
+ const b=$('#runClean');if(b)b.onclick=async()=>{b.disabled=true;try{const n=cloud?await CLOUD.runCleanup():purgeExpiredEvents();toast(n?`Deleted photos from ${n} order${n>1?'s':''}.`:'Nothing is due for deletion yet.','trash');renderAll()}catch(e){toast('Clean-up failed: '+(e.message||e),'x')}finally{if(b.isConnected)b.disabled=false}}}
+function renderCheckoutRules(){const f=$('#ckForm');if(!f)return;const R=shopR(),hq=isHQ(),dis=hq?'':'disabled';
+ f.innerHTML=`<label class="fld">Delivery fee (S$)<input type="number" min="0" step="0.5" data-ck="deliveryFee" value="${R.deliveryFee}" ${dis}></label>
+  <label class="fld">Free delivery from (S$)<input type="number" min="0" step="1" data-ck="freeOver" value="${R.freeOver}" ${dis}></label>
+  <label class="fld">GST rate (%)<input type="number" min="0" max="30" step="0.5" data-ck="gstRate" value="${R.gstRate}" ${dis}></label>
+  <label class="fld">GST registration no.<input data-ck="gstNo" value="${esc(R.gstNo)}" maxlength="20" placeholder="e.g. 201234567X" ${dis}></label>
+  <label class="tog full" style="margin:0"><input type="checkbox" data-ck="guests" ${R.guests?'checked':''} ${dis}><span><b>Guest checkout</b>: shoppers can pay without creating an account. Needs "Allow anonymous sign-ins" switched on in Supabase first.</span></label>
+  <label class="fld">Dispatch within (working days)<input type="number" min="0" max="30" step="1" data-ck="dispatchDays" value="${R.dispatchDays}" ${dis}></label>
+  ${+R.gstRate>0&&!R.gstNo?`<p class="note warn full" style="margin:0">${I('x')}<span><b>Add your GST registration number.</b> Receipts say "Includes GST" but are only valid tax invoices once the number is on them.</span></p>`:''}
+  <label class="fld full">Company name on receipts<input data-ck="seller" value="${esc(R.seller)}" maxlength="80" ${dis}></label>
+  <h3 class="full" style="margin:10px 0 0;font-size:15px">Contact details on the website</h3>
+  <p class="mut full" style="margin:-4px 0 0;font-size:13px">Shown in the footer and on the Contact page. Leave a field empty to hide it.${!R.email&&!R.whatsapp?' <b>Nothing is filled in yet, so customers have no way to reach you from the site.</b>':''}</p>
+  <label class="fld">Email<input type="email" data-ck="email" value="${esc(R.email)}" maxlength="80" placeholder="hello@snavvo.com" ${dis}></label>
+  <label class="fld">WhatsApp (with +65)<input type="tel" data-ck="whatsapp" value="${esc(R.whatsapp)}" maxlength="20" placeholder="+65 9123 4567" ${dis}></label>
+  <label class="fld">Company UEN<input data-ck="uen" value="${esc(R.uen)}" maxlength="12" placeholder="e.g. 202212345K" ${dis}></label>
+  <label class="fld">Business address<input data-ck="address" value="${esc(R.address)}" maxlength="140" placeholder="Block, street, #unit, Singapore 123456" ${dis}></label>
+  <p class="mut full" style="margin:0;font-size:13px">${I('truck')} Orders under ${money(R.freeOver)} pay ${money(R.deliveryFee)} delivery; ${money(R.freeOver)} and above deliver free.${hq?'':' Only HQ admins can change these.'}</p>`;
+ $$('#ckForm [data-ck]').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.ck;let v=inp.type==='checkbox'?inp.checked:inp.value;if(['deliveryFee','freeOver','gstRate','dispatchDays'].includes(k)){v=Math.round(+v*100)/100;if(!(v>=0)||(k==='gstRate'&&v>30)||(k==='dispatchDays'&&(v>30||v%1))){toast('Enter a valid number.','x');return renderCheckoutRules()}}else if(typeof v==='string')v=v.trim();
+  S.shopRules={...shopR(),[k]:v};save();renderCheckoutRules();toast('Checkout settings saved.','tag')})}
+function renderBundles(){const t=$('#bunt');if(!t)return;S.bundles=S.bundles||[];const cp=$('#bunCap');if(cp){cp.checked=shopCap();cp.onchange=()=>{S.shopRules={...(S.shopRules||{}),cap:cp.checked};save();toast(cp.checked?'Totals now stop at the next bundle price.':'Extras are now always charged per piece.','tag')}}
+ t.innerHTML=S.bundles.length?S.bundles.map((b,i)=>`<tr data-bi="${i}"><td data-l="Name"><input data-bk="name" value="${esc(b.name)}" maxlength="40" aria-label="Bundle name" style="min-width:140px"></td>
+  <td data-l="Photos" class="n"><input data-bk="size" type="number" min="1" max="60" step="1" value="${b.size}" aria-label="Number of photos" style="width:76px;min-width:76px"></td>
+  <td data-l="Price (S$)" class="n"><input data-bk="price" type="number" min="0" step="0.5" value="${b.price}" aria-label="Bundle price" style="width:96px;min-width:96px"></td>
+  <td data-l="Per piece" class="n">${b.size>0?eachL(b):'—'}</td>
+  <td data-l="Allowed"><div class="bunp">${PRODUCTS.filter(p=>!p.custom).map(p=>`<label class="bunc${b.prods.includes(p.id)?' on':''}"><input type="checkbox" data-bpk="${p.id}" ${b.prods.includes(p.id)?'checked':''}>${esc(p.name)}</label>`).join('')}</div></td>
+  <td data-l="Badge"><input data-bk="badge" value="${esc(b.badge||'')}" maxlength="24" placeholder="e.g. Most popular" aria-label="Badge" style="min-width:120px"></td>
+  <td data-l="On sale"><label class="tog" style="margin:0"><input type="checkbox" data-bk="active" ${b.active?'checked':''} aria-label="On sale"></label></td>
+  <td class="n"><button class="ibtn danger" data-bdel="${i}" aria-label="Delete ${esc(b.name)}" title="Delete">${I('trash')}</button></td></tr>`).join(''):`<tr><td colspan="8"><div class="empty">${I('tag')}<span>No bundles yet. The Shop shows nothing to buy until you add one.</span></div></td></tr>`;
+ const done=(m)=>{save();renderBundles();toast(m||'Bundle saved. The Shop is updated.','tag')};
+ $$('#bunt [data-bk]').forEach(inp=>inp.onchange=()=>{const b=S.bundles[+inp.closest('tr').dataset.bi],k=inp.dataset.bk;
+  if(k==='active')b.active=inp.checked;
+  else if(k==='size'){const v=Math.round(+inp.value);if(!(v>=1&&v<=60)){toast('Photos must be 1 to 60.','x');return renderBundles()}b.size=v}
+  else if(k==='price'){const v=+inp.value;if(!(v>=0)){toast('Enter a price of 0 or more.','x');return renderBundles()}b.price=Math.round(v*100)/100}
+  else{const v=inp.value.trim();if(k==='name'&&!v){toast('A bundle needs a name.','x');return renderBundles()}b[k]=v}
+  if(k==='active'&&!b.active&&!liveBundles().length)toast('No bundles are on sale now, so the Shop has nothing to buy.','x');done()});
+ $$('#bunt [data-bpk]').forEach(cb=>cb.onchange=()=>{const b=S.bundles[+cb.closest('tr').dataset.bi],id=cb.dataset.bpk;if(cb.checked){if(!b.prods.includes(id))b.prods.push(id)}else{if(b.prods.length<=1){toast('Allow at least one keepsake.','x');return renderBundles()}b.prods=b.prods.filter(x=>x!==id)}done()});
+ $$('#bunt [data-bdel]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.armed){const b=S.bundles.splice(+btn.dataset.bdel,1)[0];done(`${b.name} deleted.`);return}btn.dataset.armed=1;btn.classList.add('armed');btn.innerHTML=I('check');btn.title='Tap again to delete';toast('Tap the tick to delete this bundle.','trash');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.classList.remove('armed');btn.innerHTML=I('trash')}},4000)})}
+$('#bunAdd').onclick=()=>{S.bundles=S.bundles||[];const big=S.bundles.reduce((m,b)=>Math.max(m,b.size),0),size=big?Math.min(60,big+3):1;S.bundles.push({id:'b'+Date.now().toString(36),name:`${size} pack`,size,price:size*6,prods:PRODUCTS.slice(0,3).map(p=>p.id),active:false,badge:''});save();renderBundles();toast('Bundle added. Set its price, then switch it on.','plus');const r=$$('#bunt tr');const last=r[r.length-1];if(last){const n=last.querySelector('[data-bk=name]');if(n){n.focus();n.select()}}};
+function renderHQ(){renderBundles();renderCheckoutRules();renderPricingModel();renderMachines();renderAutoDel();const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
+ $('#hqstats').innerHTML=(FEATURES.franchise?kpi('store','Outlets',S.outlets.length):'')+kpi('cal','Events',S.events.length)+kpi('heart','Pieces made',all.reduce((s,x)=>s+pcsCount(x),0))+kpi('money',FEATURES.franchise?'Network revenue':'Revenue',money(rev))+(FEATURES.franchise?kpi('tag','Royalty due',money(S.outlets.reduce((s,ou)=>s+all.filter(x=>x.outlet===ou.id).reduce((a,x)=>a+x.total,0)*ou.royalty/100,0))):'');
+ $('#spect').innerHTML=Object.values(SPECS).map(s=>`<tr><td><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="flex:none">${shapeArt(s,40)}</span><span><b>${esc(s.name)}</b><div class="mut">${s.shape==='circle'?'Circle':'Rounded square, '+s.radius+' mm corners'}</div></span></div></td><td class="n">${s.print} mm</td><td class="n">${s.cut} mm</td><td class="n">${s.face} mm ${s.wraps?'wraps':'flat'}</td><td class="n">${s.safe} mm</td><td class="n">${s.per}</td></tr>`).join('');
+ $('#prodt').innerHTML=PRODUCTS.filter(p=>!p.custom).map(p=>`<tr><td><b>${esc(p.name)}</b><div class="mut">${esc(p.sub)}</div></td><td>${esc(SPECS[p.spec].name)}</td><td class="n">${money(p.price)}</td><td><input type="number" min="0" step="0.5" data-pr="${p.id}" value="${price(p,o)}" aria-label="${esc(p.name)} price" style="max-width:130px"></td></tr>`).join('');
+ $$('[data-pr]').forEach(i=>i.onchange=()=>{const v=+i.value,p=PROD(i.dataset.pr);if(v===p.price)delete o.prices[p.id];else o.prices[p.id]=v;save();toast(`${p.name} price saved for ${o.name}.`,'tag')});
+ $('#outc').innerHTML=S.outlets.map(x=>{const s=all.filter(r=>r.outlet===x.id).reduce((a,r)=>a+r.total,0);return `<div class="panel ocard"><div class="row" style="justify-content:space-between"><span class="code" style="flex:none">${esc(x.code)}</span>${x.id===S.cur?'<span class="chip st-ready" style="flex:none">Open now</span>':''}</div><h2 style="margin:6px 0 2px">${esc(x.name)}</h2><div class="mut">${esc(x.domain||'No domain yet')}</div>
+  <div class="nums" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"><div><span class="mut">Events</span><b style="display:block;font-size:20px">${S.events.filter(e=>e.outlet===x.id).length}</b></div><div><span class="mut">Staff seats</span><b style="display:block;font-size:20px">${x.staff}</b></div><div><span class="mut">Sales</span><b style="display:block;font-size:20px">${money(s)}</b></div><div><span class="mut">Royalty ${x.royalty}%</span><b style="display:block;font-size:20px">${money(s*x.royalty/100)}</b></div></div>
+  <button class="btn sm block" data-go="${esc(x.id)}">${I('store')}Open this outlet</button></div>`}).join('');
+ $$('[data-go]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.go;if(!S.ev[S.cur])S.ev[S.cur]='auto';save();resetGuest();renderAll();toast('Switched to '+outlet().name,'store')});
+ $('#enqt').innerHTML=(S.enquiries||[]).length?S.enquiries.slice().reverse().map(q=>`<tr><td>${fmtT(q.t)}</td><td><b>${esc(q.name)}</b></td><td>${esc(q.company||'—')}</td><td>${esc([q.email,q.mobile].filter(Boolean).join(' · '))}</td><td>${esc(q.type)}${q.date?' · '+esc(q.date):''}</td><td class="n">${q.guests||'—'}</td><td class="n">${q.hours||'—'}</td><td>${esc(q.msg||'')}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty">${I('cal')}<span>No enquiries yet.</span></div></td></tr>`;
+ $('#pin').value=S.pin;$('#ret').value=S.retention||30;const old=oldOrders();$('#purgeMsg').textContent=old.length?`${old.length} order${old.length>1?'s are':' is'} older than ${S.retention} days. Download any proof packs first.`:'Nothing older than '+(S.retention||30)+' days.'}
+const oldOrders=()=>S.orders.filter(o=>!o.purged&&Date.now()-o.t>(S.retention||30)*864e5);
+$('#addo').onsubmit=e=>{e.preventDefault();const n=$('#on').value.trim();if(!n)return;const code=($('#ocode').value.trim()||n.replace(/[^A-Za-z]/g,'').slice(0,3)).toUpperCase();
+ S.outlets.push({id:'o'+Date.now().toString(36),code,name:n,domain:$('#od').value.trim(),royalty:+$('#or').value||0,staff:1,prices:{}});ensureWalkins();save();e.target.reset();renderAll();toast('Outlet created with all master specs and products.','store')};
+$('#ret').onchange=e=>{S.retention=Math.max(1,+e.target.value||30);save();renderHQ()};
+$('#purge').onclick=()=>{const old=oldOrders();if(!old.length){toast('Nothing to delete.','check');return}old.forEach(o=>{o.items.forEach(i=>i.img=null);o.phone='';o.purged=true});save();renderAll();toast(`Deleted photos and mobiles from ${old.length} order${old.length>1?'s':''}.`,'trash')};
+$('#pin').onchange=e=>{if(/^\d{4,6}$/.test(e.target.value)){S.pin=e.target.value;save();toast('PIN updated.','lock')}else toast('PIN must be 4 to 6 digits.','x')};
+$('#kiosk').onclick=()=>{document.body.classList.add('kiosk','guestmode');g.staff=false;resetGuest();go('guest')};
+function guestMode(preview){document.body.classList.add('guestmode');document.body.classList.toggle('preview',!!preview);resetGuest();go('guest')}
+$('#prevBtn').onclick=()=>{g.staff=false;guestMode(true)};$('#exitPrev').onclick=()=>{document.body.classList.remove('guestmode','preview');g.staff=false;resetGuest();renderAll()};
+function staffCapture(){g.staff=true;guestMode(true);step('item')}
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+$('#lock').onclick=()=>{$('#pinIn').value='';$('#pinMsg').textContent='';$('#pinpad').classList.add('on');$('#pinIn').focus()};
+$('#pinCancel').onclick=()=>$('#pinpad').classList.remove('on');
+$('#pinOk').onclick=()=>{if($('#pinIn').value===S.pin){document.body.classList.remove('kiosk','guestmode');$('#pinpad').classList.remove('on')}else $('#pinMsg').textContent='Wrong PIN.'};
+$('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
+
+// Stacked (mobile) tables show each cell's column name. Fill it in from the header wherever a cell has none.
+function labelStacks(){$$('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());t.querySelectorAll('tbody tr').forEach(tr=>{[...tr.children].forEach((td,i)=>{if(td.tagName==='TD'&&!td.hasAttribute('data-l')&&!td.hasAttribute('colspan')&&h[i])td.setAttribute('data-l',h[i])})})})}
+function renderAll(){renderCtx();setTimeout(checkPlanExpiry,0);setTimeout(labelStacks,0);({guest:renderGuest,dash:renderDash,booth:renderBooth,orders:renderOrders,events:renderEvents,users:renderUsers,hq:renderHQ})[view]();renderServe()}
+function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=location.hash.slice(1);if(!h&&/^\/admin\/?$/.test(location.pathname))h='staff';if(CLOUD.authFlow){CLOUD.showLogin('setpw');return}CLOUD.hideLogin();
+ if(h.startsWith('tv-')){hideSite();startTV(h.slice(3));return}stopTV();
+ if(h.startsWith('kiosk-')){hideSite();startKiosk(h.slice(6));return}if(isPubKiosk()){document.body.classList.remove('kiosk','kioskpub','guestmode');keepAwake(false)}
+ const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',pricing:'pricing',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info'};if(h in SITE){showSite(SITE[h],h);return}
+ if(/^(paid|unpaid)-[a-z0-9]{4,32}$/.test(h)){const k=h.indexOf('-');ACCT_FOCUS={mode:h.slice(0,k),id:h.slice(k+1)};showSite('account');return}
+ if(h==='plan-ok'||h==='plan-cancel'){history.replaceState(null,'','/admin#staff');if(h==='plan-ok')planReturn();else setTimeout(()=>toast('Payment cancelled. Your plan has not changed.','x'),300);h='staff'}
+ if(h.startsWith('order-')){location.replace('#shop');return}if(h==='order'||h.startsWith('bundle-')){CLOUD.hideLogin();hideSite();startOnline(h.startsWith('bundle-')?h.slice(7):'');return}
+ CLOUD.hideLogin();hideSite();if(h==='start'){S.ev[S.cur]=S.ev[S.cur]||'auto';g.staff=false;guestMode(false);document.body.classList.add('fromsite');return}
+ if(h==='staff'){if(!CLOUD.staffOK()){CLOUD.showLogin();return}CLOUD.hideLogin();document.body.classList.remove('guestmode','preview','kiosk','fromsite');go(view==='guest'?'booth':view);return}
+ fromHash()}
+function startOnline(bid){const ev=S.events.find(e=>e.type==='online');if(!ev){location.replace('#shop');return}S.cur=ev.outlet;S.ev[ev.outlet]=ev.id;g.staff=false;guestMode(false);document.body.classList.add('fromsite','online');
+ const had=restoreCart();
+ if(bid){const b=BUN(bid);if(!b||!b.active){location.replace('#shop');return}
+  if(g.bundle!==bid){const keep=g.cart.filter(c=>b.prods.includes(c.prod));if(keep.length<g.cart.length)toast(`${g.cart.length-keep.length} photo${g.cart.length-keep.length>1?'s are':' is'} not part of ${b.name} and ${g.cart.length-keep.length>1?'were':'was'} removed`,'image');g.cart=keep;g.bundle=bid;g.lastSlot=null;g.moreOk=false;saveCart()}
+  step('bundle');return}
+ if(had&&g.bundle&&BUN(g.bundle)){const b=BUN(g.bundle);step(g.cart.length>=b.size?'review':'bundle');return}
+ location.replace('#shop')}
+function fromHash(){const h=location.hash.slice(1);if(h.startsWith('shop-')){const o=S.outlets.find(x=>x.id===h.slice(5));if(o){S.cur=o.id;S.ev[o.id]='auto';guestMode(false)}return}if(h.startsWith('ev-')){const e=evOf(h.slice(3));if(e){S.cur=e.outlet;S.ev[e.outlet]=e.id;guestMode(false)}}}
+window.addEventListener('hashchange',route);
+setInterval(()=>{if(purgeExpiredEvents()&&view!=='guest')renderAll()},36e5);
+setInterval(()=>{if(view!=='guest')return;if(g.step==='done'){const od=S.orders.find(x=>x.id===g.done);if(od&&od.status!==g.lastSt)renderDone()}else if(g.step==='mine'){const sig=MINE.get().map(id=>(S.orders.find(o=>o.id===id)||{}).status).join();if(sig!==g.mineSig){g.mineSig=sig;renderMine()}}},1500);
+const bc='BroadcastChannel' in window?new BroadcastChannel('clk-sync'):null;
+if(bc)bc.onmessage=()=>(CLOUD&&CLOUD.on&&CLOUD.me)?null:DB.get().then(v=>{if(!v)return;const keep={cur:S.cur,ev:S.ev};Object.assign(S,v,keep);if(view!=='guest')renderAll();else{renderCtx();if(g.step==='done'||g.step==='mine'){const od=S.orders.find(x=>x.id===g.done);if(g.step==='mine'||!od||od.status!==g.lastSt)renderGuest()}}}).catch(()=>{});
+// ===== cloud: Supabase backend =====
+// Active only when /api/config.js supplies a Supabase URL and anon key (see README).
+// Without them the app runs exactly as the prototype: everything stays in this browser.
+var CLOUD = (() => {
+  const cfg = window.MZ_CONFIG || {};
+  const C = { on: false, me: null, user: null, pieces: {}, img: {}, authFlow: null };
+  // Without Supabase the staff area only opens on this computer during development (localhost).
+  const devHost = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  C.staffOK = () => C.on ? !!C.me : devHost;
+  C.lockUI = () => document.body.classList.toggle('locked', !C.staffOK());
+
+  // ---------- staff sign-in screen (also shown, locked, when Supabase is not set up)
+  function card(mode, note) {
+    let d = $('#mzLogin');
+    if (!d) { d = document.createElement('div'); d.id = 'mzLogin'; document.body.appendChild(d) }
+    const head = `<img src="${LOGO}" alt="Snavvo">`;
+    const back = `<a class="mzl-back" href="/">Back to the website</a>`;
+    const forms = {
+      off: `<h2>Staff area locked</h2><p class="mut">Staff sign-in isn't switched on for this site yet. Ask the site owner to connect the database.</p>`,
+      signin: `<h2>Operator sign in</h2><p class="mut" id="mzlMsg">${note || 'For Snavvo operators only. Customers can sign in from the website.'}</p>
+        <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
+        <label class="fld">Password<input id="mzlPass" type="password" autocomplete="current-password" required></label>
+        <button class="btn p">Sign in</button><button type="button" class="btn ghost" id="mzlForgot">Forgot password?</button></form>`,
+      forgot: `<h2>Reset your password</h2><p class="mut" id="mzlMsg">Enter your staff email and we'll send you a link to set a new password.</p>
+        <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
+        <button class="btn p">Send reset link</button><button type="button" class="btn ghost" id="mzlBack">Back to sign in</button></form>`,
+      setpw: `<h2>${C.authFlow === 'invite' ? 'Welcome to Snavvo' : 'Set a new password'}</h2><p class="mut" id="mzlMsg">${C.authFlow === 'invite' ? 'Choose a password for your staff account.' : 'Choose a new password for your staff account.'}</p>
+        <form id="mzlForm" class="form"><label class="fld">New password<input id="mzlPass" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="fld">Type it again<input id="mzlPass2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn p">Save password</button></form>`,
+    };
+    d.innerHTML = `<div class="mzl-card">${head}${forms[mode]}${back}<p class="pby">Powered by Custominations</p></div>`;
+    d.classList.add('on'); document.body.classList.add('locked');
+    if (typeof hideSite === 'function') hideSite();
+    return d;
+  }
+  C.showLogin = mode => { const m = C.on ? (mode || (C.authFlow ? 'setpw' : 'signin')) : 'off'; card(m, m === 'signin' && C.user && !C.me ? `You're signed in as ${C.user.email}, which is a customer account. This page is for Snavvo operators.` : undefined); if (C.on) wire(); const f = $('#mzLogin input'); if (f) setTimeout(() => f.focus(), 50) };
+  C.hideLogin = () => { const d = $('#mzLogin'); if (d) d.classList.remove('on') };
+  let wire = () => {};
+  // ---------- plans: tier lives on profiles.tier; can('feature') checks PLAN_FEATURES
+  C.profile = null;
+  C.tier = () => (C.profile && C.profile.tier) || 'free';
+  C.can = feature => TIER_RANK[C.tier()] >= TIER_RANK[PLAN_FEATURES[feature] || 'free'];
+  C.isOperator = () => !!C.me || !!(C.profile && C.profile.role === 'operator');
+  const authEvent = () => { try { window.dispatchEvent(new Event('snv-auth')) } catch (e) {} };
+  if (!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient)) return C;
+
+  // Invite and password-reset emails land here with a token in the address.
+  const authHash = /access_token=|error_description=/.test(location.hash) ? Object.fromEntries(new URLSearchParams(location.hash.slice(1))) : null;
+  if (authHash && /^(invite|recovery)$/.test(authHash.type || '')) C.authFlow = authHash.type;
+  if (authHash && /^(signup|email|magiclink)$/.test(authHash.type || '')) C.verified = true;
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  C.on = true; C.sb = sb;
+
+  // ---------- local identity for guests (lets a phone see only its own orders)
+  // Kiosk iPads: each guest gets a fresh token, so one guest never sees another's order.
+  C.newGuest = () => { try { localStorage.removeItem('mz_gtoken'); localStorage.removeItem('clk_mine') } catch (e) {} };
+  C.token = () => {
+    let t = null; try { t = localStorage.getItem('mz_gtoken') } catch (e) {}
+    if (!t) {
+      if (crypto.randomUUID) t = crypto.randomUUID();
+      else { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); t = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}` }
+      try { localStorage.setItem('mz_gtoken', t) } catch (e) {}
+    }
+    return t;
+  };
+
+  // ---------- a clean start (no sample data) for a live site
+  C.cleanStart = () => {
+    S.outlets = [{ id: 'hq', code: 'SNV', name: 'Snavvo', domain: location.host, royalty: 0, staff: 1, prices: {} }];
+    S.events = []; S.orders = []; S.sheets = []; S.enquiries = []; S.cur = 'hq'; S.ev = { hq: 'auto' };
+    ensureWalkins();
+  };
+  C.cleanStart();
+
+  // ---------- config: public part (outlets, events, prices) and staff-only part
+  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff'];
+  const sig = { pub: null, priv: null };
+  function split() {
+    const evPrivate = {}, outPrivate = {};
+    const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
+    const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
+    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
+  }
+  function applyPub(p) {
+    if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
+    const keep = (arr, keys) => Object.fromEntries(arr.map(x => [x.id, Object.fromEntries(keys.filter(k => x[k] !== undefined).map(k => [k, x[k]]))]));
+    const ke = keep(S.events, EV_PRIV), ko = keep(S.outlets, OUT_PRIV);
+    S.outlets = p.outlets.map(o => ({ ...o, ...(ko[o.id] || {}) }));
+    S.events = (p.events || []).map(e => ({ ...e, ...(ke[e.id] || {}) }));
+    S.retention = p.retention || 30;
+    if (Array.isArray(p.bundles)) S.bundles = p.bundles;
+    S.shopRules = p.shopRules && typeof p.shopRules === 'object' ? p.shopRules : { cap: true };
+    S.planRules = p.planRules && typeof p.planRules === 'object' ? p.planRules : {};
+    if (p.machines && typeof p.machines === 'object') S.machines = p.machines;
+    syncMachines();
+    ensureWalkins();
+    if (C.me && C.me.outlet_id && S.outlets.find(o => o.id === C.me.outlet_id)) S.cur = C.me.outlet_id;
+    if (!S.outlets.find(o => o.id === S.cur)) S.cur = S.outlets[0].id;
+    if (!S.ev[S.cur]) S.ev[S.cur] = 'auto';
+  }
+  function applyPriv(p) {
+    if (!p) return;
+    if (p.pin) S.pin = p.pin;
+    S.events.forEach(e => Object.assign(e, (p.evPrivate || {})[e.id] || {}));
+    S.outlets.forEach(o => Object.assign(o, (p.outPrivate || {})[o.id] || {}));
+  }
+
+  // ---------- orders: photos go to Storage, everything else to the orders table
+  const snap = new Map(), sheetIds = new Set();
+  const stripItems = o => ({ ...o, items: (o.items || []).map(({ img, ...r }) => r) });
+  const row = o => ({ id: o.id, outlet: o.outlet, event: o.event || null, no: o.no, ref: o.ref, status: o.status, data: stripItems(o) });
+  const rsig = o => JSON.stringify(row(o));
+  const skey = s => `${s.outlet}:${s.id}:${s.t}`;
+  function fromRow(r) {
+    const prev = S.orders.find(x => x.id === r.id);
+    const o = { ...r.data, id: r.id, outlet: r.outlet, event: r.event, no: r.no, ref: r.ref, status: r.status, printed: (r.data && r.data.printed) || {} };
+    o.items = (o.items || []).map((it, i) => ({ ...it, img: (prev && prev.items[i] && prev.items[i].imgPath === it.imgPath && prev.items[i].img) || C.img[it.imgPath] || (it.imgPath ? BLANK : null) }));
+    return o;
+  }
+  const toDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b) });
+  const pending = new Map();
+  function getImg(path) {
+    if (C.img[path]) return Promise.resolve(C.img[path]);
+    if (!pending.has(path)) pending.set(path, (async () => {
+      try {
+        const { data, error } = await sb.storage.from('photos').download(path);
+        if (error) throw error;
+        C.img[path] = await toDataURL(data);
+        S.orders.forEach(o => o.items.forEach(it => { if (it.imgPath === path) it.img = C.img[path] }));
+        rerender();
+      } catch (e) { console.warn('photo', path, e) } finally { pending.delete(path) }
+    })());
+    return pending.get(path);
+  }
+  // Loads photos for the given orders, four at a time. Awaited before proof packs.
+  C.ensureImgs = async (orders) => {
+    const paths = [...new Set(orders.flatMap(o => o.items.map(it => it.imgPath).filter(p => p && !C.img[p])))];
+    let i = 0; const work = async () => { while (i < paths.length) await getImg(paths[i++]) };
+    await Promise.all([work(), work(), work(), work()]);
+  };
+  const recent = () => S.orders.filter(o => o.status !== 'collected' || Date.now() - o.t < 2 * 864e5);
+  let rr; function rerender() { clearTimeout(rr); rr = setTimeout(refresh, 250) }
+  function refresh() {
+    try {
+      if (view !== 'guest') renderAll();
+      else { renderCtx(); if (g.step === 'item') renderGuest() }
+    } catch (e) { console.warn(e) }
+  }
+
+  async function fetchAll(table, order = 'created_at') {
+    const out = []; for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from(table).select('*').order(order).range(from, from + 999);
+      if (error) throw error; out.push(...data); if (data.length < 1000) return out;
+    }
+  }
+
+  // Guest or staff places an order. The server assigns the order number.
+  C.placeOrder = async (od, refPrefix, claim) => {
+    for (let i = 0; i < od.items.length; i++) {
+      const it = od.items[i]; if (!it.img) continue;
+      const path = `orders/${od.outlet}/${od.id}/${i + 1}.jpg`;
+      const blob = await (await fetch(it.img)).blob();
+      const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
+      if (error && !/exists|duplicate/i.test(error.message || '')) throw new Error('UPLOAD:' + error.message);
+      it.imgPath = path; C.img[path] = it.img;
+    }
+    const { data, error } = await sb.rpc('place_order', { p_order: { ...stripItems(od), refPrefix, claim: claim || '' }, p_token: C.token() });
+    if (error) throw new Error(error.message || 'ORDER_FAILED');
+    Object.assign(od, { no: data.no, ref: data.ref, pay: data.pay, paid: data.pay === 'prepaid' || data.pay === 'comp', printed: {} });
+    snap.set(od.id, rsig(od));
+    if (C.me) C.pieces = {};
+    return od;
+  };
+  C.errMsg = e => {
+    const m = String((e && e.message) || e || '');
+    if (m.includes('COMP_LIMIT')) { const n = +(m.split('COMP_LIMIT:')[1] || 0) || 0; return n ? `Only ${n} complimentary keepsake${n > 1 ? 's are' : ' is'} left. Please remove some.` : 'All complimentary keepsakes for this event have been made. Thank you!' }
+    if (m.includes('CLAIM_INVALID')) return 'That claim code is not valid for this event.';
+    if (m.includes('QUOTA')) return 'Your claim code covers fewer pieces. Remove some or pay at the booth.';
+    if (m.includes('UPLOAD')) return 'Your photo could not be uploaded. Check your connection and try again.';
+    if (m.includes('EVENT_CLOSED')) return 'Ordering is closed right now. Please check the event times at the booth.';
+    if (m.includes('GUEST_LIMIT')) { const n = +(m.split('GUEST_LIMIT:')[1] || 0) || 0; return `Each guest can order up to ${n || 'a few'} keepsake${n === 1 ? '' : 's'}. Friends can order on their own phone or at the iPad.` }
+    if (m.includes('ONE_ORDER')) return 'You already have an order being made. You can order again once it is ready.';
+    if (m.includes('NAME_REQUIRED')) return 'Please enter your name so we can call you.';
+    if (m.includes('BAD_BUNDLE')) return 'That bundle is no longer available. Please go back to the Shop and choose another.';
+    if (m.includes('BUNDLE_SIZE')) { const n = +(m.split('BUNDLE_SIZE:')[1] || 0) || 0; return `This bundle needs ${n || 'more'} photos. Please fill every slot.` }
+    if (m.includes('BUNDLE_ITEM')) return 'One of your keepsakes is not part of this bundle. Please remove it and try again.';
+    if (m.includes('LOGIN_REQUIRED')) return 'Please sign in to place your order.';
+    if (m.includes('BAD_OUTLET') || m.includes('BAD_EVENT')) return 'This shop is not set up yet. Please ask our staff.';
+    return 'Your order could not be sent. Check your connection and try again.';
+  };
+  C.enquiry = async v => { const { error } = await sb.from('enquiries').insert({ data: v }); if (error) throw error };
+
+  // ---------- staff: push local changes (called from save())
+  let pushing = false, again = false, retry;
+  C.push = async () => {
+    if (!C.me) return;
+    if (pushing) { again = true; return }
+    pushing = true; clearTimeout(retry);
+    try {
+      const { pub, priv } = split(), ps = JSON.stringify(pub), qs = JSON.stringify(priv);
+      if (ps !== sig.pub) { const { error } = await sb.from('app_config').upsert({ id: 'main', data: pub }); if (error) throw error; sig.pub = ps }
+      if (qs !== sig.priv) { const { error } = await sb.from('app_private').upsert({ id: 'main', data: priv }); if (error) throw error; sig.priv = qs }
+      const ids = new Set(), ups = [];
+      for (const o of S.orders) {
+        ids.add(o.id);
+        if (o.purged) {
+          const paths = o.items.map(i => i.imgPath).filter(Boolean);
+          if (paths.length) { await sb.storage.from('photos').remove(paths); o.items.forEach(i => { i.imgPath = null; i.img = null }) }
+        }
+        const s = rsig(o); if (snap.get(o.id) !== s) ups.push([o, s]);
+      }
+      for (let k = 0; k < ups.length; k += 200) {
+        const part = ups.slice(k, k + 200);
+        const { error } = await sb.from('orders').upsert(part.map(([o]) => row(o)));
+        if (error) throw error; part.forEach(([o, s]) => snap.set(o.id, s));
+      }
+      const dels = [...snap.keys()].filter(id => !ids.has(id));
+      if (dels.length) { const { error } = await sb.from('orders').delete().in('id', dels); if (error) throw error; dels.forEach(id => snap.delete(id)) }
+      const ns = (S.sheets || []).filter(s => !sheetIds.has(skey(s)));
+      if (ns.length) { const { error } = await sb.from('sheets').upsert(ns.map(s => ({ id: skey(s), outlet: s.outlet, data: s }))); if (error) throw error; ns.forEach(s => sheetIds.add(skey(s))) }
+      setSync('');
+    } catch (e) {
+      console.error('cloud save', e); setSync('Not saved yet. Retrying…');
+      retry = setTimeout(C.push, 5000);
+    } finally { pushing = false; if (again) { again = false; C.push() } }
+  };
+  function setSync(msg) { const el = $('#syncMsg'); if (el) { el.textContent = msg; el.hidden = !msg } }
+
+  // ---------- staff: load everything for the outlets this login can see
+  async function loadProfile() {
+    C.profile = null; if (!C.user) return;
+    const { data } = await sb.from('profiles').select('*').eq('id', C.user.id).maybeSingle();
+    C.profile = data || { id: C.user.id, email: C.user.email, role: 'customer', tier: 'free' };
+  }
+  async function loadMe() {
+    C.me = null; if (!C.user) return;
+    let { data } = await sb.from('staff').select('*').eq('user_id', C.user.id).maybeSingle();
+    C.me = data || null;
+  }
+  async function loadStaff() {
+    const [pv, od, sh, eq] = await Promise.all([
+      sb.from('app_private').select('data').eq('id', 'main').maybeSingle(),
+      fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'),
+    ]);
+    if (pv.data && pv.data.data) { applyPriv(pv.data.data); sig.priv = JSON.stringify(pv.data.data) }
+    S.orders = od.map(fromRow); snap.clear(); S.orders.forEach(o => snap.set(o.id, rsig(o)));
+    S.sheets = sh.map(r => r.data); sheetIds.clear(); sh.forEach(r => sheetIds.add(r.id));
+    S.enquiries = eq.map(r => ({ ...r.data, t: Date.parse(r.created_at) }));
+    if (C.me.outlet_id && S.outlets.find(o => o.id === C.me.outlet_id)) S.cur = C.me.outlet_id;
+    C.ensureImgs(recent());
+  }
+
+  // ---------- live updates
+  let ch;
+  function subscribe() {
+    if (ch) sb.removeChannel(ch);
+    ch = sb.channel('mz-' + Math.random().toString(36).slice(2));
+    ch.on('postgres_changes', { event: '*', schema: 'public', table: 'app_config' }, p => {
+      if (!p.new || !p.new.data) return; const s = JSON.stringify(p.new.data);
+      if (s === sig.pub) return; sig.pub = s; applyPub(p.new.data); refresh();
+    });
+    if (C.me) {
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'app_private' }, p => {
+        if (!p.new || !p.new.data) return; const s = JSON.stringify(p.new.data);
+        if (s === sig.priv) return; sig.priv = s; applyPriv(p.new.data); refresh();
+      });
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => {
+        if (p.eventType === 'DELETE') { const id = p.old && p.old.id; S.orders = S.orders.filter(o => o.id !== id); snap.delete(id); return rerender() }
+        const o = fromRow(p.new), s = rsig(o);
+        if (snap.get(o.id) === s) return;
+        const i = S.orders.findIndex(x => x.id === o.id);
+        if (i < 0) { S.orders.push(o); if (view === 'booth' && o.status === 'new') toast(`New order #${pad(o.no)} from ${o.name}`, 'cart') } else S.orders[i] = o;
+        snap.set(o.id, s); C.ensureImgs([o]); rerender();
+      });
+    }
+    ch.subscribe();
+  }
+
+  // ---------- guests: status of their own orders, and complimentary pieces left
+  async function pollGuest() {
+    if (C.me) return;
+    const ids = MINE.get().filter(id => { const o = S.orders.find(x => x.id === id); return o && o.status !== 'collected' });
+    let changed = false;
+    if (ids.length) {
+      const { data } = await sb.rpc('guest_orders', { p_token: C.token(), p_ids: ids });
+      (data || []).forEach(r => { const o = S.orders.find(x => x.id === r.id); if (o && (o.status !== r.status || o.paid !== r.paid)) { o.status = r.status; o.paid = r.paid; changed = true } });
+    }
+    const ev = curEv();
+    if (ev && ev.type === 'station') {
+      const { data } = await sb.rpc('event_pieces', { p_event: ev.id });
+      if (typeof data === 'number' && C.pieces[ev.id] !== data) { C.pieces[ev.id] = data; renderCtx() }
+    }
+    if (changed) DB.put(S).catch(() => {});
+  }
+  C.evPieces = ev => C.pieces[ev.id] || 0;
+
+  // ---------- sign in, password reset, invite acceptance
+  const openDashboard = async () => {
+    C.user = (await sb.auth.getUser()).data.user; await loadMe();
+    if (!C.me) { await loadProfile(); authEvent(); card('signin', 'This is the Snavvo operator portal. Your account is a customer account. You can find your orders under My account on the website.'); wire(); return }
+    await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push();
+    subscribe(); updFoot(); C.hideLogin(); C.lockUI();
+    if (!/^#?(staff)?$/.test(location.hash)) location.hash = 'staff'; else route();
+  };
+  wire = () => {
+    const f = $('#mzlForm'); if (!f) return;
+    const msg = t => { const m = $('#mzlMsg'); if (m) m.textContent = t };
+    const btn = f.querySelector('.btn.p');
+    const busy = (on, label) => { btn.disabled = on; if (label) btn.textContent = label };
+    if ($('#mzlForgot')) $('#mzlForgot').onclick = () => { card('forgot'); wire() };
+    if ($('#mzlBack')) $('#mzlBack').onclick = () => { card('signin'); wire() };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      if ($('#mzlPass2')) {                               // set password (invite or reset)
+        const p1 = $('#mzlPass').value, p2 = $('#mzlPass2').value;
+        if (p1.length < 8) return msg('Use at least 8 characters.');
+        if (p1 !== p2) return msg('The two passwords do not match.');
+        busy(true, 'Saving…');
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) { busy(false, 'Save password'); return msg(error.message) }
+        C.authFlow = null; msg('Password saved.');
+        C.user = (await sb.auth.getUser()).data.user; await loadMe(); await loadProfile(); authEvent();
+        if (!C.me) { C.hideLogin(); C.lockUI(); location.hash = 'account'; return }
+        return openDashboard().catch(err => msg('Could not load your data: ' + err.message));
+      }
+      const email = $('#mzlEmail').value.trim();
+      if (!$('#mzlPass')) {                               // forgot password
+        busy(true, 'Sending…');
+        await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/admin' });
+        busy(false, 'Send reset link');
+        return msg('If that email belongs to a staff account, a reset link is on its way. Check your inbox.');
+      }
+      busy(true, 'Signing in…');                            // sign in
+      const { error } = await sb.auth.signInWithPassword({ email, password: $('#mzlPass').value });
+      if (error) { busy(false, 'Sign in'); return msg(/invalid/i.test(error.message) ? 'Wrong email or password.' : error.message) }
+      openDashboard().catch(err => { busy(false, 'Sign in'); msg('Could not load your data: ' + err.message) });
+    };
+  };
+  C.signOut = async () => { await sb.auth.signOut(); location.href = '/' };
+
+  // ---------- customer accounts (website Login / My account)
+  const authMsg = e => {
+    const m = String((e && e.message) || e || '');
+    if (/not confirmed/i.test(m)) return 'NOT_CONFIRMED';
+    if (/invalid login/i.test(m)) return 'Wrong email or password.';
+    if (/already registered|already been registered/i.test(m)) return 'An account with this email already exists. Sign in instead.';
+    if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Use a password with at least 8 characters.';
+    if (/signups not allowed|signup is disabled/i.test(m)) return 'New accounts are not open yet. Please try again later.';
+    if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a minute and try again.';
+    return m || 'Something went wrong. Please try again.';
+  };
+  C.customer = {
+    async signUp(name, email, password) {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: location.origin + '/' } });
+      if (error) throw new Error(authMsg(error));
+      if (data.session) { C.user = data.user; await loadMe(); await loadProfile(); authEvent(); return 'signed-in' }
+      return 'check-email';
+    },
+    async signIn(email, password) {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw new Error(authMsg(error));
+      C.user = data.user; await loadMe(); await loadProfile();
+      if (C.me) { await loadStaff(); subscribe(); updFoot(); C.lockUI() }
+      authEvent(); return true;
+    },
+    // Guest checkout: a Supabase anonymous session, so Shop shoppers can pay without making an account first.
+    // Returns false when anonymous sign-ins are switched off in Supabase (the shopper is asked to sign in instead).
+    async guest() { if (C.user) return true; try { const { data, error } = await sb.auth.signInAnonymously(); if (error || !data || !data.user) return false; C.user = data.user; await loadProfile(); authEvent(); return true } catch (e) { return false } },
+    isGuest() { return !!(C.user && (C.user.is_anonymous || !C.user.email)) },
+    // Turn a guest into a full account: Supabase emails a confirmation link; afterwards they sign in by email link or set a password.
+    async linkEmail(email) { const { data, error } = await sb.auth.updateUser({ email }, { emailRedirectTo: location.origin + '/#account' }); if (error) throw new Error(authMsg(error)); return data },
+    async magicLink(email) { const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/#account' } }); if (error) throw new Error(authMsg(error)) },
+    async resend(email) { const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + '/' } }); if (error) throw new Error(authMsg(error)) },
+    async reset(email) { await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' }) },
+    async save(fields) {
+      const { error } = await sb.from('profiles').update({ full_name: fields.full_name, phone: fields.phone }).eq('id', C.user.id);
+      if (error) throw new Error(authMsg(error)); await loadProfile(); authEvent();
+    },
+    async saveDelivery(f) {
+      if (!C.user) return;
+      const delivery = { name: f.name, phone: f.phone, address: f.address, unit: f.unit || '', postal: f.postal };
+      const { error } = await sb.from('profiles').update({ delivery }).eq('id', C.user.id);
+      if (!error && C.profile) C.profile.delivery = delivery;
+    },
+    async orders() {
+      if (!C.user) return [];
+      const { data, error } = await sb.from('orders').select('id,ref,status,data,created_at').eq('user_id', C.user.id).order('created_at', { ascending: false }).limit(100);
+      if (error) throw error; return data;
+    },
+    async photo(path) { await getImg(path); return C.img[path] },
+    async planInterest(plan) {
+      const { error } = await sb.from('enquiries').insert({ data: { kind: 'plan', plan, email: C.user ? C.user.email : '', name: (C.profile && C.profile.full_name) || '', t: Date.now() } });
+      if (error) throw error;
+    },
+  };
+
+  // ---------- customers and plans (operator portal)
+  C.renderCustomers = async () => {
+    const p = $('#custPanel'); if (!p) return;
+    p.hidden = !C.me; if (p.hidden) return;
+    const { data, error } = await sb.from('profiles').select('id,email,full_name,role,tier,created_at').order('created_at', { ascending: false }).limit(500);
+    if (error) { $('#custt').innerHTML = `<tr><td colspan="4">${esc(error.message)}</td></tr>`; return }
+    const hq = C.me.role === 'hq';
+    $('#custt').innerHTML = data.length ? data.map(u => `<tr><td><b>${esc(u.full_name || (u.email ? '—' : 'Guest'))}</b><div class="mut">${u.email ? esc(u.email) : 'Guest checkout, no account yet'}</div></td><td>${new Date(u.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${u.role === 'operator' ? 'Operator' : 'Customer'}</td>
+      <td>${hq ? `<select data-tier="${esc(u.id)}" aria-label="Tier for ${esc(u.email||u.name||'customer')}">${['free', 'basic', 'pro'].map(t => `<option value="${t}"${u.tier === t ? ' selected' : ''}>${{ free: 'Free', basic: 'Basic', pro: 'Pro' }[t]}</option>`).join('')}</select>` : `<span class="tierb ${esc(u.tier)}">${esc(u.tier)}</span>`}</td></tr>`).join('') : '<tr><td colspan="4" class="mut">No customer accounts yet.</td></tr>';
+    if (typeof labelStacks === 'function') labelStacks();
+    $$('[data-tier]').forEach(sel => sel.onchange = async () => {
+      const { error } = await sb.from('profiles').update({ tier: sel.value }).eq('id', sel.dataset.tier);
+      toast(error ? error.message : 'Plan updated.', error ? 'x' : 'check');
+    });
+  };
+  function updFoot() {
+    const f = $('#sideFoot'); if (!f) return;
+    if (!C.me) { f.textContent = 'Live. Sign in to see orders.'; return }
+    const role = { hq: 'HQ admin', owner: 'Outlet owner', staff: 'Staff' }[C.me.role] || C.me.role;
+    f.innerHTML = `<span>${esc(C.user.email)} · ${role}</span><span id="syncMsg" hidden></span><button class="btn sm" id="soBtn" style="margin-top:8px">Sign out</button>`;
+    $('#soBtn').onclick = C.signOut;
+  }
+
+  // ---------- team logins (HQ only)
+  C.renderTeam = async () => {
+    const p = $('#teamPanel'); if (!p) return;
+    p.hidden = !(C.me && C.me.role === 'hq'); if (p.hidden) return;
+    $('#tmOutlet').innerHTML = S.outlets.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+    const { data, error } = await sb.rpc('list_staff');
+    if (error) { $('#teamt').innerHTML = `<tr><td colspan="4">${esc(error.message)}</td></tr>`; return }
+    const oname = id => (S.outlets.find(o => o.id === id) || {}).name || (id ? id : 'All outlets');
+    $('#teamt').innerHTML = data.map(s => `<tr><td>${esc(s.email)}</td><td>${esc(s.role === 'hq' ? 'All outlets' : oname(s.outlet_id))}</td><td>${esc({ hq: 'HQ admin', owner: 'Outlet owner', staff: 'Staff' }[s.role])}</td>
+      <td class="n">${s.user_id === C.user.id ? '<span class="mut">You</span>' : `<button class="btn sm" data-rm="${esc(s.user_id)}">Remove</button>`}</td></tr>`).join('');
+    if (typeof labelStacks === 'function') labelStacks();
+    $$('[data-rm]').forEach(b => b.onclick = async () => { const { error } = await sb.rpc('remove_staff', { p_user: b.dataset.rm }); if (error) toast(error.message, 'x'); C.renderTeam() });
+    $('#teamAdd').onsubmit = async e => {
+      e.preventDefault();
+      const email = $('#tmEmail').value.trim(), outlet = $('#tmOutlet').value, role = $('#tmRole').value;
+      const btn = e.target.querySelector('button'); btn.disabled = true;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const r = await fetch('/api/invite', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session && session.access_token) }, body: JSON.stringify({ email, outlet, role }) });
+        if (r.ok) { const j = await r.json(); toast(j.invited ? `Invite sent to ${email}.` : `${email} now has access.`, 'check') }
+        else if (r.status === 501 || r.status === 404) {
+          const { error } = await sb.rpc('add_staff', { p_email: email, p_outlet: outlet, p_role: role });
+          if (error) throw new Error(error.message.includes('NO_SUCH_USER') ? 'Email invites are not set up yet. Create this person in Supabase (Authentication → Users → Add user) first, then add them here.' : error.message);
+          toast(`${email} now has access.`, 'check');
+        } else { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Could not add this person.') }
+        e.target.reset(); C.renderTeam();
+      } catch (err) { toast(err.message, 'x') } finally { btn.disabled = false }
+    };
+  };
+
+  // ---------- event plan per business (public read, HQ write) and photo clean-up
+  async function loadPlans() {
+    try {
+      let { data, error } = await sb.from('business_plans').select('outlet_id,tier,expires_at,source,plan_kind,updated_at');
+      if (error) ({ data, error } = await sb.from('business_plans').select('outlet_id,tier'));
+      if (!error && data) { S.plans = {}; S.planInfo = {}; data.forEach(r => { S.plans[r.outlet_id] = r.tier; S.planInfo[r.outlet_id] = r }) }
+    } catch (e) { }
+  }
+  C.loadPlans = loadPlans;
+  // TV pickup board: order numbers and status only (no names), readable without signing in.
+  C.board = async ev => { const { data, error } = await sb.rpc('event_board', { p_event: ev }); if (error) throw error; return data || [] };
+  async function bearer() { const { data: { session } } = await sb.auth.getSession(); return 'Bearer ' + (session && session.access_token) }
+  // Stripe: returns the Checkout page URL. err.code 'NOT_CONFIGURED' when Stripe keys are not set yet.
+  C.checkout = async body => {
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: await bearer() }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.url) { const err = new Error(r.status === 501 ? 'Card payments are not switched on yet.' : (j.error || 'Payment could not start.')); err.code = r.status === 501 ? 'NOT_CONFIGURED' : r.status; throw err }
+    return j.url;
+  };
+  C.billingPortal = async outlet => {
+    const r = await fetch('/api/billing-portal', { method: 'POST', headers: { 'content-type': 'application/json', authorization: await bearer() }, body: JSON.stringify({ outlet }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.url) throw new Error(j.error || 'Billing could not open.');
+    return j.url;
+  };
+  C.setPlan = async (oid, tier) => {
+    const { error } = await sb.from('business_plans').upsert({ outlet_id: oid, tier, updated_at: new Date().toISOString(), expires_at: null, source: 'hq', plan_kind: null });
+    if (error) throw new Error(/permission|policy/i.test(error.message) ? 'Only HQ admins can change plans.' : error.message);
+    S.plans = S.plans || {}; S.plans[oid] = tier; S.planInfo = S.planInfo || {}; S.planInfo[oid] = { outlet_id: oid, tier, expires_at: null, source: 'hq' };
+  };
+  C.runCleanup = async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch('/api/cleanup', { method: 'POST', headers: { authorization: 'Bearer ' + (session && session.access_token) } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The clean-up service is not set up yet.');
+    if (j.purged) { const ids = new Set(j.ids || []); S.orders.forEach(o => { if (ids.has(o.id)) { o.purged = true; o.purgedAt = Date.now(); o.phone = ''; o.items.forEach(i => { i.img = null }) } }) }
+    return j.purged || 0;
+  };
+
+  // ---------- start up (called once local data has loaded)
+  C.boot = async () => {
+    try {
+      const [{ data: cfgRow }, { data: { session } }] = await Promise.all([
+        sb.from('app_config').select('data').eq('id', 'main').maybeSingle(),
+        sb.auth.getSession(),
+      ]);
+      C.user = session && session.user;
+      if (authHash) {
+        history.replaceState(null, '', location.pathname + (C.authFlow ? '#staff' : C.verified ? '#account' : location.search));
+        if (authHash.error_description) { C.authFlow = null; C.authError = authHash.error_description.replace(/\+/g, ' ') }
+        if (C.authFlow && !C.user) { C.authFlow = null; C.authError = 'This link has expired. Ask your HQ admin to send a new invite, or use “Forgot password?”.' }
+      }
+      if (C.user && !C.authFlow) { await loadMe(); await loadProfile() }
+      await loadPlans();
+      if (cfgRow && cfgRow.data) { applyPub(cfgRow.data); sig.pub = JSON.stringify(cfgRow.data) }
+      else { const mine = new Set(MINE.get()), keep = S.orders.filter(o => mine.has(o.id)); C.cleanStart(); S.orders = keep }
+      if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push() }
+    } catch (e) { console.error('cloud boot', e); toast('Could not reach the server. Check your connection.', 'x') }
+    subscribe(); updFoot(); C.lockUI();
+    if (C.authError) { location.hash = 'staff'; setTimeout(() => { card('signin', C.authError); wire() }, 0) }
+    if (C.verified && C.user) { history.replaceState(null, '', location.pathname + '#account'); setTimeout(() => toast('Email verified. Welcome to Snavvo!', 'check'), 300) }
+    authEvent();
+    setInterval(() => pollGuest().catch(() => {}), 4000); pollGuest().catch(() => {});
+    sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && C.me) location.reload(); if (ev === 'SIGNED_OUT') { C.user = null; C.profile = null; authEvent() } });
+  };
+  return C;
+})();
+
+document.body.classList.toggle('franchise',FEATURES.franchise);if(!FEATURES.franchise)$$('[data-fr-label]').forEach(e=>e.textContent='Settings');
+go('guest');
+DB.get().then(v=>{if(v&&v.outlets){S=Object.assign(S,v);if(!S.v8){S.events.forEach(e=>{if(/^Sample:/.test(e.name)){e.design=null;e.banner=false;delete e.frame;e.guestDecor=true}});S.v8=1;save()}if(!S.v9){Object.keys(S.ev).forEach(k=>S.ev[k]='auto');S.v9=1}if(!Array.isArray(S.bundles))S.bundles=defBundles();if(!S.plans)S.plans={hq:'pro'};syncMachines();purgeExpiredEvents();ensureWalkins();save()}}).catch(()=>{}).then(()=>CLOUD&&CLOUD.on?CLOUD.boot():null).then(()=>{renderAll();route()}).catch(()=>{route()});
+}

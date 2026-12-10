@@ -177,19 +177,22 @@ async function renderAccount(){const box=$('#acctBody');
  if(!CLOUD.on){box.innerHTML=`<div class="empty"><h2>My account</h2><p class="mut">Accounts work on snavvo.com.</p></div>`;return}
  if(!CLOUD.user){navTo('login');return}
  const pf=CLOUD.profile||{},nm=pf.full_name||'',tier=CLOUD.tier(),op=CLOUD.isOperator(),guest=CLOUD.customer.isGuest();let gEmail='';try{gEmail=(JSON.parse(sessionStorage.getItem('snv_gmail')||'""')||'')}catch(e){}
- box.innerHTML=`<div class="acct"><div style="display:grid;gap:18px">
-  ${guest?`<div class="acard"><h1>Your orders</h1><p class="mut" style="margin:0">You checked out as a guest, so your orders are saved on this device only.</p>
-   ${CLOUD.user.new_email?`<div class="afocus ok">${I('check')}<span>We sent a link to <b>${esc(CLOUD.user.new_email)}</b>. Open it to save your account. Check your spam folder too.</span></div>`:''}
-   <form id="gaForm" class="authform"><h3 style="margin:6px 0 0">Keep your orders on any device</h3><p class="mut" style="margin:0">We'll email you a link. No password needed.</p><label class="sfld">Email<input id="gaEmail" type="email" autocomplete="email" value="${esc(CLOUD.user.new_email||gEmail||'')}" required></label><p class="authmsg" id="gaMsg" role="status"></p><button class="sbtn teal wide">${CLOUD.user.new_email?'Send the link again':'Save my account'}</button></form>
+ const paidBack=guest&&ACCT_FOCUS&&ACCT_FOCUS.mode!=='unpaid';
+ box.innerHTML=`<div class="acct${paidBack?' paidback':''}"><div style="display:grid;gap:18px">
+  ${guest?`<div class="acard" id="gaCard"><h1 id="gaH" tabindex="-1">Create your free account</h1><p class="mut" style="margin:0">You checked out as a guest, so your orders are saved on this device only. Guests need an account to:</p>
+   <ul class="gwhy"><li>${I('clock')}<span><b>Track your order</b> while we make it</span></li><li>${I('truck')}<span><b>Track your shipping</b> once it is on its way</span></li><li>${I('download')}<span><b>Download your receipts</b> any time</span></li></ul>
+   <p class="mut" style="margin:0;font-size:14px">Free, on any phone or computer. Your orders so far move into it.</p>
+   ${CLOUD.user.new_email?`<div class="afocus ok">${I('check')}<span>We sent a link to <b>${esc(CLOUD.user.new_email)}</b>. Open it to finish creating your account. Check your spam folder too.</span></div>`:''}
+   <form id="gaForm" class="authform"><label class="sfld">Email<input id="gaEmail" type="email" autocomplete="email" value="${esc(CLOUD.user.new_email||gEmail||'')}" required></label><p class="mut" style="margin:0;font-size:13px">We'll email you a link to confirm. No password needed.</p><p class="authmsg" id="gaMsg" role="status"></p><button class="sbtn teal wide">${CLOUD.user.new_email?'Send the link again':'Create my account'}</button></form>
    <a class="linkbtn" href="/login" style="align-self:flex-start">I already have an account</a></div>`:`<div class="acard"><div class="avatar">${esc((nm||CLOUD.user.email||'?').trim()[0].toUpperCase())}</div><div><h1>${esc(nm||'Your account')}</h1><div class="mut">${esc(CLOUD.user.email)}</div></div>
    <form id="pfForm" class="authform"><label class="sfld">Name<input id="pfName" value="${esc(nm)}" autocomplete="name"></label><label class="sfld">Mobile<input id="pfPhone" value="${esc(pf.phone||'')}" inputmode="tel" autocomplete="tel"></label><p class="authmsg" id="pfMsg"></p><button class="sbtn line wide">Save details</button></form>
    <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>`}
   ${(pf.delivery&&pf.delivery.address)?`<div class="acard"><h3>Delivery address</h3><p class="mut" style="margin:0">${esc(pf.delivery.name||'')}${pf.delivery.phone?' · '+esc(pf.delivery.phone):''}<br>${esc(pf.delivery.address)}${pf.delivery.unit?' '+esc(pf.delivery.unit):''}<br>Singapore ${esc(pf.delivery.postal||'')}</p><p class="mut" style="margin:0;font-size:13px">Used to fill in your next order. Change it at checkout.</p></div>`:''}
   ${op?`<div class="acard"><h3>Operator</h3><p class="mut" style="margin:0">You also have access to the Snavvo operator portal.</p><a class="sbtn dark wide" href="/admin">Open operator portal ${I('right')}</a></div>`:''}
- </div><div class="acard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="/shop">New order ${I('plus')}</a></div><div id="acctFocus"></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
+ </div><div class="acard ocard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="/shop">New order ${I('plus')}</a></div><div id="acctFocus"></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
  const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();
  const ga=$('#gaForm');if(ga)ga.onsubmit=async e=>{e.preventDefault();const m=$('#gaMsg'),em=$('#gaEmail').value.trim();m.classList.remove('ok');const bt=ga.querySelector('.sbtn'),busy=(f,on,l)=>{bt.disabled=on;if(l)bt.textContent=l};busy(ga,true,'Sending…');
-  try{await CLOUD.customer.linkEmail(em);m.classList.add('ok');m.textContent=`Done. Open the link we sent to ${em} to finish.`;busy(ga,false,'Send the link again')}catch(err){busy(ga,false,'Save my account');m.textContent=err.message}};
+  try{await CLOUD.customer.linkEmail(em);m.classList.add('ok');m.textContent=`Almost done. Open the link we sent to ${em} to finish creating your account.`;busy(ga,false,'Send the link again')}catch(err){busy(ga,false,'Save my account');m.textContent=err.message}};
  if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
  try{let os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
   const draw=()=>{L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath,shop=o.data&&d.fulfil&&d.fulfil.method==='delivery';
@@ -207,9 +210,12 @@ async function renderAccount(){const box=$('#acctBody');
    else{cartClear();fb.innerHTML=`<div class="afocus">${I('spark')}<span><b>Confirming your payment…</b> This takes a few seconds.</span></div>`;
     for(let k=0;k<12;k++){const cur=os.find(x=>x.id===F.id);if(cur&&(cur.data||{}).paid)break;await new Promise(r=>setTimeout(r,2500));if(!$('#acctFocus'))return;os=await CLOUD.customer.orders().catch(()=>os);draw()}
     const cur=os.find(x=>x.id===F.id),ok=cur&&(cur.data||{}).paid;ACCT_FOCUS=null;draw();if(ok)track('payment_succeeded',{total:+((cur.data||{}).total||cur.total||0)});
-    fb.innerHTML=ok?`<div class="afocus ok">${I('check')}<span><b>Payment received. Thank you!</b> Order ${esc(cur.ref)} is confirmed and a receipt is on its way to your email.</span><button class="sbtn line sm" id="fbRc">View receipt</button></div>`
-     :`<div class="afocus">${I('spark')}<span><b>Thanks! We're confirming your payment.</b> PayNow can take a few minutes. This page updates when it's done.</span></div>`;
-    const fr=$('#fbRc');if(fr){fr.onclick=()=>openReceipt(cur);openReceipt(cur)}}}}
+    const gNow=CLOUD.customer.isGuest(),gAsk=gNow?`<span class="gask">Create your free account to track your order and shipping and download your receipts any time.</span><button class="sbtn teal sm" id="fbAcct">Create my account</button>`:'';
+    fb.innerHTML=ok?`<div class="afocus ok">${I('check')}<span><b>Payment received. Thank you!</b> Order ${esc(cur.ref)} is confirmed and a receipt is on its way to your email.</span><button class="sbtn line sm" id="fbRc">View receipt</button>${gAsk}</div>`
+     :`<div class="afocus">${I('spark')}<span><b>Thanks! We're confirming your payment.</b> PayNow can take a few minutes. This page updates when it's done.</span>${gAsk}</div>`;
+    const fr=$('#fbRc');if(fr){fr.onclick=()=>openReceipt(cur);if(!gNow)openReceipt(cur)}
+    // Guests: the account prompt comes straight after payment (not before, and not at checkout).
+    const fa=$('#fbAcct');if(fa){fa.onclick=()=>{const c=$('#gaCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});const i=$('#gaEmail');if(i)setTimeout(()=>i.focus({preventScroll:true}),300)}}}}}
  catch(e){const L=$('#olist');if(L)L.innerHTML='<p class="mut">Could not load your orders. Please refresh.</p>'}}
 
 // account link + mobile menu

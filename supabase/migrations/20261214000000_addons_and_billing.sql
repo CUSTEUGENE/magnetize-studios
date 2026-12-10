@@ -5,7 +5,8 @@
 -- 1. place_order: add-ons (keychain / bottle opener +2.50 a piece, NFC +10, keychains only) on top of unchanged bundle
 --    prices; single-piece "Mail, untracked" (S$3); standard delivery S$8, free from S$40 (all from Settings);
 --    Free-plan businesses get plan_fee (S$0.40 a keepsake) recorded on each event order.
--- 2. Settings data: delivery S$8 / free from S$40 / mail S$3 / add-on amounts, WhatsApp +65 8881 6821,
+-- 2. Settings data: delivery S$8 / free from S$40 / mail S$3 / add-on amounts, WhatsApp +65 8881 6821, guest checkout on
+--    (needs "Allow anonymous sign-ins" on in Supabase Auth; while it is off shoppers are asked to sign in as before),
 --    "Most popular" on the 9-keepsake bundle, Pro yearly S$990, Free plan 1 event a month + S$0.40 a keepsake.
 -- 3. A guard on app_config: a business on the Free plan can add 1 event a month, and none while keepsake fees
 --    from earlier months are unpaid.
@@ -207,7 +208,7 @@ grant execute on function public.place_order(jsonb, uuid) to anon, authenticated
 -- 2. Settings (merged into what is there; nothing else in app_config changes).
 update public.app_config c set data = jsonb_set(jsonb_set(jsonb_set(c.data,
   '{shopRules}', coalesce(c.data->'shopRules', '{}'::jsonb) || jsonb_build_object(
-     'deliveryFee', 8, 'freeOver', 40, 'mailOn', true, 'mailFee', 3, 'addonPiece', 2.5, 'nfcFee', 10, 'whatsapp', '+65 8881 6821')),
+     'deliveryFee', 8, 'freeOver', 40, 'mailOn', true, 'mailFee', 3, 'addonPiece', 2.5, 'nfcFee', 10, 'whatsapp', '+65 8881 6821', 'guests', true)),
   '{planRules}', coalesce(c.data->'planRules', '{}'::jsonb) || jsonb_build_object(
      'yearlyOn', true, 'yearly', 990, 'freeEvents', 1, 'freeFee', 0.40)),
   '{bundles}', coalesce((select jsonb_agg(case when (b->>'size')::int = 9 then b || jsonb_build_object('badge', 'Most popular', 'featured', true)

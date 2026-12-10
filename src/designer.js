@@ -79,7 +79,7 @@ function openDesigner({design,specKey,lockSpec,bg,title,onSave,saveLabel}){
   if(bg)bg(x,D,sp());else sampleBg(x,D);renderDesign(x,sp(),d,D/2,D/2,S_());
   x.beginPath();x.rect(0,0,D,D);shapePath(x,sp(),sp().print,D/2,D/2,S_());x.fillStyle='rgba(18,24,26,.84)';x.fill('evenodd');
   if(sp().face<sp().print){x.beginPath();shapePath(x,sp(),sp().print,D/2,D/2,S_());shapePath(x,sp(),sp().face,D/2,D/2,S_());x.fillStyle='rgba(255,255,255,.28)';x.fill('evenodd')}
-  x.beginPath();shapePath(x,sp(),sp().safe,D/2,D/2,S_());x.setLineDash([6,5]);x.lineWidth=1.5;x.strokeStyle='#e2432f';x.stroke();x.setLineDash([]);
+  x.beginPath();shapePath(x,sp(),sp().safe,D/2,D/2,S_());x.setLineDash([6,5]);x.lineWidth=1.5;x.strokeStyle='#FFA124';x.stroke();x.setLineDash([]);
   if(sel){const f=F(),w=(sel._w||.2)*f,h=(sel._h||.2)*f;x.save();x.translate(fx()+sel.x*f,fx()+sel.y*f);x.rotate((sel.rot||0)*Math.PI/180);x.strokeStyle='#2f80ed';x.lineWidth=1.5;x.setLineDash([5,4]);x.strokeRect(-w/2-6,-h/2-6,w+12,h+12);x.setLineDash([]);
    x.beginPath();x.moveTo(0,-h/2-6);x.lineTo(0,-h/2-26);x.stroke();x.fillStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(0,-h/2-34,10,0,Math.PI*2);x.fill();x.stroke();x.beginPath();x.arc(0,-h/2-34,4.5,-2.6,1.4);x.stroke();
    x.fillStyle='#2f80ed';x.beginPath();x.arc(w/2+6,h/2+6,10,0,Math.PI*2);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(w/2+2,h/2+2);x.lineTo(w/2+10,h/2+10);x.stroke();x.restore()}}
@@ -129,7 +129,7 @@ function openDesigner({design,specKey,lockSpec,bg,title,onSave,saveLabel}){
   if(tab==='layout'){pn.innerHTML=`<h3>Frame style</h3><div class="seg">${[['none','None'],['border','Full border'],['banner','Banner']].map(([k,v])=>`<button class="btn" data-l="${k}" aria-pressed="${d.layout===k}">${v}</button>`).join('')}</div>
    ${d.layout==='banner'?`<h3 style="margin-top:14px">Banner position</h3><div class="seg">${[['top','Top'],['bottom','Bottom']].map(([k,v])=>`<button class="btn" data-pos="${k}" aria-pressed="${d.pos===k}">${v}</button>`).join('')}</div><label style="margin-top:12px">Banner height<input type="range" id="dzBh" min=".12" max=".5" step=".01" value="${d.bh}"></label>`:''}
    ${d.layout==='border'?`<label style="margin-top:12px">Border thickness<input type="range" id="dzTh" min=".03" max=".2" step=".005" value="${d.thick}"></label>`:''}
-   <p class="mut" style="margin-top:12px">Faces stay inside the red line, so keep text and stickers near the edge.</p>`;
+   <p class="mut" style="margin-top:12px">Faces stay inside the orange line, so keep text and stickers near the edge.</p>`;
    $$('[data-l]').forEach(b=>b.onclick=()=>{d.layout=b.dataset.l;if(d.layout==='banner'&&!d.items.some(i=>i.kind==='text'))add({kind:'text',text:'Your text here',font:'Figtree',color:'#ffffff',x:.5,y:d.pos==='top'?.1:.9,size:.08});renderPanel();redraw()});
    $$('[data-pos]').forEach(b=>b.onclick=()=>{const old=d.pos;d.pos=b.dataset.pos;if(old!==d.pos)d.items.forEach(i=>{if(i.kind==='text'&&(old==='bottom'?i.y>.7:i.y<.3))i.y=1-i.y});renderPanel();redraw()});
    const bh=$('#dzBh');if(bh)bh.oninput=e=>{d.bh=+e.target.value;redraw()};const th=$('#dzTh');if(th)th.oninput=e=>{d.thick=+e.target.value;redraw()}}

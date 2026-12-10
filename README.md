@@ -185,14 +185,18 @@ Migration: `supabase/migrations/20261211000000_stripe.sql`.
 
 ## Brand
 
+Three colours only, used in a 60-30-10 balance. Tints are the same three colours mixed with each other, never new hues.
+
 | | |
 |---|---|
 | Logo | `assets/snavvo-logo.svg` (orange), `assets/snavvo-logo-ink.svg` (dark), `assets/snavvo-mark.svg` (camera icon, also the favicon). Source: `assets/snavvo-logo-source.pdf` |
-| Sun orange | `#FFA124`: logo, primary buttons (with navy text), queue ticket, highlighter behind headline words |
-| Violet | `#5B3DF5`: brand text, icons, links, active states, and the gradient for bold sections (`#4B2FE0` → `#2B1A9A`) |
-| Navy ink | `#1C1B3A`: text and dark buttons |
-| Pink pop | `#FF5FA2`: small playful accents (quote marks, arrows) |
-| Background | `#FFFBF5` page, `#FFF2E0` peach cards, `#ECE6F4` lines |
+| Warm ivory `#FFF8EF` (60%) | Backgrounds, content areas, space. Cards sit on it with a thin royal-blue hairline. |
+| Royal blue `#142D78` (30%) | All text, navigation, feature bands, the footer, secondary buttons. Ivory text on blue for bands. |
+| Orange `#FFA124` (10%) | The logo's own orange. Primary buttons (with royal-blue text), icons, the highlighter behind headline words, the dot before section labels, the TV "Ready" tickets. Never used as text on ivory (too little contrast). |
+| Tints | `#FFEBD1` warm card, `#F1ECE8` soft surface, `#F7F1EB` portal background, `#4F6096` secondary text, `#E3E0E1` secondary text on blue, `#0B1942` / `#0F225A` deep blue |
+| Type | Headings: Bricolage Grotesque (800). Body: Figtree. |
+| States | No extra colours for success or errors: icons plus wording, blue text, orange accents. |
+| Print | Keepsake print files, print-sheet paper, posters and the colours guests pick for banners and stickers keep their own colours. |
 | Tagline | Snap it. Keep it. |
 
 ## Develop

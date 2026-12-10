@@ -85,6 +85,7 @@ th.ck,td.ck{width:36px;padding-right:0!important}td.ck input{width:24px;height:2
 .evtag.shop{color:var(--brand)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pmro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.pmro div{display:grid;gap:2px;padding:12px;border-radius:14px;background:var(--card)}.pmro b{font-size:18px}
 #v-dash{--dS:light-dark(#142D78,#FFA124);--dE:light-dark(#FFA124,#FFA124)}
+.fnl{display:grid;gap:10px}.fnr{display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:12px;align-items:center;font-size:14px}.fnr .dtr{height:14px}.fnr .dtr span{display:block;height:100%;border-radius:4px;background:var(--b)}.fnr b{font-variant-numeric:tabular-nums;min-width:96px;text-align:right}.fnr small{color:var(--mut);font-weight:600;margin-left:6px}.errl{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}.errl li{background:var(--soft);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}.errl code{font-size:12px}
 #v-dash .phead{align-items:end;flex-wrap:wrap;gap:12px}#dRange button{white-space:nowrap}.dgrid{margin-top:0;align-items:start}
 .dleg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:2px 0 10px}.dleg i,.dtip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 i.ds{background:var(--dS)}i.de{background:var(--dE)}rect.ds{fill:var(--dS)}rect.de{fill:var(--dE)}
@@ -921,6 +922,7 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
   <div class="kpis" id="dKpis"></div>
   <div class="g2 dgrid"><div class="panel"><h2>Shop vs Event</h2><div id="dSplit"></div></div><div class="panel"><h2 id="dTrendH">Paid revenue</h2><div id="dTrend"></div></div></div>
   <div class="panel" style="margin-top:18px"><h2>By event</h2><p class="mut">Every event with orders in this period, with the Shop for comparison.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Event</th><th>Type</th><th class="n">Orders</th><th class="n">Pieces</th><th class="n">Paid revenue</th><th class="n">Unpaid</th></tr></thead><tbody id="dEv"></tbody></table></div></div>
+  <div class="panel" id="dSite" hidden style="margin-top:18px"><h2>Shop funnel and site health</h2><p class="mut">Visits counted on snavvo.com itself: no cookies, no names or photos, and browsers that ask not to be tracked are left out. A visit is one browser tab.</p><div id="dSiteBody" style="margin-top:12px"></div></div>
 </section>
 <section id="v-users" class="view" hidden>
   <div class="phead"><div><span class="kicker">Operator portal</span><h1>Users and plans</h1><p>Team logins and roles, customer accounts and tiers, and each business's event plan, in one place.</p></div></div>
@@ -1022,6 +1024,6 @@ body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{disp
 
 <script src="/api/config.js"></script>
 <script defer src="/vendor/supabase-js@2.120.0/supabase.min.js"></script>
-<script defer src="/app.9839ddf025.js"></script>
+<script defer src="/app.18492d9fe9.js"></script>
 </body>
 </html>

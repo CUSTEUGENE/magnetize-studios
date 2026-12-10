@@ -2310,6 +2310,21 @@ const PATH_SITE=Object.assign(Object.fromEntries(Object.entries(SITE_PATH).map((
 const pathPage=()=>PATH_SITE[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')];
 const curPage=()=>location.hash.slice(1)||pathPage()||'';
 let _lastR='';
+// Privacy-friendly measurement: first-party only (our own Supabase), no cookies, no names, emails or photos.
+// A random id per browser tab (sessionStorage) links the steps of one visit. Browsers that send Do Not Track
+// or Global Privacy Control are not counted; errors are still logged so we can fix them.
+const TRK={q:[],t:0,n:0,seen:new Set(),sid:(()=>{try{let v=sessionStorage.getItem('snv_sid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('snv_sid',v)}return v}catch(e){return 'nosess'+Math.random().toString(36).slice(2,10)}})(),
+ off:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||/[?&]notrack\b/.test(location.search)};
+function trkSend(){const C=window.MZ_CONFIG||{};clearTimeout(TRK.t);TRK.t=0;if(!TRK.q.length||!C.supabaseUrl||!C.supabaseAnonKey)return;const ev=TRK.q.splice(0,20);
+ try{fetch(C.supabaseUrl+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:C.supabaseAnonKey,authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify({p_sid:TRK.sid,p_events:ev})}).catch(()=>{})}catch(e){}}
+function trkPush(e){if(TRK.n>=200)return;TRK.n++;TRK.q.push(e);if(TRK.q.length>=20)trkSend();else if(!TRK.t)TRK.t=setTimeout(trkSend,3000)}
+function track(n,d){if(TRK.off||/^\/admin/.test(location.pathname)&&!/^(kiosk_started|event_order_placed)$/.test(n))return;trkPush({k:'event',n,p:location.pathname,d:d||{}})}
+function trackErr(kind,d){const key=kind+(d.msg||d.url||'');if(TRK.seen.has(key)||TRK.seen.size>=15)return;TRK.seen.add(key);trkPush({k:'error',n:kind,p:location.pathname+(location.hash.startsWith('#kiosk-')||location.hash.startsWith('#tv-')?'#'+location.hash.slice(1).split('-')[0]:''),d:Object.assign({ua:navigator.userAgent.slice(0,120)},d)})}
+window.addEventListener('error',e=>{if(!e.message)return;trackErr('js',{msg:String(e.message).slice(0,300),src:String(e.filename||'').split('/').pop().slice(0,80),line:e.lineno,col:e.colno})});
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;trackErr('promise',{msg:String(r&&r.message||r).slice(0,300)})});
+{const _f=window.fetch.bind(window);window.fetch=async(...a)=>{const u=String(a[0]&&a[0].url||a[0]);let r;try{r=await _f(...a)}catch(x){if(/\/api\//.test(u))trackErr('api',{url:u.replace(/^https?:\/\/[^/]+/,'').split('?')[0].slice(0,80),status:0});throw x}
+ if(r.status>=500&&r.status!==501&&!/rpc\/track/.test(u)&&(/\/api\//.test(u)||/supabase\.co/.test(u)))trackErr('api',{url:u.replace(/^https?:\/\/[^/]+/,'').split('?')[0].slice(0,80),status:r.status});return r}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')trkSend()});window.addEventListener('pagehide',trkSend);
 function navTo(pg){const p=SITE_PATH[pg];if(!p){location.hash=pg;return}if(location.pathname!==p||location.hash)history.pushState(null,'',p+location.search);route()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="/"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;
  const u=new URL(a.href,location.href),pg=PATH_SITE[u.pathname];if(!pg||u.hash||u.origin!==location.origin)return;e.preventDefault();navTo(pg)});
@@ -2691,7 +2706,7 @@ function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}docume
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
  if(pg==='shop')renderShop();if(pg==='pricing')renderPricing();if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
- renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
+ track('page_view',{page:pg==='info'?sub:pg});renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
 $('#enqForm').onsubmit=e=>{e.preventDefault();const v={name:$('#qName').value.trim(),company:$('#qCo').value.trim(),email:$('#qEmail').value.trim(),mobile:$('#qMob').value.trim(),type:$('#qType').value,date:$('#qDate').value,guests:+$('#qGuests').value||0,hours:+$('#qHours').value||0,msg:$('#qMsg').value.trim(),t:Date.now()};
@@ -2811,7 +2826,7 @@ async function renderAccount(){const box=$('#acctBody');
    if(F.mode==='unpaid'){fb.innerHTML=o&&!(o.data||{}).paid?`<div class="afocus warn">${I('lock')}<span><b>Payment not completed.</b> Your order ${esc(o.ref)} is saved. Pay whenever you're ready.</span><button class="sbtn teal sm" id="fbPay">Pay now</button></div>`:'';const fp=$('#fbPay');if(fp)fp.onclick=()=>payNow(F.id,fp);ACCT_FOCUS=null}
    else{try{sessionStorage.removeItem('snv_cart')}catch(e){}fb.innerHTML=`<div class="afocus">${I('spark')}<span><b>Confirming your payment…</b> This takes a few seconds.</span></div>`;
     for(let k=0;k<12;k++){const cur=os.find(x=>x.id===F.id);if(cur&&(cur.data||{}).paid)break;await new Promise(r=>setTimeout(r,2500));if(!$('#acctFocus'))return;os=await CLOUD.customer.orders().catch(()=>os);draw()}
-    const cur=os.find(x=>x.id===F.id),ok=cur&&(cur.data||{}).paid;ACCT_FOCUS=null;draw();
+    const cur=os.find(x=>x.id===F.id),ok=cur&&(cur.data||{}).paid;ACCT_FOCUS=null;draw();if(ok)track('payment_succeeded',{total:+((cur.data||{}).total||cur.total||0)});
     fb.innerHTML=ok?`<div class="afocus ok">${I('check')}<span><b>Payment received. Thank you!</b> Order ${esc(cur.ref)} is confirmed and a receipt is on its way to your email.</span><button class="sbtn line sm" id="fbRc">View receipt</button></div>`
      :`<div class="afocus">${I('spark')}<span><b>Thanks! We're confirming your payment.</b> PayNow can take a few minutes. This page updates when it's done.</span></div>`;
     const fr=$('#fbRc');if(fr){fr.onclick=()=>openReceipt(cur);openReceipt(cur)}}}}
@@ -2935,7 +2950,7 @@ setInterval(()=>{if(view!=='guest'||!guestGate())return;const ev=curEv();if(!ev|
  const c=$('#cclock');if(c&&st.opensAt){const m=Math.max(0,Math.round((st.opensAt-Date.now())/6e4));c.textContent=m>=1440?'':m>=60?`Opens in ${Math.floor(m/60)} h ${m%60} min`:`Opens in ${m} min`}},30000);
 let wakeLock=null;async function keepAwake(on){try{if(on&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(isKiosk()||document.body.classList.contains('tvmode')))keepAwake(true)});
-function startKiosk(id){const e=evOf(id);if(!e||isOnline(e)){location.replace('#home');return}S.cur=e.outlet;S.ev[e.outlet]=e.id;g&&(g.staff=false);
+function startKiosk(id){const e=evOf(id);if(!e||isOnline(e)){location.replace('#home');return}track('kiosk_started',{type:e.type||''});S.cur=e.outlet;S.ev[e.outlet]=e.id;g&&(g.staff=false);
  document.body.classList.add('kiosk','kioskpub','guestmode');document.body.classList.remove('preview','fromsite','online');CLOUD.newGuest&&CLOUD.newGuest();resetGuest();go('guest');keepAwake(true);kioskIdle()}
 // ----- TV pickup board: full screen, numbers only (no names), refreshes every few seconds.
 const TV={ev:null,ready:new Set(),t:null};
@@ -3165,7 +3180,7 @@ function addToCart(){if(!g.img)return;{const d=gDesign();if(d&&!designReady(d))r
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,O,O);x.save();x.beginPath();shapePath(x,sp,sp.print,O/2,O/2,O/sp.print);x.clip();drawPhoto(x,O/E);x.restore();renderDesign(x,sp,gDesign(),O/2,O/2,O/sp.print);drawArt(x,sp,O/2,O/2,O/sp.print);
  buzz(20);const item={prod:g.prod,spec:PROD(g.prod).spec,qty:1,img:c.toDataURL('image/jpeg',.9)};g.img=null;
  if(bmode()&&g.replace!=null&&g.cart[g.replace]){const i=g.replace;g.cart[i]=item;g.replace=null;g.lastSlot=null;saveCart();toast(`Photo ${i+1} replaced`,'check');return step('bundle')}
- g.cart.push(item);
+ g.cart.push(item);track('photo_added',{shop:!!bmode(),n:g.cart.length,prod:g.prod});
  if(bmode()){g.lastSlot=g.cart.length-1;saveCart();if(g.queue&&g.queue.length&&g.cart.length<BUN(g.bundle).size){toast(`Photo ${g.cart.length} added`,'check');g.lastSlot=null;return load(g.queue.shift())}g.queue=[];return step('bundle')}
  toast('Added to your order','cart');step('review')}
 // Bundle keepsake picker (shape, then the back for the big round). Shared by the bundle and photo steps.
@@ -3224,7 +3239,7 @@ function place(e){const btn=e&&e.currentTarget,ev=curEv(),t=totals(),err=m=>{buz
  if(t.quote){const q=t.quote;od.bundle={id:q.tier.id,name:q.tier.name,size:q.tier.size,price:q.tier.price,chosen:q.chosen.id,extra:q.extra,each:q.each,capped:q.capped}}
  if(isOnline(ev)){od.email=(CLOUD.user&&CLOUD.user.email)||(g.email||'').trim();try{if(od.email)sessionStorage.setItem('snv_gmail',JSON.stringify(od.email))}catch(x){}od.fulfil={method:'delivery',name:g.name.trim(),phone:g.phone.trim(),address:g.addr.trim(),unit:(g.unit||'').trim(),postal:g.postal.trim(),notes:(g.dnote||'').trim()};od.delivery_fee=t.fee;od.gst=t.gst}
  if(CLOUD&&CLOUD.on){if(g.busy)return;g.busy=true;if(btn){btn.disabled=true;btn.dataset.l=btn.innerHTML;btn.textContent='Sending…'}
-  (async()=>{if(isOnline(ev)&&!CLOUD.user){if(btn)btn.textContent='Starting checkout…';const ok=await CLOUD.customer.guest();if(!ok){g.busy=false;saveCart();toast('Please sign in or create a free account to pay. Your keepsakes stay in your cart.','lock');navTo('login');return false}}return true})().then(go=>go&&CLOUD.placeOrder(od,`${o.code}-${ev?ev.code:'W'}`,g.code.trim()).then(async()=>{if(isOnline(ev)){if(g.saveAddr&&CLOUD.customer.saveDelivery)CLOUD.customer.saveDelivery(od.fulfil).catch(()=>{});if(btn)btn.textContent='Opening secure payment…';try{const url=await CLOUD.checkout({kind:'order',orderId:od.id});try{sessionStorage.removeItem('snv_cart')}catch(x){}S.orders.push(od);MINE.add(od.id);location.href=url;return}catch(x){if(x.code!=='NOT_CONFIGURED')toast(x.message,'x')}}g.busy=false;finish()})).catch(x=>{g.busy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=btn.dataset.l}err(CLOUD.errMsg(x))});return}
+  (async()=>{if(isOnline(ev)&&!CLOUD.user){if(btn)btn.textContent='Starting checkout…';const ok=await CLOUD.customer.guest();if(!ok){g.busy=false;saveCart();toast('Please sign in or create a free account to pay. Your keepsakes stay in your cart.','lock');navTo('login');return false}}return true})().then(go=>go&&CLOUD.placeOrder(od,`${o.code}-${ev?ev.code:'W'}`,g.code.trim()).then(async()=>{if(!isOnline(ev))track('event_order_placed',{type:(ev&&ev.type)||'walkin',pcs:t.pcs,staff:!!g.staff});if(isOnline(ev)){if(g.saveAddr&&CLOUD.customer.saveDelivery)CLOUD.customer.saveDelivery(od.fulfil).catch(()=>{});if(btn)btn.textContent='Opening secure payment…';track('checkout_started',{bundle:od.bundle&&od.bundle.id,pcs:t.pcs,total:od.total});try{const url=await CLOUD.checkout({kind:'order',orderId:od.id});try{sessionStorage.removeItem('snv_cart')}catch(x){}S.orders.push(od);MINE.add(od.id);location.href=url;return}catch(x){if(x.code!=='NOT_CONFIGURED')toast(x.message,'x')}}g.busy=false;finish()})).catch(x=>{g.busy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=btn.dataset.l}err(CLOUD.errMsg(x))});return}
  finish();function finish(){
  buzz([30,60,30]);S.orders.push(od);save();if(!g.staff)MINE.add(od.id);if(CLOUD&&CLOUD.on&&!CLOUD.me&&od.event)CLOUD.pieces[od.event]=(CLOUD.pieces[od.event]||0)+pcsCount(od);g.done=od.id;g.step='done';renderGuest();const ph=$('#phone');if(ph&&ph.getBoundingClientRect().top<0)ph.scrollIntoView({block:'start'});renderCtx();confetti();
  if(document.body.classList.contains('kiosk')){clearTimeout(g._k);g._k=setTimeout(()=>{resetGuest();renderGuest()},25000)}}}
@@ -3536,8 +3551,22 @@ function renderDash(){const now=Date.now(),td=sgDay(now),r=DASH.r,start=r==='all
  // by event
  const by={};list.forEach(o=>{const k=isShopOrder(o)?'__shop':o.event||'__none';const b=by[k]=by[k]||{n:0,p:0,r:0,u:0};b.n++;b.p+=pcsCount(o);if(isRev(o))b.r+=+o.total||0;else if(!o.paid&&(o.pay==='booth'||o.pay==='paynow'))b.u+=+o.total||0});
  const rows=Object.entries(by).sort((a,b)=>b[1].r-a[1].r||b[1].n-a[1].n);
- $('#dEv').innerHTML=rows.length?rows.map(([k,b])=>{const ev=evOf(k);return `<tr><td><b>${k==='__shop'?'Online Shop':esc(ev?ev.name:'No event')}</b>${ev&&ev.date&&k!=='__shop'?`<div class="mut">${esc(fmtDay(sgStart(ev.date)))}</div>`:''}</td><td>${k==='__shop'?'Shop · delivery':ev?(isStation(ev)?'Live station':'Bazaar booth'):'—'}</td><td class="n">${b.n}</td><td class="n">${b.p}</td><td class="n">${money(b.r)}</td><td class="n">${b.u?money(b.u):'—'}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty">${I('chart')}<span>No orders in this period.</span></div></td></tr>`}
+ $('#dEv').innerHTML=rows.length?rows.map(([k,b])=>{const ev=evOf(k);return `<tr><td><b>${k==='__shop'?'Online Shop':esc(ev?ev.name:'No event')}</b>${ev&&ev.date&&k!=='__shop'?`<div class="mut">${esc(fmtDay(sgStart(ev.date)))}</div>`:''}</td><td>${k==='__shop'?'Shop · delivery':ev?(isStation(ev)?'Live station':'Bazaar booth'):'—'}</td><td class="n">${b.n}</td><td class="n">${b.p}</td><td class="n">${money(b.r)}</td><td class="n">${b.u?money(b.u):'—'}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty">${I('chart')}<span>No orders in this period.</span></div></td></tr>`;
+ renderSiteStats(r==='today'?1:r==='all'?90:+r)}
 $$('.setnav [data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#'+a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+// HQ only: the shop funnel and recent site errors from first-party measurement (site_events in Supabase).
+let SITESTATS={k:'',at:0};
+async function renderSiteStats(days){const p=$('#dSite'),B=$('#dSiteBody');if(!p)return;const hq=CLOUD&&CLOUD.on&&CLOUD.me&&CLOUD.me.role==='hq';p.hidden=!hq;if(!hq)return;
+ const key=String(days);if(SITESTATS.k===key&&Date.now()-SITESTATS.at<6e4&&SITESTATS.html){B.innerHTML=SITESTATS.html;return}
+ B.innerHTML='<p class="mut">Loading…</p>';let d;try{d=await CLOUD.siteStats(days)}catch(e){B.innerHTML='<p class="mut">Measurement is not switched on yet. It starts once the site measurement update is added to the database.</p>';return}
+ if(!d){B.innerHTML='<p class="mut">Only HQ admins can see these numbers.</p>';return}
+ const F=d.shopFunnel||{},S2=d.steps||{},steps=[['page_view','Visited the Shop'],['bundle_selected','Chose a bundle'],['photo_added','Added a photo'],['checkout_started','Started payment'],['payment_succeeded','Paid']],top=Math.max(1,...steps.map(([k])=>F[k]||0));
+ let prev=null;const rows=steps.map(([k,l])=>{const v=F[k]||0,pct=prev?Math.round(v/prev*100):null;const out=`<div class="fnr"><span>${l}</span><span class="dtr"><span style="width:${v?Math.max(2,v/top*100):0}%"></span></span><b>${v}${pct!==null&&prev&&pct<=100?`<small>${pct}%</small>`:''}</b></div>`;prev=v||prev;return out}).join('');
+ const errs=(d.errors||[]).slice(0,8).map(e=>`<li><b>${esc(new Date(e.at).toLocaleString('en-SG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Singapore'}))}</b> · ${esc({js:'Page error',promise:'Page error',api:'Server error'}[e.kind]||e.kind)}${e.status?' '+esc(e.status):''} on <code>${esc(e.path||'/')}</code><br><span class="mut">${esc(e.msg||'')}</span></li>`).join('');
+ const html=`<div class="fnl">${rows}</div><p class="mut" style="font-size:13px;margin:10px 0 0">${d.visits||0} visit${d.visits===1?'':'s'} in total. Percentages compare each step with the one before. Payments are counted when the buyer returns from Stripe to their account page.</p>
+  <div class="g2" style="margin-top:16px"><div><h3>Event kiosks</h3><p class="mut" style="margin:4px 0 0">${S2.kiosk_started||0} kiosk session${S2.kiosk_started===1?'':'s'} started · ${S2.event_order_placed||0} with an event order placed</p></div>
+  <div><h3>Site errors</h3><p class="mut" style="margin:4px 0 0">${d.errorCount?`${d.errorCount} in this period. Latest:`:'None in this period.'}</p>${errs?`<ul class="errl">${errs}</ul>`:''}</div></div>`;
+ SITESTATS={k:key,at:Date.now(),html};B.innerHTML=html}
 // When a pass or a cancelled subscription ends: back to Free, and ask what they'd like next (once).
 function checkPlanExpiry(){if(view==='guest'||!(CLOUD.staffOK&&CLOUD.staffOK())||$('#planModal'))return;const oid=S.cur,i=(S.planInfo||{})[oid],st=planStatus(oid);if(!st.ended||!i)return;
  const key=`snv_ack_${oid}_${i.expires_at}`;try{if(localStorage.getItem(key))return}catch(e){}
@@ -3673,6 +3702,7 @@ function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=
 function startOnline(bid){const ev=S.events.find(e=>e.type==='online');if(!ev){location.replace('#shop');return}S.cur=ev.outlet;S.ev[ev.outlet]=ev.id;g.staff=false;guestMode(false);document.body.classList.add('fromsite','online');
  const had=restoreCart();
  if(bid){const b=BUN(bid);if(!b||!b.active){location.replace('#shop');return}
+  track('bundle_selected',{bundle:bid,size:b.size,price:b.price});
   if(g.bundle!==bid){const keep=g.cart.filter(c=>b.prods.includes(c.prod));if(keep.length<g.cart.length)toast(`${g.cart.length-keep.length} photo${g.cart.length-keep.length>1?'s are':' is'} not part of ${b.name} and ${g.cart.length-keep.length>1?'were':'was'} removed`,'image');g.cart=keep;g.bundle=bid;g.lastSlot=null;g.moreOk=false;saveCart()}
   step('bundle');return}
  if(had&&g.bundle&&BUN(g.bundle)){const b=BUN(g.bundle);step(g.cart.length>=b.size?'review':'bundle');return}
@@ -4142,6 +4172,8 @@ var CLOUD = (() => {
     } catch (e) { }
   }
   C.loadPlans = loadPlans;
+  // HQ: shop funnel and site errors (first-party, see supabase/migrations/20261213000000_site_events.sql).
+  C.siteStats = async days => { const { data, error } = await sb.rpc('site_stats', { p_days: days }); if (error) throw error; return data };
   // TV pickup board: order numbers and status only (no names), readable without signing in.
   C.board = async ev => { const { data, error } = await sb.rpc('event_board', { p_event: ev }); if (error) throw error; return data || [] };
   async function bearer() { const { data: { session } } = await sb.auth.getSession(); return 'Bearer ' + (session && session.access_token) }

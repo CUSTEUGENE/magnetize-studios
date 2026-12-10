@@ -457,6 +457,8 @@ var CLOUD = (() => {
     } catch (e) { }
   }
   C.loadPlans = loadPlans;
+  // HQ: shop funnel and site errors (first-party, see supabase/migrations/20261213000000_site_events.sql).
+  C.siteStats = async days => { const { data, error } = await sb.rpc('site_stats', { p_days: days }); if (error) throw error; return data };
   // TV pickup board: order numbers and status only (no names), readable without signing in.
   C.board = async ev => { const { data, error } = await sb.rpc('event_board', { p_event: ev }); if (error) throw error; return data || [] };
   async function bearer() { const { data: { session } } = await sb.auth.getSession(); return 'Bearer ' + (session && session.access_token) }

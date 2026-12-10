@@ -531,13 +531,17 @@ let _lastR='';
 // A random id per browser tab (sessionStorage) links the steps of one visit. Browsers that send Do Not Track
 // or Global Privacy Control are not counted; errors are still logged so we can fix them.
 const TRK={q:[],t:0,n:0,seen:new Set(),sid:(()=>{try{let v=sessionStorage.getItem('snv_sid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('snv_sid',v)}return v}catch(e){return 'nosess'+Math.random().toString(36).slice(2,10)}})(),
- off:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||/[?&]notrack\b/.test(location.search)};
-function trkSend(){const C=window.MZ_CONFIG||{};clearTimeout(TRK.t);TRK.t=0;if(!TRK.q.length||!C.supabaseUrl||!C.supabaseAnonKey)return;const ev=TRK.q.splice(0,20);
- try{fetch(C.supabaseUrl+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:C.supabaseAnonKey,authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify({p_sid:TRK.sid,p_events:ev})}).catch(()=>{})}catch(e){}}
+ off:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||/[?&]notrack\b/.test(location.search),
+ // If the database has no track() yet (update not applied), stop asking for 6 hours instead of failing on every page.
+ dead:(()=>{try{return Date.now()-(+localStorage.getItem('snv_trk404')||0)<216e5}catch(e){return false}})()};
+function trkSend(){const C=window.MZ_CONFIG||{};clearTimeout(TRK.t);TRK.t=0;if(TRK.dead){TRK.q.length=0;return}if(!TRK.q.length||!C.supabaseUrl||!C.supabaseAnonKey)return;const ev=TRK.q.splice(0,20);
+ try{fetch(C.supabaseUrl+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:C.supabaseAnonKey,authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify({p_sid:TRK.sid,p_events:ev})}).then(r=>{if(r.status===404){TRK.dead=true;TRK.q.length=0;try{localStorage.setItem('snv_trk404',String(Date.now()))}catch(e){}}}).catch(()=>{})}catch(e){}}
 function trkPush(e){if(TRK.n>=200)return;TRK.n++;TRK.q.push(e);if(TRK.q.length>=20)trkSend();else if(!TRK.t)TRK.t=setTimeout(trkSend,3000)}
 function track(n,d){if(TRK.off||/^\/admin/.test(location.pathname)&&!/^(kiosk_started|event_order_placed)$/.test(n))return;trkPush({k:'event',n,p:location.pathname,d:d||{}})}
-function trackErr(kind,d){const key=kind+(d.msg||d.url||'');if(TRK.seen.has(key)||TRK.seen.size>=15)return;TRK.seen.add(key);trkPush({k:'error',n:kind,p:location.pathname+(location.hash.startsWith('#kiosk-')||location.hash.startsWith('#tv-')?'#'+location.hash.slice(1).split('-')[0]:''),d:Object.assign({ua:navigator.userAgent.slice(0,120)},d)})}
-window.addEventListener('error',e=>{if(!e.message)return;trackErr('js',{msg:String(e.message).slice(0,300),src:String(e.filename||'').split('/').pop().slice(0,80),line:e.lineno,col:e.colno})});
+// Errors raised by browser extensions or injected scripts are not ours; leave them out of the log.
+const NOT_OURS=/message channel closed|Extension context|chrome-extension:|moz-extension:|safari-(web-)?extension:|ResizeObserver loop|^Script error\.?$/i;
+function trackErr(kind,d){if(NOT_OURS.test(d.msg||'')||NOT_OURS.test(d.src||''))return;const key=kind+(d.msg||d.url||'');if(TRK.seen.has(key)||TRK.seen.size>=15)return;TRK.seen.add(key);trkPush({k:'error',n:kind,p:location.pathname+(location.hash.startsWith('#kiosk-')||location.hash.startsWith('#tv-')?'#'+location.hash.slice(1).split('-')[0]:''),d:Object.assign({ua:navigator.userAgent.slice(0,120)},d)})}
+window.addEventListener('error',e=>{if(!e.message)return;const f=String(e.filename||'');if(f&&!f.startsWith(location.origin))return;trackErr('js',{msg:String(e.message).slice(0,300),src:f.split('/').pop().slice(0,80),line:e.lineno,col:e.colno})});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;trackErr('promise',{msg:String(r&&r.message||r).slice(0,300)})});
 {const _f=window.fetch.bind(window);window.fetch=async(...a)=>{const u=String(a[0]&&a[0].url||a[0]);let r;try{r=await _f(...a)}catch(x){if(/\/api\//.test(u))trackErr('api',{url:u.replace(/^https?:\/\/[^/]+/,'').split('?')[0].slice(0,80),status:0});throw x}
  if(r.status>=500&&r.status!==501&&!/rpc\/track/.test(u)&&(/\/api\//.test(u)||/supabase\.co/.test(u)))trackErr('api',{url:u.replace(/^https?:\/\/[^/]+/,'').split('?')[0].slice(0,80),status:r.status});return r}}

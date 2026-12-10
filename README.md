@@ -229,3 +229,10 @@ Run `npm run build` and commit `public/index.html` together with your source cha
 ## Credits
 
 Emoji stickers: Twemoji by Twitter, CC BY 4.0. Libraries: jsPDF, qrcode-generator, JSZip, supabase-js.
+
+## Speed, page addresses and measurement (Phase 3)
+
+- **Build output.** `scripts/build.mjs` writes one HTML file per public page (titles and descriptions live in `src/pages.json`), the app code as `app.<hash>.js`, sticker artwork as `emoji.<hash>.js` (loaded only by the designer), the logo files in `assets/`, and pinned libraries in `vendor/`. Hashed files are cached for a year. Supabase settings are written into the page at build time when Vercel provides them.
+- **Addresses.** `/shop`, `/events`, `/story`, `/pricing`, `/login`, `/account`, `/delivery`, `/reprints`, `/terms`, `/contact`, `/faq`. Old links such as `snavvo.com/#shop` move to the new address by themselves; kiosk (`#kiosk-…`), TV (`#tv-…`) and order links are unchanged. `robots.txt`, `sitemap.xml`, `404.html`, icons and the link-preview image are built or copied from `static/`.
+- **Measurement.** First-party only (no cookies, no third-party service, no names, emails or photos; Do Not Track and Global Privacy Control respected). Needs `supabase/migrations/20261213000000_site_events.sql` applied once. HQ admins see the Shop funnel, kiosk use and recent site errors on the Dashboard. Rows are kept 90 days.
+- **Cart.** Photos in a Shop cart are kept in the browser's IndexedDB so a 16-photo bundle survives a reload or sign-in; they are removed when the order is placed or paid, and after 2 days at most.

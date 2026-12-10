@@ -117,6 +117,26 @@ function receiptHTML(o){const d=o.data||{},f=d.fulfil||{},b=d.bundle||{},R=shopR
  <tr class="gl"><td>Includes GST (${rate}%)</td><td>${money(gst)}</td></tr><tr class="gl"><td>Amount before GST</td><td>${money(total-gst)}</td></tr></table>
  ${f.address?`<div class="rc-addr"><b>Delivering to</b><br>${esc(f.name||'')}${f.phone?' · '+esc(f.phone):''}<br>${esc(f.address)}${f.unit?' '+esc(f.unit):''}<br>Singapore ${esc(f.postal||'')}${f.notes?`<br><span class="mut">Note: ${esc(f.notes)}</span>`:''}</div>`:''}
  <p class="rc-foot">Prices include GST. Powered by Custominations.</p>`}
+// Order again: rebuilds a paid Shop order (same photos, keepsakes and bundle) as a new cart. Prices are worked out
+// again at checkout, so a changed bundle price or delivery fee applies. Photos are fetched from the order's storage.
+async function reorder(o,btn){const d=o.data||{},lab=btn.innerHTML;
+ const hasCart=g.cart.length||(()=>{try{const c=JSON.parse(sessionStorage.getItem('snv_cart')||'null');return c&&c.cart&&c.cart.length}catch(e){return 0}})();
+ if(hasCart&&btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.innerHTML=`${I('repeat')}Replace my current cart?`;setTimeout(()=>{if(btn.isConnected){btn.dataset.sure='';btn.innerHTML=lab}},6000);return}
+ btn.disabled=true;btn.innerHTML=`${I('repeat')}Getting your photos…`;
+ try{const items=(d.items||[]).filter(i=>i.imgPath&&PROD(i.prod));
+  const imgs=await Promise.all(items.map(i=>CLOUD.customer.photo(i.imgPath).catch(()=>null)));
+  const cart=[];items.forEach((i,k)=>{if(imgs[k])cart.push({prod:i.prod,spec:i.spec||PROD(i.prod).spec,qty:Math.max(1,+i.qty||1),img:imgs[k]})});
+  const missing=(d.items||[]).length-cart.length;
+  if(!cart.length){toast('The photos from this order are no longer available. Pick a bundle to start again.','image');navTo('shop');return}
+  const live=liveBundles(),n=cart.reduce((a,c)=>a+c.qty,0);
+  let b=d.bundle&&BUN(d.bundle.id);if(!b||!b.active)b=live.filter(x=>x.size>=n).sort((x,y)=>x.size-y.size)[0]||live.slice().sort((x,y)=>y.size-x.size)[0];
+  if(!b){toast('The Shop is closed right now. Please try again later.','x');return}
+  const fit=cart.filter(c=>b.prods.includes(c.prod)),dropped=cart.length-fit.length;
+  g.cart=fit;g.bundle=b.id;g.lastSlot=null;g.moreOk=fit.reduce((a,c)=>a+c.qty,0)>b.size;saveCart();await CARTDB.busy;
+  const gone=missing+dropped;toast(gone?`Your order is back in the cart. ${gone} keepsake${gone>1?'s':''} could not be added again.`:'Your order is back in the cart. Check it over, then pay.','image');
+  history.pushState(null,'','/#bundle-'+b.id);route()}
+ catch(e){toast('Sorry, we could not load that order. Please try again.','x')}
+ finally{if(btn.isConnected){btn.disabled=false;btn.innerHTML=lab;btn.dataset.sure=''}}}
 function openReceipt(o){let w=$('#rcpt');if(!w){w=document.createElement('div');w.id='rcpt';w.className='rcpt-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');document.body.appendChild(w)}
  w.innerHTML=`<div class="rcpt">${receiptHTML(o)}<div class="rc-acts"><button class="sbtn line sm" id="rcPrint">${I('printer')}Print or save PDF</button><button class="sbtn dark sm" id="rcClose">Close</button></div></div>`;w.hidden=false;
  const close=()=>{w.hidden=true;document.body.classList.remove('printrc')};$('#rcClose').onclick=close;w.onclick=e=>{if(e.target===w)close()};
@@ -142,12 +162,13 @@ async function renderAccount(){const box=$('#acctBody');
  if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
  try{let os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
   const draw=()=>{L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath,shop=o.data&&d.fulfil&&d.fulfil.method==='delivery';
-   return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?' · Delivery':''}</small>
-    ${shop?`<div class="oacts"><button class="linkbtn" data-rc="${esc(o.id)}">${I('tag')}${d.paid?'Receipt':'Order summary'}</button>${!d.paid&&o.status==='new'?`<button class="sbtn teal sm" data-pn="${esc(o.id)}">Pay now</button>`:''}</div>`:''}</div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
+   return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?(d.gift?' · Gift for '+esc((d.fulfil||{}).name||''):' · Delivery'):''}</small>${shop&&d.ship&&d.ship.no?`<div class="oship">${I('truck')}<span>Shipped with <b>${esc(d.ship.courier||'')}</b> · ${esc(d.ship.no)}${/^https:\/\//i.test(d.ship.url||'')?` · <a href="${esc(d.ship.url)}" target="_blank" rel="noopener">Track parcel</a>`:''}</span></div>`:''}
+    ${shop?`<div class="oacts"><button class="linkbtn" data-rc="${esc(o.id)}">${I('tag')}${d.paid?'Receipt':'Order summary'}</button>${!d.paid&&o.status==='new'?`<button class="sbtn teal sm" data-pn="${esc(o.id)}">Pay now</button>`:''}${d.paid&&(d.items||[]).some(i=>i.imgPath)?`<button class="linkbtn" data-ro="${esc(o.id)}">${I('repeat')}Order again</button>`:''}</div>`:''}</div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
    :`<div class="empty"><p style="margin:0 0 12px"><b>No orders yet.</b></p><a class="sbtn teal" href="/shop">Make your first keepsake</a></div>`;
    $$('#olist [data-ph]').forEach(img=>CLOUD.customer.photo(img.dataset.ph).then(u=>{if(u)img.src=u}).catch(()=>{}));
    $$('#olist [data-rc]').forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.rc);if(o)openReceipt(o)});
-   $$('#olist [data-pn]').forEach(b=>b.onclick=()=>payNow(b.dataset.pn,b))};
+   $$('#olist [data-pn]').forEach(b=>b.onclick=()=>payNow(b.dataset.pn,b));
+   $$('#olist [data-ro]').forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.ro);if(o)reorder(o,b)})};
   draw();
   // Back from Stripe: confirm the payment (the webhook may take a few seconds), then show the receipt.
   const F=ACCT_FOCUS,fb=$('#acctFocus');if(F&&fb){const o=os.find(x=>x.id===F.id);history.replaceState(null,'','/account');

@@ -458,6 +458,17 @@ var CLOUD = (() => {
   }
   C.loadPlans = loadPlans;
   // HQ: shop funnel and site errors (first-party, see supabase/migrations/20261213000000_site_events.sql).
+  // Staff: email the customer their tracking details (api/ship-notify). Saves pending changes first.
+  // Returns 'sent', 'off' (email not set up), 'no-email' or 'error'.
+  C.shipNotify = async id => {
+    try {
+      await C.push(); for (let k = 0; k < 50 && pushing; k++) await new Promise(r => setTimeout(r, 100));
+      const { data } = await sb.auth.getSession(); const tok = data && data.session && data.session.access_token;
+      const r = await fetch('/api/ship-notify', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ orderId: id }) });
+      if (r.status === 501) return 'off';
+      const j = await r.json().catch(() => ({})); return r.ok ? (j.status || 'sent') : 'error';
+    } catch (e) { return 'error' }
+  };
   C.siteStats = async days => { const { data, error } = await sb.rpc('site_stats', { p_days: days }); if (error) throw error; return data };
   // TV pickup board: order numbers and status only (no names), readable without signing in.
   C.board = async ev => { const { data, error } = await sb.rpc('event_board', { p_event: ev }); if (error) throw error; return data || [] };

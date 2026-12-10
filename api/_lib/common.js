@@ -103,32 +103,52 @@ const cents = n => Math.round(Number(n || 0) * 100);
 const money = n => 'S$' + Number(n || 0).toFixed(2);
 const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ---- Order confirmation email (Resend). Skipped quietly when RESEND_API_KEY is not set.
+// ---- Customer emails (Resend). Skipped quietly when RESEND_API_KEY is not set.
+// Brand colours only: royal blue #142D78, warm ivory #FFF8EF, orange #FFA124 (never as text on ivory).
+const B = { blue: '#142D78', ivory: '#FFF8EF', orange: '#FFA124', card: '#FFEBD1', mut: '#4F6096' };
+function mailShell(inner, rules) {
+  return `<!doctype html><html><body style="margin:0;background:${B.ivory};font-family:Arial,Helvetica,sans-serif;color:${B.blue}">
+<div style="max-width:520px;margin:0 auto;padding:0 0 28px">
+<div style="background:${B.blue};padding:18px 20px;border-radius:0 0 18px 18px"><span style="font-size:24px;font-weight:800;color:${B.orange};letter-spacing:-.02em">Snavvo</span><span style="color:${B.ivory};font-size:13px;margin-left:10px">Snap it. Keep it.</span></div>
+<div style="padding:22px 20px 0">${inner}
+<p style="font-size:12px;color:${B.mut};margin:18px 0 0">${escH(rules.seller || 'Custominations Pte. Ltd.')}${rules.gstNo ? ` · GST Reg. No. ${escH(rules.gstNo)}` : ''}<br>Track your order any time in My account on snavvo.com.<br>Powered by Custominations</p>
+</div></div></body></html>`;
+}
+const card = html => `<div style="background:${B.card};border-radius:16px;padding:16px 20px;margin-top:14px;font-size:14px;line-height:1.5">${html}</div>`;
+function deliverTo(d) {
+  const f = d.fulfil || {}, g = d.gift;
+  return card(`<b>${g ? 'A gift for' : 'Delivering to'}</b><br>${escH(f.name || '')}${f.phone ? ' · ' + escH(f.phone) : ''}<br>${escH(f.address || '')}${f.unit ? ' ' + escH(f.unit) : ''}<br>Singapore ${escH(f.postal || '')}${f.notes ? `<br><span style="color:${B.mut}">Note: ${escH(f.notes)}</span>` : ''}${g && (g.note || g.from) ? `<br><br><b>Gift note</b><br>${escH(g.note || '')}${g.from ? `<br>From ${escH(g.from)}` : ''}<br><span style="color:${B.mut}">Prices are left off the packing slip.</span>` : ''}`);
+}
 function receiptHtml(order, rules) {
   const d = order.data || {}, f = d.fulfil || {}, b = d.bundle || {}, n = (d.items || []).reduce((a, i) => a + (+i.qty || 0), 0);
   const rate = d.gst_rate ?? rules.gstRate ?? 9, total = +d.total || 0, gst = d.gst ?? Math.round(total * rate / (100 + rate) * 100) / 100;
   const counts = {}; (d.items || []).forEach(i => { counts[i.pname] = (counts[i.pname] || 0) + (+i.qty || 0) });
-  const row = (l, r, strong) => `<tr><td style="padding:6px 0;color:#5E6080">${l}</td><td style="padding:6px 0;text-align:right;${strong ? 'font-weight:800;color:#1C1B3A;font-size:18px' : 'color:#1C1B3A'}">${r}</td></tr>`;
-  return `<!doctype html><html><body style="margin:0;background:#FFFBF5;font-family:Arial,Helvetica,sans-serif;color:#1C1B3A">
-<div style="max-width:520px;margin:0 auto;padding:28px 20px">
-<div style="font-size:26px;font-weight:800;color:#5B3DF5;letter-spacing:-.02em">Snavvo</div>
-<h1 style="font-size:22px;margin:18px 0 6px">Thank you${f.name ? ', ' + escH(f.name.split(' ')[0]) : ''}! Your order is confirmed.</h1>
-<p style="margin:0 0 18px;color:#5E6080">We've received your payment and will start printing. We'll let you know when it's on its way.</p>
-<div style="background:#fff;border-radius:18px;padding:18px 20px;border:1px solid #ECE6F4">
-<div style="font-size:13px;color:#5E6080">Order</div><div style="font-size:22px;font-weight:800">${escH(order.ref)}</div>
-<div style="font-size:13px;color:#5E6080;margin-top:2px">${new Date(d.paidAt || order.created_at || Date.now()).toLocaleString('en-SG', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+  const row = (l, r, strong) => `<tr><td style="padding:6px 0;color:${B.mut}">${l}</td><td style="padding:6px 0;text-align:right;color:${B.blue};${strong ? 'font-weight:800;font-size:18px' : ''}">${r}</td></tr>`;
+  const hi = d.gift ? '' : (f.name ? ', ' + escH(f.name.split(' ')[0]) : '');
+  return mailShell(`<h1 style="font-size:22px;margin:0 0 6px">Thank you${hi}! Your order is confirmed.</h1>
+<p style="margin:0;color:${B.mut}">We've received your payment and will start printing. We'll email you when it's on its way.</p>
+${card(`<div style="font-size:13px;color:${B.mut}">Order</div><div style="font-size:22px;font-weight:800">${escH(order.ref)}</div>
+<div style="font-size:13px;color:${B.mut};margin-top:2px">${new Date(d.paidAt || order.created_at || Date.now()).toLocaleString('en-SG', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
 <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:15px">
 ${row(`${escH(b.name || 'Keepsakes')}${b.extra ? ` + ${b.extra} extra` : ''} · ${n} keepsake${n === 1 ? '' : 's'}`, money(d.sub))}
-${Object.entries(counts).map(([k, v]) => `<tr><td colspan="2" style="padding:0 0 2px 12px;color:#8A879E;font-size:13px">${v} × ${escH(k)}</td></tr>`).join('')}
+${Object.entries(counts).map(([k, v]) => `<tr><td colspan="2" style="padding:0 0 2px 12px;color:${B.mut};font-size:13px">${v} × ${escH(k)}</td></tr>`).join('')}
 ${row('Delivery', +d.delivery_fee ? money(d.delivery_fee) : 'Free')}
 ${row('Total paid', money(total), true)}
 ${row(`Includes GST (${rate}%)`, money(gst))}
 ${row('Amount before GST', money(total - gst))}
-</table></div>
-<div style="background:#fff;border-radius:18px;padding:16px 20px;border:1px solid #ECE6F4;margin-top:14px;font-size:14px;line-height:1.5">
-<b>Delivering to</b><br>${escH(f.name || '')}${f.phone ? ' · ' + escH(f.phone) : ''}<br>${escH(f.address || '')}${f.unit ? ' ' + escH(f.unit) : ''}<br>Singapore ${escH(f.postal || '')}${f.notes ? `<br><span style="color:#5E6080">Note: ${escH(f.notes)}</span>` : ''}</div>
-<p style="font-size:12px;color:#8A879E;margin:18px 0 0">${escH(rules.seller || 'Custominations Pte. Ltd.')}${rules.gstNo ? ` · GST Reg. No. ${escH(rules.gstNo)}` : ''}<br>Track your order any time in My account on snavvo.com.<br>Powered by Custominations</p>
-</div></body></html>`;
+</table>`)}
+${deliverTo(d)}`, rules);
+}
+// Sent from the portal when staff add the courier and tracking number.
+function shippedHtml(order, rules) {
+  const d = order.data || {}, sh = d.ship || {}, f = d.fulfil || {}, n = (d.items || []).reduce((a, i) => a + (+i.qty || 0), 0);
+  const safeUrl = /^https:\/\/[^\s"'<>]+$/i.test(sh.url || '') ? sh.url : '';
+  return mailShell(`<h1 style="font-size:22px;margin:0 0 6px">Your keepsakes are on their way!</h1>
+<p style="margin:0;color:${B.mut}">Order ${escH(order.ref)} · ${n} keepsake${n === 1 ? '' : 's'}${d.gift && f.name ? ` · a gift for ${escH(f.name)}` : ''}</p>
+${card(`<div style="font-size:13px;color:${B.mut}">Courier</div><div style="font-size:18px;font-weight:800">${escH(sh.courier || '')}</div>
+<div style="font-size:13px;color:${B.mut};margin-top:10px">Tracking number</div><div style="font-size:18px;font-weight:800;letter-spacing:.02em">${escH(sh.no || '')}</div>
+${safeUrl ? `<a href="${escH(safeUrl)}" style="display:inline-block;margin-top:14px;background:${B.orange};color:${B.blue};font-weight:800;text-decoration:none;padding:12px 20px;border-radius:999px">Track your parcel</a>` : ''}`)}
+${deliverTo(d)}`, rules);
 }
 async function sendEmail(e, to, subject, html) {
   if (!e.resendKey || !to) return { skipped: true };
@@ -137,4 +157,4 @@ async function sendEmail(e, to, subject, html) {
   return r.json();
 }
 
-module.exports = { env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, sendEmail };
+module.exports = { env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, sendEmail };

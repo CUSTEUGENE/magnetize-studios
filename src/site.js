@@ -37,7 +37,7 @@ function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}docume
  if(pg==='login'&&CLOUD.user){navTo('account');return}
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
- if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
+ if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
  track('page_view',{page:pg==='info'?sub:pg});renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
@@ -56,7 +56,7 @@ const PKGS=[{id:'essential',name:'Essential',from:688,hours:2,keep:100,features:
  {id:'premium',name:'Premium',from:2188,hours:4,keep:350,features:['4 hours on site','Up to 350 keepsakes','Branded frame with your logo','30 NFC keychains that open your event gallery','Proof pack after the event']}];
 function renderPackages(){const g0=$('#pkgGrid');if(g0)g0.innerHTML=PKGS.map(p=>`<div class="plan${p.hot?' hot':''}">${p.hot?'<span class="flag">Most popular</span>':''}<h3>${p.name}</h3><div class="amt"><small>from</small> S$${p.from.toLocaleString('en-SG')}</div><p class="mut" style="margin:0">${p.hours} hours · up to ${p.keep} keepsakes</p><ul>${p.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul><a class="sbtn ${p.hot?'teal':'dark'} wide" href="/events" data-pkg="${p.name}">Check my date</a></div>`).join('');
  $$('#pkgGrid [data-pkg]').forEach(a=>a.onclick=e=>{e.preventDefault();const s0=$('#qPkg');if(s0)s0.value=a.dataset.pkg;const t=$('#a-quote');if(t)t.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const d=$('#qDate');if(d)d.focus({preventScroll:true})},500)});
- const wa=$('#waBtn'),n=(shopR().whatsapp||'').replace(/[^\d]/g,'');if(wa){wa.hidden=!n;if(n)wa.href=`https://wa.me/${n}?text=${encodeURIComponent('Hi Snavvo, I would like to check a date for an event.')}`}}
+ const n=(shopR().whatsapp||'').replace(/[^\d]/g,'');$$('[data-wa]').forEach(wa=>{wa.hidden=!n;if(n)wa.href=`https://wa.me/${n}?text=${encodeURIComponent('Hi Snavvo, I would like to check a date for an event.')}`})}
 function renderHow(){const R=shopR(),d=$('#howDlv');if(d)d.textContent=`Standard delivery is tracked and costs ${money(R.deliveryFee)}. Orders from ${money(R.freeOver)} ship free.${R.mailOn!==false?` A single keepsake can also go by untracked mail for ${money(R.mailFee)}.`:''}`}
 // Cart count in the menu (this device's Shop cart) and the mobile sticky bar.
 function cartPcs(){if(g.cart&&g.cart.length&&bmode())return g.cart.length;try{const c=JSON.parse(sessionStorage.getItem('snv_cart')||'null');return c&&c.cart?c.cart.length:0}catch(e){return 0}}

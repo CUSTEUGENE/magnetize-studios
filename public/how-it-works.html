@@ -269,7 +269,9 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 /* bundles */
 .brandlk img{width:auto}
 .bgrid .sk{min-height:690px;border-radius:var(--r,18px);background:var(--soft,#F1ECE8)}@media(min-width:1000px){.bgrid .sk{min-height:596px}}
-.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;align-items:stretch}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+@media(max-width:899px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.bgrid{grid-template-columns:minmax(0,1fr)}}
 .bcard{position:relative;background:#FFF8EF;border-radius:28px;padding:18px;box-shadow:0 0 0 1px #DEDCDE,0 24px 40px -32px rgba(20,45,120,.4);display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s}
 .bcard:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 0 0 1px #DEDCDE,0 30px 50px -30px rgba(20,45,120,.5)}
 .bcard{cursor:pointer}.bcard.on{box-shadow:0 0 0 3px #142D78,0 30px 60px -30px rgba(20,45,120,.5)}.bcard:has(input:focus-visible){outline:3px solid #142D78;outline-offset:4px}
@@ -485,7 +487,8 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
    <div class="art" data-art="nfc"></div>
    <div><span class="kick">NFC keychains</span><h2>Tap your keychain. Relive the whole trip.</h2>
    <p class="sub">One photo on the front, every photo behind it. We embed an NFC chip in the keychain and link it to your own gallery, such as a Google Drive album of a holiday. Tap it with a phone and the whole trip opens, no app needed.</p>
-   <p class="sub" style="margin-top:12px;font-size:15px">Available on request. Ask us at the booth or when you book.</p></div>
+   <div class="acts" style="margin-top:18px"><a class="sbtn teal" href="/shop" data-nfclink>Add NFC to a keychain · <span data-nfcfee>+S$10</span> <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div>
+   <p class="sub" style="margin-top:10px;font-size:15px">Choose a keychain in the shop, then switch on NFC at checkout. At events, ask at the booth.</p></div>
   </div></section>
 
   <section class="ssec dark"><div class="sw-in">
@@ -506,7 +509,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
    <span class="kick">Event activations</span>
    <h1>A keepsake station your guests <em>queue for.</em></h1>
    <p class="lead">We bring a live photo-to-keepsake station to your event. Guests scan, personalise and walk away with your brand in their hands, and on their fridge for years after.</p>
-   <div class="acts"><a class="sbtn teal" href="/events" data-go="quote">Check my date <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a class="sbtn line" href="/events" data-go="pkgs">See packages</a></div>
+   <div class="acts"><a class="sbtn teal" href="/events" data-go="quote">Check my date <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a class="sbtn line wa" data-wa hidden target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>WhatsApp us</a><a class="sbtn line" href="/events" data-go="pkgs">See packages</a></div>
    <div class="proof" data-proof="events" hidden></div>
    <div class="uses"><span>Dinner &amp; dance</span><span>Family days</span><span>Product launches</span><span>Roadshows</span><span>Weddings</span><span>School and community events</span></div>
   </div>
@@ -562,7 +565,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
     <label>Your name<input id="qName" required autocomplete="name"></label>
     <label>Email or mobile<input id="qContact" required autocomplete="email" placeholder="you@company.sg or 8123 4567"></label>
     <p class="full qerr" id="qErr" role="alert"></p>
-    <div class="full qacts"><button class="sbtn teal" type="submit">Check my date <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><a class="sbtn line wa" id="waBtn" hidden target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>WhatsApp us</a></div>
+    <div class="full qacts"><button class="sbtn teal" type="submit">Check my date <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><a class="sbtn line wa" id="waBtn" data-wa hidden target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>WhatsApp us</a></div>
    </form><div class="thanks" id="enqThanks" tabindex="-1">Thank you. We've got your date and will confirm availability soon.</div></div>
   </div></section>
 
@@ -734,7 +737,10 @@ body.kiosk .gwrap{grid-template-columns:minmax(0,480px)}
 .glabel{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
 .gbody{flex:1;padding:6px 20px 20px}.gbody.fwd{animation:slideL .35s ease}.gbody.back{animation:slideR .35s ease}
 .gfoot{position:sticky;bottom:0;z-index:3;padding:14px 18px 18px;background:linear-gradient(180deg,transparent,var(--panel) 30%);display:flex;gap:10px;align-items:center}
-.gfoot .tot{flex:none;line-height:1.1}.gfoot .tot b{display:block;font-size:20px}.gfoot .btn.p{flex:1;min-height:54px;font-size:17px;border-radius:16px}
+.gfoot .tot{flex:none;line-height:1.1}.gfoot .tot b{display:block;font-size:20px}
+.gfoot .tot small{display:block;font-size:11px;font-weight:700;margin-top:2px;white-space:nowrap}
+.gfoot{flex-wrap:wrap}
+@media(max-width:480px){.gfoot:has(.tot ~ #gSkip){background:var(--panel);box-shadow:0 -1px 0 var(--line)}.gfoot .tot:has(~ #gSkip){flex:1 1 100%;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.gfoot .tot:has(~ #gSkip) b{font-size:18px}.gfoot .tot:has(~ #gSkip) small{margin:0}}.gfoot .btn.p{flex:1;min-height:54px;font-size:17px;border-radius:16px}
 .gt{font-size:26px;font-weight:800;margin:6px 0 4px}.gs{color:var(--mut);margin:0 0 16px}
 /* welcome */
 .hero{text-align:center;padding-top:10px}.hero .lg{width:72%;max-width:270px;background:#FFF8EF;border-radius:14px;padding:6px}.evchip{display:inline-flex;margin:12px 0 4px}
@@ -885,6 +891,8 @@ body.tvmode{overflow:hidden;cursor:none}body.tvmode>*:not(#tvb):not(#toast){disp
 .shipopt span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;flex:1;min-width:0;line-height:1.35}
 .shipopt b{min-width:0;overflow-wrap:anywhere}.shipopt small{color:var(--mut);font-weight:700}
 .nfcbox{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}.nfcbox h3{margin:0 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nfcbox>p{margin:0 0 8px}
+.nfcall{padding:10px 0 12px}
+.nfcall .tog span b{font-weight:800}
 .nfcrow{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.nfcrow>img{width:44px;height:44px;object-fit:cover;flex:none}.nfcrow>div{flex:1;min-width:0}.nfcrow .fld{margin-top:6px}
 .addrow{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .gifttog{background:var(--card);border-radius:14px;padding:12px 14px;margin:18px 0 0}.gifttog span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.giftbox{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1125,6 +1133,6 @@ body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{disp
 
 <script src="/api/config.js"></script>
 <script defer src="/vendor/supabase-js@2.120.0/supabase.min.js"></script>
-<script defer src="/app.2e64bb4da6.js"></script>
+<script defer src="/app.6d154e9f09.js"></script>
 </body>
 </html>

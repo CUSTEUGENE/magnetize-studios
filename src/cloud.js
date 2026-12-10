@@ -396,7 +396,7 @@ var CLOUD = (() => {
     if (error) { $('#custt').innerHTML = `<tr><td colspan="4">${esc(error.message)}</td></tr>`; return }
     const hq = C.me.role === 'hq';
     $('#custt').innerHTML = data.length ? data.map(u => `<tr><td><b>${esc(u.full_name || '—')}</b><div class="mut">${esc(u.email || '')}</div></td><td>${new Date(u.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${u.role === 'operator' ? 'Operator' : 'Customer'}</td>
-      <td>${hq ? `<select data-tier="${esc(u.id)}">${['free', 'basic', 'pro'].map(t => `<option value="${t}"${u.tier === t ? ' selected' : ''}>${{ free: 'Free', basic: 'Basic', pro: 'Pro' }[t]}</option>`).join('')}</select>` : `<span class="tierb ${esc(u.tier)}">${esc(u.tier)}</span>`}</td></tr>`).join('') : '<tr><td colspan="4" class="mut">No customer accounts yet.</td></tr>';
+      <td>${hq ? `<select data-tier="${esc(u.id)}" aria-label="Tier for ${esc(u.email||u.name||'customer')}">${['free', 'basic', 'pro'].map(t => `<option value="${t}"${u.tier === t ? ' selected' : ''}>${{ free: 'Free', basic: 'Basic', pro: 'Pro' }[t]}</option>`).join('')}</select>` : `<span class="tierb ${esc(u.tier)}">${esc(u.tier)}</span>`}</td></tr>`).join('') : '<tr><td colspan="4" class="mut">No customer accounts yet.</td></tr>';
     if (typeof labelStacks === 'function') labelStacks();
     $$('[data-tier]').forEach(sel => sel.onchange = async () => {
       const { error } = await sb.from('profiles').update({ tier: sel.value }).eq('id', sel.dataset.tier);

@@ -19,14 +19,14 @@ const ART={
  gallery:()=>`<svg viewBox="0 0 320 190"><rect x="2" y="2" width="316" height="186" rx="18" fill="#e9eff0"/><rect x="2" y="2" width="316" height="186" rx="18" fill="none" stroke="#d6dfe0"/>${[['sq',0,18,18,70,-5],['rd',1,96,12,66,4],['sq',3,170,20,64,6],['rd',4,240,16,62,-6],['rd',2,30,104,66,6],['sq',5,108,98,72,-3],['sq',1,192,102,62,4],['rd',3,252,100,58,-4]].map(([s,i,x,y,w,r])=>`<g transform="rotate(${r} ${x+w/2} ${y+w/2})" filter="drop-shadow(0 4px 4px rgba(0,0,0,.18))">${ph(i,s,x,y,w)}</g>`).join('')}</svg>`,
  nfc:()=>`<svg viewBox="0 0 460 330"><rect x="210" y="10" width="180" height="310" rx="30" fill="#14191b"/><rect x="220" y="24" width="160" height="282" rx="22" fill="#f4f7f7"/><rect x="270" y="30" width="60" height="8" rx="4" fill="#14191b"/><text x="236" y="64" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="#14191b">Bali trip 2026</text><text x="236" y="80" font-family="Figtree,sans-serif" font-size="10" fill="#7b8588">248 photos · shared album</text>${[0,1,2,3,4,5,0,3,1].map((i,k)=>ph(i,'sq',236+(k%3)*44,92+Math.floor(k/3)*44,40)).join('')}<g transform="translate(40 120) rotate(-14)"><circle cx="70" cy="20" r="14" fill="none" stroke="#a9b4b7" stroke-width="5"/><ellipse cx="70" cy="42" rx="4" ry="7" fill="none" stroke="#a9b4b7" stroke-width="4"/>${ph(0,'rd',22,50,96)}<circle cx="70" cy="98" r="47" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/></g><g fill="none" stroke="#FFA124" stroke-width="5" stroke-linecap="round"><path d="M170 150a40 40 0 0 1 0 56"/><path d="M186 136a62 62 0 0 1 0 84" opacity=".6"/><path d="M202 122a84 84 0 0 1 0 112" opacity=".3"/></g></svg>`};
 function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0);el.dataset.done=1})}
-const SITE_PAGES=['home','act','story','shop','pricing','login','account'];
+const SITE_PAGES=['home','act','story','shop','pricing','login','account','info'];
 const SITE_TITLES={act:'Event activations · Snavvo',story:'Our story · Snavvo',shop:'Shop · Snavvo',pricing:'Pricing · Snavvo',login:'Login · Snavvo',account:'My account · Snavvo'};
-function showSite(pg){document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite','online','navopen');
+function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite','online','navopen');
  if(pg==='login'&&CLOUD.user){location.hash='account';return}
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
- if(pg==='shop')renderShop();if(pg==='pricing')renderPricing();if(pg==='login')renderLogin();if(pg==='account')renderAccount();
- renderSiteArt();document.title=SITE_TITLES[pg]||'Snavvo · Snap it. Keep it.';window.scrollTo({top:0})}
+ if(pg==='shop')renderShop();if(pg==='pricing')renderPricing();if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
+ renderSiteArt();document.title=pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':SITE_TITLES[pg]||'Snavvo · Snap it. Keep it.';window.scrollTo({top:0})}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
 $('#enqForm').onsubmit=e=>{e.preventDefault();const v={name:$('#qName').value.trim(),company:$('#qCo').value.trim(),email:$('#qEmail').value.trim(),mobile:$('#qMob').value.trim(),type:$('#qType').value,date:$('#qDate').value,guests:+$('#qGuests').value||0,hours:+$('#qHours').value||0,msg:$('#qMsg').value.trim(),t:Date.now()};
@@ -39,9 +39,9 @@ $('#enqForm').onsubmit=e=>{e.preventDefault();const v={name:$('#qName').value.tr
 const SHOP_ART={key:'key:1',sqm:'sq:2',rdm:'rd:1',bad:'badge:2',bot:'opener:0',mir:'mirror:3'};
 const shopPrice=p=>{const o=S.outlets[0]||{prices:{}};return (o.prices||{})[p.id]??p.price};
 // Bundle picture: a tray of up to 9 photo tiles.
-function bundleArt(n){const k=Math.min(n,9),c=Math.ceil(Math.sqrt(k)),r=Math.ceil(k/c),gap=6,w=(120-gap*(c+1))/c,h=w,top=(120-(r*h+gap*(r-1)))/2;let out='';
+function bundleArt(n){const k=Math.min(n,16),c=Math.ceil(Math.sqrt(k)),r=Math.ceil(k/c),gap=6,w=(120-gap*(c+1))/c,h=w,top=(120-(r*h+gap*(r-1)))/2;let out='';
  for(let t=0;t<k;t++){const row=Math.floor(t/c),inRow=row===r-1?k-row*c:c,left=(120-(inRow*w+gap*(inRow-1)))/2,x=left+(t-row*c)*(w+gap),y=top+row*(h+gap);out+=ph((t+n)%6,t%3===1?'rd':'sq',x,y,w)}
- return `<svg viewBox="0 0 120 120" aria-hidden="true">${out}${n>9?`<g transform="translate(96 96)"><circle r="20" fill="#1C1B3A"/><text y="6" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="16" fill="#fff">+${n-9}</text></g>`:''}</svg>`}
+ return `<svg viewBox="0 0 120 120" aria-hidden="true">${out}</svg>`}
 function prodLine(b){const ps=b.prods.map(id=>PROD(id)).filter(p=>p&&!p.custom),round=ps.filter(p=>p.spec==='r70').sort((a,b)=>['rdm','bad','mir','bot'].indexOf(a.id)-['rdm','bad','mir','bot'].indexOf(b.id)),rest=ps.filter(p=>p.spec!=='r70');
  const r=round.length>1?`Big round as ${round.map(p=>({rdm:'magnet',bad:'badge',mir:'mirror',bot:'opener'})[p.id]||p.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' or $1')}`:round.map(p=>p.name);return [...rest.map(p=>p.name),...[].concat(r)].map(esc).join(' · ')}
 function renderShop(){const ev=S.events.find(e=>e.type==='online'),bs=liveBundles(),base=bs[0];
@@ -68,7 +68,7 @@ function renderPricing(){const R=planR(),days=Math.max(1,Math.ceil(+R.monthly/Ma
   <p class="mut" style="margin:0">${esc(pl.blurb)}</p><ul>${pl.features.map(f=>`<li>${I('check')}${esc(f)}</li>`).join('')}</ul>${go}</div>`).join('');
  $('#planNote').innerHTML=`Plans are for businesses running Snavvo at their events. Prices include GST. New to Snavvo? <a href="#activations">Talk to us</a> to set up your account.`;
  $('#priceTable').innerHTML=liveBundles().map(b=>`<div><span><b>${esc(b.name)}</b><span>${b.size} keepsake${b.size>1?'s':''} · ${eachL(b)} each · extras ${eachL(b)} each</span></span><em>${money(b.price)}</em></div>`).join('')||'<div><span>Bundles are being updated. Please check back soon.</span></div>';
- {const SR=shopR();$('#priceTable').insertAdjacentHTML('beforeend',`<div><span><b>Delivery</b><span>Free on orders from ${money(SR.freeOver)}</span></span><em>${+SR.deliveryFee?money(SR.deliveryFee):'Free'}</em></div>`)}
+ {const SR=shopR(),bn=$('#bunNote');if(bn)bn.textContent=`Delivered to your door anywhere in Singapore${+SR.dispatchDays?`, dispatched within ${+SR.dispatchDays} working day${+SR.dispatchDays>1?'s':''}`:''}. Prices include GST.`;$('#priceTable').insertAdjacentHTML('beforeend',`<div><span><b>Delivery</b><span>Free on orders from ${money(SR.freeOver)}${+SR.dispatchDays?` · dispatched within ${+SR.dispatchDays} working day${+SR.dispatchDays>1?'s':''}`:''}</span></span><em>${+SR.deliveryFee?money(SR.deliveryFee):'Free'}</em></div>`)}
  $$('[data-signup]').forEach(a=>a.onclick=()=>{setTimeout(()=>authTab('up'),0)});
  $$('[data-want]').forEach(b=>b.onclick=async()=>{if(!CLOUD.on){toast('Plans open on snavvo.com.','x');return}if(!CLOUD.user){sessionStorage.setItem('snv_next','pricing');location.hash='login';return}
   b.disabled=true;try{await CLOUD.customer.planInterest(b.dataset.want);b.textContent='Thanks! We will email you';toast('Noted. We will email you when it launches.','check')}catch(e){b.disabled=false;toast('Could not save. Please try again.','x')}})}
@@ -117,7 +117,7 @@ async function renderAccount(){const box=$('#acctBody');
  if(!CLOUD.user){location.hash='login';return}
  const pf=CLOUD.profile||{},nm=pf.full_name||'',tier=CLOUD.tier(),op=CLOUD.isOperator();
  box.innerHTML=`<div class="acct"><div style="display:grid;gap:18px">
-  <div class="acard"><div class="avatar">${esc((nm||CLOUD.user.email||'?').trim()[0].toUpperCase())}</div><div><h2>${esc(nm||'Your account')}</h2><div class="mut">${esc(CLOUD.user.email)}</div></div>
+  <div class="acard"><div class="avatar">${esc((nm||CLOUD.user.email||'?').trim()[0].toUpperCase())}</div><div><h1>${esc(nm||'Your account')}</h1><div class="mut">${esc(CLOUD.user.email)}</div></div>
    <form id="pfForm" class="authform"><label class="sfld">Name<input id="pfName" value="${esc(nm)}" autocomplete="name"></label><label class="sfld">Mobile<input id="pfPhone" value="${esc(pf.phone||'')}" inputmode="tel" autocomplete="tel"></label><p class="authmsg" id="pfMsg"></p><button class="sbtn line wide">Save details</button></form>
    <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>
   ${(pf.delivery&&pf.delivery.address)?`<div class="acard"><h3>Delivery address</h3><p class="mut" style="margin:0">${esc(pf.delivery.name||'')}${pf.delivery.phone?' · '+esc(pf.delivery.phone):''}<br>${esc(pf.delivery.address)}${pf.delivery.unit?' '+esc(pf.delivery.unit):''}<br>Singapore ${esc(pf.delivery.postal||'')}</p><p class="mut" style="margin:0;font-size:13px">Used to fill in your next order. Change it at checkout.</p></div>`:''}
@@ -151,3 +151,55 @@ function updAcctLinks(){const u=CLOUD.user;[$('#navAcct'),...$$('[data-acct-link
 window.addEventListener('snv-auth',updAcctLinks);setTimeout(updAcctLinks,0);
 $('#menuBtn').onclick=()=>{const o=document.body.classList.toggle('navopen');$('#menuBtn').setAttribute('aria-expanded',o)};
 $$('#snavLinks a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('navopen');$('#menuBtn').setAttribute('aria-expanded','false')}));
+
+// ===== Help pages: Delivery, Reprints and refunds, Terms of sale, Contact, FAQ =====
+// INFO_LIVE stays false until Eugene approves the wording. Until then the pages open only with ?preview=1 and are not linked.
+const INFO_LIVE=false;const infoLive=()=>INFO_LIVE||/[?&]preview=1\b/.test(location.search);
+const infoVals=()=>{const R=shopR(),d=+R.dispatchDays||0;return {R,d,dd:d?`${d} working day${d>1?'s':''}`:'a few working days',fee:money(+R.deliveryFee||0),free:money(+R.freeOver||0),gst:+R.gstRate||0,seller:R.seller||'Custominations Pte. Ltd.'}};
+const waLink=n=>'https://wa.me/'+String(n).replace(/[^\d]/g,'');
+const INFO={
+ delivery:{title:'Delivery',body:()=>{const v=infoVals();return `<p class="lead">We deliver Shop orders to any address in Singapore. Online orders are not available for pickup.</p>
+  <h2>When it ships</h2><p>We print, press and pack every keepsake to order, then dispatch it within ${v.dd} of payment. Working days are Monday to Friday, excluding Singapore public holidays. For orders of more than 30 pieces we will tell you if we need longer.</p>
+  <h2>Delivery fee</h2><ul><li>Orders under ${v.free}: ${v.fee}</li><li>Orders of ${v.free} and above: free</li></ul><p>The fee is shown at checkout before you pay.</p>
+  <h2>Tracking your order</h2><p>Your order and its status are in <a href="#account">My account</a>. We email your receipt as soon as your order is paid.</p>
+  <h2>Changing the address</h2><p>Contact us before your order is dispatched and we will update it. If a parcel comes back to us because the address was wrong or nobody could receive it, we may charge the delivery fee again to resend it.</p>`}},
+ reprints:{title:'Reprints and refunds',body:()=>`<p class="lead">Every keepsake is made with your own photo, so we cannot take returns for a change of mind. If something is wrong with what we made, we will put it right.</p>
+  <h2>Damaged or faulty pieces</h2><p>If a piece arrives damaged, misprinted or faulty, tell us within 7 days of delivery and send a photo of it. We will reprint it and deliver it again at no cost to you.</p>
+  <h2>What we cannot reprint for free</h2><ul><li>Photos that were blurry, dark or low resolution when uploaded. The editor warns you before you add a low-quality photo.</li><li>Faces or details placed outside the safe line in the editor.</li><li>Small colour differences between your screen and the printed piece.</li></ul>
+  <h2>Cancelling an order</h2><p>You can cancel for a full refund until we start printing. Once your order shows <b>Printing</b> in My account, it can no longer be cancelled.</p>
+  <h2>Refunds</h2><p>If we cannot reprint a faulty piece, or we cancel your order, we refund it to the card or PayNow account you paid with. Refunds usually appear within 5 to 10 working days, depending on your bank.</p>`},
+ terms:{title:'Terms of sale',body:()=>{const v=infoVals(),R=v.R;return `<p class="lead">These terms apply when you buy keepsakes from the Snavvo online Shop. Event orders made at a booth or station follow the event organiser's arrangements.</p>
+  <h2>Who you are buying from</h2><p>Snavvo is run by ${esc(v.seller)}${R.uen?`, UEN ${esc(R.uen)}`:''}, a company registered in Singapore${R.address?`, at ${esc(R.address)}`:''}.</p>
+  <h2>Prices and payment</h2><p>Prices are in Singapore dollars${v.gst?` and include GST at ${v.gst}%`:''}. Bundle prices and the price of extra pieces are shown before you pay. You pay online by card or PayNow through Stripe; we never see or store your card details. We start making your order once payment is received.</p>
+  <h2>Your photos</h2><p>By uploading a photo you confirm that you have the right to use it and that it does not break the law or anyone else's rights. We may refuse to print a photo that is offensive, unlawful or uses someone else's brand, and will refund you if we do.</p>
+  <h2>The products</h2><p>Sizes are listed on the Shop page and may vary by about 1 mm. Colours can look slightly different in print than on a screen. Magnets, badges and keychains contain small parts and are not toys: keep them away from young children.</p>
+  <h2>Delivery, reprints and refunds</h2><p>See <a href="#delivery">Delivery</a> and <a href="#reprints">Reprints and refunds</a>.</p>
+  <h2>Privacy</h2><p>We use your photos and details only to make, deliver and support your order, under Singapore's Personal Data Protection Act. Only you can see your orders. Photos from events are deleted 7 days after the event ends.</p>
+  <h2>Liability</h2><p>If something goes wrong, our responsibility is limited to reprinting the affected pieces or refunding what you paid for them. Nothing in these terms limits your rights under Singapore law.</p>
+  <h2>Governing law</h2><p>These terms are governed by the laws of Singapore.</p>`}},
+ contact:{title:'Contact us',body:()=>{const R=shopR(),bits=[];
+  if(R.whatsapp)bits.push(`<div><b>WhatsApp</b><br><a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a></div>`);
+  if(R.email)bits.push(`<div><b>Email</b><br><a href="mailto:${esc(R.email)}">${esc(R.email)}</a></div>`);
+  if(R.address)bits.push(`<div><b>Address</b><br>${esc(R.address)}</div>`);
+  return `<p class="lead">Questions about an order, a reprint or a bulk order? Message or email us and we will get back to you.</p>
+  ${bits.length?`<div class="card">${bits.join('')}</div>`:`<div class="card"><p style="margin:0">Contact details are being updated. Please check back shortly.</p></div>`}
+  <p>For your order, have your order number ready (it starts with SNV). You can find it in <a href="#account">My account</a>.</p>
+  <p>Planning an event? See <a href="#activations">Event activations</a> and send us your date.</p>
+  <p class="mut" style="font-size:14px">${esc(shopR().seller||'Custominations Pte. Ltd.')}${R.uen?` · UEN ${esc(R.uen)}`:''} · Singapore</p>`}},
+ faq:{title:'Questions and answers',body:()=>{const v=infoVals(),q=(a,b)=>`<details><summary>${a}</summary><p>${b}</p></details>`;return `<p class="lead">Quick answers about ordering online. Can't find yours? <a href="#contact">Contact us</a>.</p><div class="faq">
+  ${q('What sizes are the keepsakes?','Keychains are 37 mm round. Square magnets have a 51 mm front. The big round pieces have a 58 mm front and come as a magnet, button badge, pocket mirror or bottle opener.')}
+  ${q('Can I mix different keepsakes in one bundle?','Yes. You choose the keepsake for each photo as you go, and the bundle price stays the same.')}
+  ${q('How long does delivery take?',`We dispatch within ${v.dd} of payment, anywhere in Singapore. Delivery is ${v.fee}, or free on orders of ${v.free} and above.`)}
+  ${q('Can I collect my order instead?','Online orders are delivered only. At our events, keepsakes are made on the spot and you collect them at the booth.')}
+  ${q('Do you deliver outside Singapore?','Not at the moment.')}
+  ${q('Which photos print best?','Clear, well-lit photos straight from your phone camera work best. Keep faces inside the red line in the editor. We warn you if a photo is too small or blurry to print well.')}
+  ${q('Something arrived damaged. What now?','Tell us within 7 days of delivery with a photo of the piece, and we will reprint and redeliver it free. See Reprints and refunds.')}
+  ${q('What happens to my photos?','We use them only to make and deliver your order, and only you can see your orders. Event photos are deleted 7 days after the event ends.')}
+  ${q('Can you make keepsakes for my company or event?','Yes. For 50 or more pieces, branded pieces or a live station at your event, see Event activations or contact us.')}
+  ${q('Is paying online safe?','Payments go through Stripe, a global payment provider. We never see or store your card details.')}
+  </div>`}}};
+function renderInfo(k){const p=INFO[k]||INFO.faq,box=$('#infoBody');if(!box)return;
+ box.innerHTML=`${INFO_LIVE?'':'<div class="prevbar"><b>Preview.</b> This page is waiting for approval and is not linked anywhere on the site yet.</div>'}<span class="kick">Help</span><h1>${p.title}</h1>${p.body()}
+ <nav class="infonav" aria-label="Help pages">${Object.entries(INFO).map(([id,x])=>`<a href="#${id}"${id===k?' class="on" aria-current="page"':''}>${x.title}</a>`).join('')}</nav>`}
+function renderFootContact(){const fh=$('#footHelp'),fc=$('#footContact'),R=shopR();if(fh)fh.innerHTML=INFO_LIVE?Object.entries(INFO).map(([id,x])=>`<a href="#${id}">${x.title}</a>`).join(''):'';
+ if(fc)fc.innerHTML=[R.whatsapp&&`WhatsApp <a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a>`,R.email&&`<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>`,R.uen&&`UEN ${esc(R.uen)}`].filter(Boolean).join(' · ')}

@@ -38,7 +38,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .ssec{padding:clamp(48px,7vw,100px) 0}.ssec h2{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 14px;color:inherit;max-width:760px}
 .ssec p.sub{font-size:18px;line-height:1.6;color:#534e72;max-width:680px;margin:0}:root[data-theme=dark] .ssec p.sub{color:#a7a3bf}
 .dark{background:radial-gradient(70% 90% at 100% 0%,#7A5CFF 0,transparent 60%),linear-gradient(150deg,#4B2FE0,#2B1A9A);color:#fff}.dark p.sub{color:#b7b4c6!important}.dark .kick{color:#1C1B3A;background:#FFA124}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}@media(max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}.ssec h3.path{font-size:15px;font-weight:800;letter-spacing:.02em;margin:34px 0 -18px;opacity:.85}@media(max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
 .trio div{padding:24px;border-radius:22px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.trio b{display:block;font-size:20px;margin:12px 0 6px}.trio p{margin:0;color:#b7b4c6;line-height:1.55}
 .trio .n{font-size:14px;font-weight:800;color:#FFA124;letter-spacing:.06em}
 .pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:38px}
@@ -94,7 +94,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .strip .arrow{color:#FF5FA2;font-size:clamp(20px,3vw,28px);font-weight:800;margin-top:-30px}
 .chap{display:grid;grid-template-columns:minmax(120px,.35fr) minmax(0,1fr);gap:clamp(18px,4vw,60px);padding:clamp(34px,5vw,60px) 0;border-top:1px solid #d3d0e8}
 :root[data-theme=dark] .chap{border-color:#1c1641}
-.chap .no{font-size:clamp(54px,8vw,96px);font-weight:800;line-height:.9;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px #FFA124}
+.chap .no{font-size:clamp(54px,8vw,96px);font-weight:800;line-height:.9;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px #A85500}:root[data-theme=dark] .chap .no{-webkit-text-stroke-color:#FFA124}
 .chap .no small{display:block;-webkit-text-stroke:0;color:#5B3DF5;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-top:12px}:root[data-theme=dark] .chap .no small{color:#A797FF}
 .chap h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px}
 .chap p{font-size:clamp(17px,1.5vw,19px);line-height:1.7;color:#423e60;margin:0 0 14px;max-width:700px}:root[data-theme=dark] .chap p{color:#b6b2d0}
@@ -127,7 +127,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;align-items:stretch}
 .bcard{position:relative;background:#fff;border-radius:28px;padding:18px;box-shadow:0 0 0 1px #ECE6F4,0 24px 40px -32px rgba(28,27,58,.4);display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s}
 .bcard:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 0 0 1px #ECE6F4,0 30px 50px -30px rgba(28,27,58,.5)}
-.bcard.hot{box-shadow:0 0 0 3px #5B3DF5,0 30px 60px -30px rgba(91,61,245,.5)}.bcard .flag{position:absolute;top:-12px;right:18px;background:#FF5FA2;color:#fff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;transform:rotate(2deg)}
+.bcard.hot{box-shadow:0 0 0 3px #5B3DF5,0 30px 60px -30px rgba(91,61,245,.5)}.bcard .flag{position:absolute;top:-12px;right:18px;background:#C2185B;color:#fff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;transform:rotate(2deg)}
 .bcard .bart{aspect-ratio:1;border-radius:20px;background:linear-gradient(145deg,#FFF4E4,#EDE8FF);padding:14px;margin-bottom:10px}.bcard .bart svg{width:100%;height:100%;display:block}
 .bnum{display:flex;align-items:baseline;gap:8px}.bnum b{font-size:54px;line-height:.9;font-weight:800;letter-spacing:-.04em;color:#5B3DF5}.bnum span{font-weight:800;color:#5E6080}
 .bcard h3{margin:4px 0 0;font-size:20px}.bcard .bpr{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:4px}.bcard .each{font-size:14px;font-weight:700;color:#5E6080}.bcard .each em{font-style:normal;color:#11804A}
@@ -164,7 +164,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .authtabs{display:grid;grid-template-columns:1fr 1fr;background:#F4F1FB;border-radius:14px;padding:4px;margin-bottom:20px}:root[data-theme=dark] .authtabs{background:#231F45}
 .authtabs button{border:0;background:none;padding:10px;border-radius:11px;font:inherit;font-weight:700;color:#5E6080;cursor:pointer}.authtabs button[aria-selected=true]{background:#fff;color:#1C1B3A;box-shadow:0 2px 8px -3px rgba(28,27,58,.25)}
 :root[data-theme=dark] .authtabs button[aria-selected=true]{background:#2F2A55;color:#fff}
-.authform{display:flex;flex-direction:column;gap:12px}.authform[hidden],.authtabs[hidden]{display:none}.authform h2{margin:0;font-size:26px}.authform .mut{margin:0}
+.authform{display:flex;flex-direction:column;gap:12px}.authform[hidden],.authtabs[hidden]{display:none}.authform h2,.authform h1{margin:0;font-size:26px}.authform .mut{margin:0}
 .sfld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}.sfld input,.sfld textarea{font:inherit;font-weight:500;padding:13px 14px;border-radius:14px;border:1px solid #DDD6EE;background:#fff;color:inherit}
 .sfld input:focus,.sfld textarea:focus{outline:3px solid rgba(91,61,245,.25);border-color:#5B3DF5}:root[data-theme=dark] .sfld input{background:#100E24;border-color:#2F2A55}
 .sbtn.wide{width:100%;justify-content:center}.linkbtn{border:0;background:none;color:#4527D9;font:inherit;font-weight:700;cursor:pointer;padding:6px}
@@ -174,12 +174,17 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 /* account */
 .acct{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:860px){.acct{grid-template-columns:minmax(0,1fr)}}
 .acard{background:#fff;border-radius:26px;padding:22px;box-shadow:0 0 0 1px #ECE6F4;display:flex;flex-direction:column;gap:12px}:root[data-theme=dark] .acard{background:#1A1736;box-shadow:0 0 0 1px #2F2A55}
-.acard h2{margin:0;font-size:22px}.acard h3{margin:0;font-size:18px}
+.acard h2,.acard h1{margin:0;font-size:22px}.acard h3{margin:0;font-size:18px}
 .avatar{width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,#FFA124,#FF5FA2);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
 .olist{display:grid;gap:12px}.orow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px;border-radius:18px;background:#FFFBF5;box-shadow:inset 0 0 0 1px #ECE6F4}:root[data-theme=dark] .orow{background:#100E24;box-shadow:inset 0 0 0 1px #2F2A55}
 .orow .th{width:64px;height:64px;border-radius:14px;background:#EDE8FF;overflow:hidden}.orow .th img{width:100%;height:100%;object-fit:cover}
 .orow b{display:block}.orow small{color:#5E6080}.ost{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#EEEAFF;color:#4527D9;white-space:nowrap}.ost.ready{background:#DDF7EA;color:#11804A}.ost.collected{background:#F1EFF6;color:#5E6080}.ost.pay{background:#FFE8C7;color:#8A4B00}
 .empty{padding:30px;text-align:center;border-radius:20px;background:#FFFBF5;box-shadow:inset 0 0 0 1px #ECE6F4}:root[data-theme=dark] .empty{background:#100E24}
+.infopg{max-width:760px}.infopg h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px}.infopg h2{font-size:22px;margin:30px 0 8px}.infopg p,.infopg li{font-size:16px;line-height:1.6;color:var(--sink2,#4a4868)}.infopg ul{padding-left:20px}.infopg .lead{font-size:18px}
+.infopg .faq details{border:1px solid rgba(28,27,58,.12);border-radius:14px;padding:4px 16px;margin:10px 0;background:#fff}.infopg .faq summary{font-weight:800;padding:12px 0;cursor:pointer;min-height:24px}.infopg .card{background:#fff;border:1px solid rgba(28,27,58,.12);border-radius:16px;padding:18px 20px;display:grid;gap:10px}
+.infopg .card a{font-weight:700}.infonav{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}.infonav a{padding:9px 14px;border-radius:999px;border:1px solid rgba(28,27,58,.15);text-decoration:none;font-weight:700;font-size:14px;color:inherit}.infonav a.on{background:#1C1B3A;color:#fff;border-color:#1C1B3A}
+.prevbar{background:#FFF1D6;border:1px solid #FFA124;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}.fcontact{flex-basis:100%;font-size:14px;margin-top:6px}.fcontact a{font-weight:700}.sfoot .links.help:empty,.fcontact:empty{display:none}
+.sfoot .links a,.pby a,.brandlk,.fcontact a{display:inline-flex;align-items:center;min-height:24px}.shead nav a,.shead .links a,[data-sl]{min-height:24px;display:inline-flex;align-items:center}
 </style>
 <div id="site">
  <header class="snav"><div class="sw-in"><a class="brandlk" href="#home"><img src="%%LOGOH%%" alt="Snavvo"></a>
@@ -195,7 +200,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
    <div class="acts"><a class="sbtn dark" href="#shop">Shop keepsakes %%I:right%%</a><a class="sbtn line" href="#activations">Book us for your event</a></div>
    <div class="trust"><span>%%I:phone%%No app to download</span><span>%%I:spark%%Ready in minutes</span><span>%%I:lock%%Your photos stay private</span></div>
   </div>
-  <div class="fridge" aria-label="Photo keepsakes on a fridge door">
+  <div class="fridge" role="img" aria-label="Photo keepsakes on a fridge door">
    <div class="mag" style="left:9%;top:8%;width:30%;--r:-6deg" data-art="sq:0"></div>
    <div class="mag" style="left:42%;top:5%;width:27%;--r:5deg;animation-delay:.8s" data-art="rd:1"></div>
    <div class="mag" style="left:12%;top:42%;width:26%;--r:4deg;animation-delay:1.4s" data-art="rd:3"></div>
@@ -230,8 +235,11 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   </div></section>
 
   <section class="ssec dark"><div class="sw-in">
-   <span class="kick">How it works</span><h2>Three steps, a few minutes.</h2>
-   <div class="trio"><div><span class="n">STEP 1</span><b>Pick your keepsake</b><p>Choose a magnet, mirror, badge, opener or keychain.</p></div><div><span class="n">STEP 2</span><b>Add and personalise your photo</b><p>Crop it, brighten it, add a banner, text or emoji. We check the quality for you.</p></div><div><span class="n">STEP 3</span><b>Collect it</b><p>Your phone shows your queue number and turns green when it's ready for pickup.</p></div></div>
+   <span class="kick">How it works</span><h2>Two ways to get yours.</h2>
+   <h3 class="path">Order online · delivered to your door</h3>
+   <div class="trio"><div><span class="n">STEP 1</span><b>Pick a bundle</b><p>Choose how many keepsakes you want. Bigger bundles cost less per piece.</p></div><div><span class="n">STEP 2</span><b>Add your photos</b><p>Crop and position each one as a magnet, mirror, badge, opener or keychain. We check the quality for you.</p></div><div><span class="n">STEP 3</span><b>We deliver</b><p>We print, press and pack them, then deliver anywhere in Singapore.</p></div></div>
+   <h3 class="path">At an event · made while you wait</h3>
+   <div class="trio"><div><span class="n">STEP 1</span><b>Scan the QR code</b><p>At the booth or on the iPad. No app, no sign-up.</p></div><div><span class="n">STEP 2</span><b>Make it yours</b><p>Pick your keepsake and photo, add a frame or text if the event has them.</p></div><div><span class="n">STEP 3</span><b>Collect it</b><p>Your phone shows your number and turns green when it's ready for pickup.</p></div></div>
    <div style="margin-top:30px"><a class="sbtn teal" href="#shop">Shop now %%I:right%%</a></div>
   </div></section>
 
@@ -358,7 +366,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
  <main class="spage" id="sp-shop" hidden>
   <section class="story-hero" style="padding-bottom:10px"><div class="sw-in">
    <span class="kick">Shop</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Your photo,<br><em>made to keep.</em></h1>
-   <p class="lead">Pick a bundle, then add your photos one at a time and make each one yours. We print, press and pack them, then you collect or we deliver.</p>
+   <p class="lead">Pick a bundle, then add your photos one at a time and make each one yours. We print, press and pack them, then deliver them to your door anywhere in Singapore.</p>
   </div></section>
   <section class="ssec" style="padding-top:20px"><div class="sw-in"><div id="shopResume"></div><span class="kick">Step 1</span><h2 style="margin:12px 0 20px">Pick your bundle</h2><div class="bgrid" id="bundleGrid"></div></div></section>
   <section class="ssec" style="padding-top:0"><div class="sw-in"><span class="kick">What goes in it</span><h2 style="margin:12px 0 8px">Mix and match keepsakes</h2><p class="mut" style="margin:0 0 20px">Choose the keepsake for each photo as you go.</p><div class="shopgrid mini" id="shopGrid"></div></div></section>
@@ -376,7 +384,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   </div></section>
   <section class="ssec" style="padding-top:20px"><div class="sw-in"><div class="plans" id="planGrid"></div><p class="mut planfoot" id="planNote"></p></div></section>
   <section class="ssec" style="padding-top:0"><div class="sw-in">
-   <span class="kick">Shop bundles</span><h2>The more you make, the less each costs</h2><p class="mut" style="margin:-6px 0 14px">Delivered to your door. Prices include GST.</p>
+   <span class="kick">Shop bundles</span><h2>The more you make, the less each costs</h2><p class="mut" style="margin:-6px 0 14px" id="bunNote">Delivered to your door. Prices include GST.</p>
    <div class="ptable" id="priceTable"></div>
    <p class="mut" style="margin-top:12px">Add extra pieces to any bundle at its per-piece price. When you reach a bigger bundle, its lower price applies automatically. Prices in Singapore dollars. Delivery fees are confirmed with your payment details. Event activations are quoted separately.</p>
   </div></section>
@@ -386,12 +394,12 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <section class="ssec"><div class="sw-in"><div class="authwrap">
    <div class="authcard" id="authCard">
     <div class="authtabs" role="tablist"><button role="tab" data-at="in" aria-selected="true">Sign in</button><button role="tab" data-at="up" aria-selected="false">Create account</button></div>
-    <form id="fIn" class="authform"><h2>Welcome back</h2><p class="mut">Sign in to order online and track your keepsakes.</p>
+    <form id="fIn" class="authform"><h1>Welcome back</h1><p class="mut">Sign in to order online and track your keepsakes.</p>
      <label class="sfld">Email<input id="inEmail" type="email" autocomplete="email" required></label>
      <label class="sfld">Password<input id="inPass" type="password" autocomplete="current-password" required></label>
      <p class="authmsg" id="inMsg" role="status"></p>
      <button class="sbtn dark wide">Sign in</button><button type="button" class="linkbtn" id="inForgot">Forgot password?</button></form>
-    <form id="fUp" class="authform" hidden><h2>Create your free account</h2><p class="mut">We'll send you an email to verify your address.</p>
+    <form id="fUp" class="authform" hidden><h1>Create your free account</h1><p class="mut">We'll send you an email to verify your address.</p>
      <label class="sfld">Your name<input id="upName" autocomplete="name" required></label>
      <label class="sfld">Email<input id="upEmail" type="email" autocomplete="email" required></label>
      <label class="sfld">Password<input id="upPass" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
@@ -403,6 +411,10 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   </div></div></section>
  </main>
 
+ <main class="spage" id="sp-info" hidden>
+  <section class="ssec"><div class="sw-in infopg" id="infoBody"></div></section>
+ </main>
+
  <main class="spage" id="sp-account" hidden>
   <section class="ssec"><div class="sw-in" id="acctBody"></div></section>
  </main>
@@ -410,6 +422,6 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <a class="brandlk" href="#home" style="display:inline-flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit"><img src="%%LOGOH%%" alt="Snavvo"></a>
   <p class="pby" style="text-align:left;margin:12px 0 4px">Powered by <a href="https://custominations.com">Custominations</a></p>
   <p style="margin:0">© 2026 Custominations Pte Ltd, Singapore</p>
-  <details><summary>Privacy</summary><p>We use your photo and details only to make and hand over or deliver your keepsakes, and delete event photos within 30 days. At organised events, a copy of the keepsake photo is shared with the organiser as a record. Only you can see your own orders.</p></details></div>
-  <div class="links"><a href="#story">Our story</a><a href="#activations">Event activations</a><a href="#shop">Shop</a><a href="#pricing">Pricing</a><a href="#login" data-acct-link>Login</a></div></div></footer>
+  <details><summary>Privacy</summary><p>We use your photo and details only to make and hand over or deliver your keepsakes, and delete event photos 7 days after the event ends. At organised events, a copy of the keepsake photo is shared with the organiser as a record. Only you can see your own orders.</p></details></div>
+  <div class="links"><a href="#story">Our story</a><a href="#activations">Event activations</a><a href="#shop">Shop</a><a href="#pricing">Pricing</a><a href="#login" data-acct-link>Login</a></div><div class="links help" id="footHelp"></div><div id="footContact" class="fcontact"></div></div></footer>
 </div>

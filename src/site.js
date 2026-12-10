@@ -152,7 +152,7 @@ async function renderAccount(){const box=$('#acctBody');
   // Back from Stripe: confirm the payment (the webhook may take a few seconds), then show the receipt.
   const F=ACCT_FOCUS,fb=$('#acctFocus');if(F&&fb){const o=os.find(x=>x.id===F.id);history.replaceState(null,'','/account');
    if(F.mode==='unpaid'){fb.innerHTML=o&&!(o.data||{}).paid?`<div class="afocus warn">${I('lock')}<span><b>Payment not completed.</b> Your order ${esc(o.ref)} is saved. Pay whenever you're ready.</span><button class="sbtn teal sm" id="fbPay">Pay now</button></div>`:'';const fp=$('#fbPay');if(fp)fp.onclick=()=>payNow(F.id,fp);ACCT_FOCUS=null}
-   else{try{sessionStorage.removeItem('snv_cart')}catch(e){}fb.innerHTML=`<div class="afocus">${I('spark')}<span><b>Confirming your payment…</b> This takes a few seconds.</span></div>`;
+   else{cartClear();fb.innerHTML=`<div class="afocus">${I('spark')}<span><b>Confirming your payment…</b> This takes a few seconds.</span></div>`;
     for(let k=0;k<12;k++){const cur=os.find(x=>x.id===F.id);if(cur&&(cur.data||{}).paid)break;await new Promise(r=>setTimeout(r,2500));if(!$('#acctFocus'))return;os=await CLOUD.customer.orders().catch(()=>os);draw()}
     const cur=os.find(x=>x.id===F.id),ok=cur&&(cur.data||{}).paid;ACCT_FOCUS=null;draw();if(ok)track('payment_succeeded',{total:+((cur.data||{}).total||cur.total||0)});
     fb.innerHTML=ok?`<div class="afocus ok">${I('check')}<span><b>Payment received. Thank you!</b> Order ${esc(cur.ref)} is confirmed and a receipt is on its way to your email.</span><button class="sbtn line sm" id="fbRc">View receipt</button></div>`

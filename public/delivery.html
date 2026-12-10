@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF8EF">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="format-detection" content="telephone=no">
+<title>Delivery · Snavvo</title>
+<meta name="description" content="How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore.">
+<link rel="canonical" href="https://www.snavvo.com/delivery">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Snavvo">
+<meta property="og:locale" content="en_SG">
+<meta property="og:title" content="Delivery · Snavvo">
+<meta property="og:description" content="How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore.">
+<meta property="og:url" content="https://www.snavvo.com/delivery">
+<meta property="og:image" content="https://www.snavvo.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Snavvo. Snap it. Keep it. Photo keepsakes made in Singapore.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Delivery · Snavvo">
+<meta name="twitter:description" content="How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore.">
+<meta name="twitter:image" content="https://www.snavvo.com/assets/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.snavvo.com/#org","name":"Snavvo","url":"https://www.snavvo.com/","logo":"https://www.snavvo.com/assets/logo.9d852b980a.png","image":"https://www.snavvo.com/assets/og.png","slogan":"Snap it. Keep it.","description":"Turn your photos into magnets, keychains, badges and more, made in Singapore. Order online, or book a live keepsake station for your event.","areaServed":{"@type":"Country","name":"Singapore"},"parentOrganization":{"@type":"Organization","name":"Custominations"}},{"@type":"WebSite","@id":"https://www.snavvo.com/#site","url":"https://www.snavvo.com/","name":"Snavvo","publisher":{"@id":"https://www.snavvo.com/#org"},"inLanguage":"en-SG"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: premium event product; calm for staff, joyful for guests
+   IDEA: a keepsake counter — every photo becomes a ticket that travels to the cutter and back to the guest
+   PICTURE: guests get an app-style phone flow with a live crop stage; staff get a dashboard with a kanban queue
+   COLOUR and TYPE: Custominations teal #142D78, mint #FFA124, slate #4F6096 on white; red only for the safe line; Figtree
+   LAYOUT: left sidebar for staff tools, content up to 1240px; guest phone centred on a soft brand stage */
+:root{color-scheme:light;
+/* Snavvo design system: three colours only. Ivory 60% (space), royal blue 30% (type, structure), orange 10% (action).
+   Tints below are the same three colours mixed with each other, never new hues. Orange is never used for text on ivory. */
+--o:#FFA124;--b:#142D78;--v:#FFF8EF;--d:#0B1942;--d2:#0F225A;--fd:"Bricolage Grotesque",Figtree,system-ui,sans-serif;
+--bg:light-dark(#F7F1EB,#0B1942);--panel:light-dark(#FFF8EF,#0F225A);--card:light-dark(#FFEBD1,#142D78);--soft:light-dark(#F1ECE8,#0F225A);
+--ink:light-dark(#142D78,#FFF8EF);--mut:light-dark(#4F6096,#BDBFCE);--line:light-dark(rgba(20,45,120,.14),rgba(255,248,239,.16));
+--brand:light-dark(#142D78,#FFA124);--brand2:light-dark(#142D78,#FFA124);--pink:#FFA124;--mint:#FFA124;--sun:#FFA124;--on-sun:#142D78;--slate:light-dark(#4F6096,#BDBFCE);
+--red:light-dark(#142D78,#FFA124);--ok:light-dark(#142D78,#FFA124);--warn:light-dark(#142D78,#FFA124);
+--sh1:0 1px 2px rgba(20,45,120,.06),0 2px 8px rgba(20,45,120,.06);--sh2:0 18px 40px -18px rgba(20,45,120,.35);--r:18px}
+/* One look everywhere: the ivory brand theme is used even when a device is set to dark mode. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;accent-color:#FFA124;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.015em}h1,h2{font-family:var(--fd);font-variation-settings:'opsz' 48}h1{font-size:clamp(28px,3.4vw,40px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:700}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button,label,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:700;transition:transform .12s,box-shadow .2s,background .2s;white-space:nowrap}
+.btn:hover{box-shadow:var(--sh1)}.btn:active{transform:scale(.97)}
+.btn.p{background:#FFA124;border-color:transparent;color:#142D78;box-shadow:0 6px 16px -8px rgba(255,161,36,.9)}
+.btn.ghost{background:transparent}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}.btn.sm svg.i{width:16px;height:16px}.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.ibtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink)}.ibtn:hover{background:var(--card)}.ibtn.danger{color:var(--ink)}.danger svg.i{color:#FFA124}
+:focus-visible{outline:3px solid #FFA124;outline-offset:2px}
+input,select,textarea{min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);width:100%;transition:border .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,161,36,.15);outline:none}
+.fld{display:block;font-size:13px;font-weight:600;color:var(--mut)}.fld>input,.fld>select,.fld>textarea{margin-top:6px;font-weight:400;color:var(--ink)}
+.mut{color:var(--mut);font-size:14px}.kicker{display:block;font-size:13px;font-weight:700;color:var(--brand)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--card);color:var(--slate);white-space:nowrap}
+.st-new{background:light-dark(#FFEBD1,#0B1942);color:var(--warn)}.st-printing{background:light-dark(#FFEBD1,#0B1942);color:var(--brand)}.st-ready{background:light-dark(#DEDCDE,#0B1942);color:light-dark(#142D78,var(--ok))}.st-collected{color:var(--mut)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh1);padding:20px}
+.empty{display:grid;place-items:center;gap:8px;padding:34px 18px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:16px}.empty svg.i{width:30px;height:30px;color:var(--mint)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mut);font-weight:700;font-size:12px;letter-spacing:.02em}.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:640px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}@keyframes slideR{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r0))}50%{transform:translateY(-10px) rotate(var(--r0))}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* operator portal: settings jump nav, order selection, dashboard */
+.setnav{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 18px}.setnav a{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}.setnav a:hover{border-color:var(--brand);color:var(--brand)}
+#v-hq .panel[id]{scroll-margin-top:16px}
+.bbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}.bbar .tog span{font-size:13px;font-weight:700}
+th.ck,td.ck{width:36px;padding-right:0!important}td.ck input{width:24px;height:24px;cursor:pointer}tr.sel td{background:light-dark(#FFF8EF,#0B1942)}
+.evtag.shop{color:var(--brand)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pmro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.pmro div{display:grid;gap:2px;padding:12px;border-radius:14px;background:var(--card)}.pmro b{font-size:18px}
+#v-dash{--dS:light-dark(#142D78,#FFA124);--dE:light-dark(#FFA124,#FFA124)}
+#v-dash .phead{align-items:end;flex-wrap:wrap;gap:12px}#dRange button{white-space:nowrap}.dgrid{margin-top:0;align-items:start}
+.dleg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:2px 0 10px}.dleg i,.dtip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+i.ds{background:var(--dS)}i.de{background:var(--dE)}rect.ds{fill:var(--dS)}rect.de{fill:var(--dE)}
+.dsm{margin:12px 0 4px}.dsl{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.dsr{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;font-size:13px;margin:5px 0}.dsr b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.dtr{height:12px;border-radius:4px;background:light-dark(#DEDCDE,#0B1942);overflow:hidden}.dtr span{display:block;height:100%;border-radius:0 4px 4px 0}.dtr .ds{background:var(--dS)}.dtr .de{background:var(--dE)}
+.dch{position:relative}.dch svg{width:100%;height:auto;display:block}.dgl{stroke:var(--line);stroke-width:1}.dax{font-size:10.5px;fill:var(--mut)}
+.dtip[hidden]{display:none}.dtip{position:absolute;top:0;width:150px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh2);font-size:12px;pointer-events:none;display:grid;gap:2px}
+.note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:13px;background:light-dark(#FFEBD1,#FFA124);color:var(--ink)}.note svg{flex:none;width:16px;height:16px;margin-top:2px}.note.warn{background:light-dark(#FFF8EF,#FFA124)}
+.multi{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;border:2px dashed light-dark(#DEDCDE,#142D78);border-radius:16px;cursor:pointer;min-height:48px}.multi:hover,.multi:focus-within{border-color:var(--brand);outline:none}.multi svg{flex:none;width:22px;height:22px;color:var(--brand)}.multi span{display:grid;gap:2px}.multi small{color:var(--mut);font-size:13px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bpick.sm{gap:8px}.bpick.sm .bp{padding:8px 6px;min-height:44px}.bpick.sm .bp span{font-size:12.5px}
+.ups .sthumb{width:96px;height:96px;object-fit:cover;margin:0 auto 6px;display:block;background:#FFF8EF;box-shadow:0 8px 18px -10px rgba(20,45,120,.6)}.ups .in>.btn+.btn{margin-top:8px}.upic.warn{background:light-dark(#FFF8EF,#FFA124);color:light-dark(#FFA124,#FFA124)}
+#phone .gbody input,#phone .gbody select{scroll-margin-bottom:140px}
+.pvw{display:flex;align-items:center;gap:14px;margin:12px 0 2px;padding:10px 14px;border-radius:16px;background:var(--card)}.pvw canvas{flex:none;width:112px;height:112px}.pvw div{display:grid;gap:2px}.pvw span{color:var(--mut);font-size:13px}
+.paybtn span{display:grid;line-height:1.15;text-align:left}.paybtn small{font-size:11.5px;font-weight:600;opacity:.85}
+#tvb .tvn span,#tvb .tvclock,#tvb h2,#tvb .tvt b{font-family:var(--fd)}
+</style>
+</head>
+<body>
+<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'pricing','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(/^(home|activations|story|shop|pricing|login|account|delivery|reprints|terms|contact|faq)?$/.test(h))?'sitemode':'booting')})()</script>
+<style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}body.locked .side,body.locked .gside,body.locked #v-booth,body.locked #v-orders,body.locked #v-events,body.locked #v-hq,body.locked #v-dash,body.locked #v-users,body.locked #serve,body.locked #lock{display:none!important}body.locked:not(.guestmode) .app{visibility:hidden}</style>
+
+<style>
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;align-self:start;display:flex;flex-direction:column;gap:18px;padding:18px 14px;background:var(--panel);border-right:1px solid var(--line)}
+.side .logo{background:none;border-radius:14px;padding:8px 6px 6px}.side .logo img{width:100%;display:block}.byl2{display:block;font-size:10.5px;font-weight:700;color:#4F6096;margin-top:4px;letter-spacing:.03em}
+.nav{display:grid;gap:4px}.nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:0;background:none;cursor:pointer;font-weight:600;color:var(--mut);text-align:left;transition:background .2s,color .2s}
+.nav button:hover{background:var(--card);color:var(--ink)}.nav button{flex:none}.nav button[aria-current=page]{background:rgba(255,161,36,.2);color:var(--brand2)}
+:root[data-theme=dark] .nav button[aria-current=page]{color:#FFA124}
+.nav .badge{margin-left:auto;background:var(--brand);color:#FFF8EF;font-size:12px;border-radius:99px;padding:1px 8px}
+.ctx{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--card)}
+.side .foot{margin-top:auto;font-size:12px;color:var(--mut);line-height:1.4}
+.main{min-width:0}
+.view{padding:clamp(18px,3vw,34px) clamp(16px,3vw,40px);max-width:1280px;margin:0 auto;animation:rise .35s ease}
+.phead{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;margin-bottom:22px}.phead p{margin:6px 0 0;color:var(--mut);max-width:640px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;z-index:10;border-right:0;border-bottom:1px solid var(--line)}
+ .side .logo{width:150px;padding:4px 8px}.nav{display:flex;overflow-x:auto;order:3;width:100%}.nav button{padding:8px 10px;white-space:nowrap}.nav button span.t{font-size:14px}.ctx{display:flex;flex:1;padding:0;background:none}.ctx .fld{flex:1}.side .foot{display:none}}
+body.kiosk .side,body.kiosk .gside{display:none}body.kiosk .app{grid-template-columns:minmax(0,1fr)}
+#lock{position:fixed;right:14px;bottom:14px;display:none;z-index:20;opacity:.55}body.kiosk #lock{display:inline-flex}
+/* ---- guest mode: what a guest sees after scanning the QR ---- */
+body.guestmode{overscroll-behavior-y:none}body.guestmode .side,body.guestmode .gside{display:none!important}body.guestmode .app{display:block}
+body.guestmode #v-guest{padding:0;max-width:none;animation:none}body.guestmode .gwrap{display:block}
+body.guestmode .phone{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;border-radius:0;box-shadow:none}
+@media(min-width:620px){body.guestmode .phone{min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px);margin:24px auto;border-radius:34px;box-shadow:0 30px 70px -30px rgba(20,45,120,.45),0 0 0 1px var(--line)}}
+.ghead{padding-top:calc(14px + env(safe-area-inset-top))}.hero{padding-top:calc(10px + env(safe-area-inset-top))}
+.gfoot{padding-bottom:calc(18px + env(safe-area-inset-bottom));padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
+body.guestmode #toast{bottom:calc(98px + env(safe-area-inset-bottom))}
+#exitPrev{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:65;display:none;background:#0B1942;color:#FFF8EF;border:0;box-shadow:var(--sh2)}body.guestmode.preview #exitPrev{display:inline-flex}
+body.kiosk #exitPrev{display:none!important}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);display:flex;gap:10px;align-items:center;background:#0B1942;color:#FFF8EF;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s;z-index:80;max-width:92vw;box-shadow:var(--sh2)}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast svg.i{color:var(--mint)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+</style>
+<style>
+/* Snavvo public site: home (B2C) and activations (B2B) */
+#site{display:none;background:#FFF8EF;color:#142D78}
+body.sitemode #site{display:block}body.sitemode .app{display:none}
+:root[data-theme=dark] #site{background:#0B1942;color:#FFF8EF}
+.sw-in{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.snav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,#FFF8EF 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #DEDCDE}
+:root[data-theme=dark] .snav{background:color-mix(in srgb,#0B1942 88%,transparent);border-color:#0B1942}
+.snav .sw-in{display:flex;align-items:center;gap:18px;height:72px}
+.snav .stafflk{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#4F6096;text-decoration:none;padding:6px 10px;border:1px solid #DEDCDE;border-radius:999px}.snav .stafflk svg{width:14px;height:14px}.snav .stafflk:hover{color:inherit;border-color:#4F6096}:root[data-theme=dark] .snav .stafflk{border-color:#0F225A;color:#BDBFCE}
+.snav .brandlk{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}
+.snav .brandlk img{height:34px;display:block}
+.byl{font-size:10.5px;letter-spacing:.04em;color:#4F6096;font-weight:600}
+.snav .lk{margin-left:auto;display:flex;gap:22px;align-items:center}.snav .lk a{color:inherit;text-decoration:none;font-weight:600;font-size:15px;opacity:.8}.snav .lk a:hover{opacity:1}
+.snav .lk a.cta{opacity:1;color:#FFF8EF;flex:none}:root[data-theme=dark] .snav .lk a.cta{color:#0B1942}.snav .lk a{white-space:nowrap}
+@media(max-width:760px){.snav .lk a.hide-s{display:none}.snav .brandlk img{height:26px}.snav .lk{gap:12px}.snav .lk a{font-size:14px}.snav .lk .full-t{display:none}}
+@media(min-width:761px){.snav .lk .short-t{display:none}}
+.sbtn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.sbtn:hover{transform:translateY(-2px) rotate(-1deg)}.sbtn:active{transform:scale(.96)}.sbtn.dark{background:#142D78;color:#FFF8EF}.sbtn.dark:hover{box-shadow:0 12px 24px -12px rgba(20,45,120,.7)}
+:root[data-theme=dark] .sbtn.dark{background:#FFF8EF;color:#0B1942}
+.sbtn.line{border-color:currentColor;color:inherit;background:transparent}.sbtn.teal{background:#FFA124;color:#142D78}.sbtn.teal:hover{box-shadow:0 12px 24px -12px rgba(255,161,36,.8)}.sbtn.sm{min-height:42px;padding:8px 16px;font-size:14px}
+.sbtn svg.i{width:18px;height:18px}
+.kick{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#142D78;background:#F1ECE8;padding:6px 12px;border-radius:999px;transform:rotate(-1.5deg)}:root[data-theme=dark] .kick{background:#0F225A;color:#FFA124}
+.shero{padding:clamp(36px,6vw,80px) 0 clamp(40px,6vw,90px)}
+.shero .sw-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:900px){.shero .sw-in{grid-template-columns:minmax(0,1fr)}}
+.shero h1{font-size:clamp(40px,6.4vw,76px);line-height:1;letter-spacing:-.03em;margin:14px 0 18px;color:inherit}
+.shero h1 em,.story-hero h1 em{font-style:normal;color:inherit;background:linear-gradient(transparent 55%,#FFA124 55%,#FFA124 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .06em}
+.shero p.lead{font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:#4F6096;max-width:520px;margin:0 0 26px}:root[data-theme=dark] .shero p.lead{color:#BDBFCE}
+.shero .acts{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;font-size:14px;color:#4F6096;font-weight:600}.trust span{display:flex;gap:6px;align-items:center}.trust svg.i{width:18px;height:18px;color:#142D78}
+/* fridge */
+.fridge{position:relative;aspect-ratio:1/1.02;border-radius:34px;background:#FFEBD1;box-shadow:inset 0 0 0 1px #DEDCDE,0 40px 80px -40px rgba(20,45,120,.45);overflow:hidden}
+:root[data-theme=dark] .fridge{background:#0B1942;box-shadow:inset 0 0 0 1px #0B1942}
+.fridge::after{content:"";position:absolute;right:7%;top:16%;width:12px;height:30%;border-radius:8px;background:#FFEBD1;box-shadow:0 4px 10px rgba(11,25,66,.15)}
+.mag{position:absolute;filter:drop-shadow(0 10px 14px rgba(20,45,120,.28));animation:bob 6s ease-in-out infinite}.mag svg{width:100%;height:auto;display:block}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-6px) rotate(var(--r))}}
+.ssec{padding:clamp(48px,7vw,100px) 0}.ssec h2{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 14px;color:inherit;max-width:760px}
+.ssec p.sub{font-size:18px;line-height:1.6;color:#4F6096;max-width:680px;margin:0}:root[data-theme=dark] .ssec p.sub{color:#BDBFCE}
+.dark{background:#142D78;color:#FFF8EF}.dark p.sub{color:#BDBFCE!important}.dark .kick{color:#142D78;background:#FFA124}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}.ssec h3.path{font-size:15px;font-weight:800;letter-spacing:.02em;margin:34px 0 -18px;opacity:.85}@media(max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio div{padding:24px;border-radius:22px;background:rgba(255,248,239,.1);box-shadow:inset 0 0 0 1px rgba(255,248,239,.14)}.trio b{display:block;font-size:20px;margin:12px 0 6px}.trio p{margin:0;color:#4F6096;line-height:1.55}
+.trio .n{font-size:14px;font-weight:800;color:#FFA124;letter-spacing:.06em}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:38px}
+.pcard{grid-column:span 2;border-radius:26px;background:#FFF8EF;border:1px solid #DEDCDE;padding:22px;display:flex;flex-direction:column;gap:8px;transition:transform .2s,box-shadow .2s}
+:root[data-theme=dark] .pcard{background:#0B1942;border-color:#0B1942}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 24px 40px -28px rgba(20,45,120,.5)}
+.pcard.wide{grid-column:span 3}.pcard .art{height:190px;display:grid;place-items:center;border-radius:18px;background:#FFEBD1;margin-bottom:8px}
+:root[data-theme=dark] .pcard .art{background:#0B1942}
+.pcard .art svg{height:160px;width:auto;max-width:100%}.pcard h3{font-size:22px;margin:0;color:inherit}.pcard .tag{font-size:13px;font-weight:800;color:#142D78;letter-spacing:.03em}.pcard p{margin:0;color:#4F6096;line-height:1.55}
+:root[data-theme=dark] .pcard p{color:#BDBFCE}
+@media(max-width:900px){.pcard,.pcard.wide{grid-column:span 3}}@media(max-width:600px){.pcard,.pcard.wide{grid-column:span 6}}
+.nfc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}@media(max-width:820px){.nfc{grid-template-columns:minmax(0,1fr)}}
+.nfc .art svg{width:100%;max-width:460px;height:auto;display:block;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px;counter-reset:s}@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{padding:26px;border-radius:24px;border:1px solid #DEDCDE;background:#FFF8EF;position:relative}:root[data-theme=dark] .steps div{background:#0B1942;border-color:#0B1942}
+.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#142D78;color:#FFF8EF;font-weight:800;margin-bottom:14px}
+:root[data-theme=dark] .steps div::before{background:#FFF8EF;color:#0B1942}
+.steps.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.steps.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.steps.four{grid-template-columns:minmax(0,1fr)}}
+.steps b{font-size:19px;display:block;margin-bottom:6px}.steps p{margin:0;color:#4F6096;line-height:1.55}:root[data-theme=dark] .steps p{color:#BDBFCE}
+.band{border-radius:32px;padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:24px;align-items:center;background:#FFA124;color:#142D78}
+@media(max-width:760px){.band{grid-template-columns:minmax(0,1fr)}}.band h2{color:#142D78;margin:0 0 8px}.band p{margin:0;color:#142D78;font-size:17px;line-height:1.55}
+.sfoot{border-top:1px solid #DEDCDE;padding:40px 0 calc(40px + env(safe-area-inset-bottom));font-size:14px;color:#4F6096}:root[data-theme=dark] .sfoot{border-color:#0B1942;color:#BDBFCE}
+.sfoot .sw-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}@media(max-width:700px){.sfoot .sw-in{grid-template-columns:minmax(0,1fr)}}
+.sfoot .brandlk img{height:30px}.sfoot a{color:inherit}.sfoot .links{display:flex;gap:18px;flex-wrap:wrap}.sfoot details{margin-top:14px;max-width:640px}.sfoot summary{cursor:pointer;font-weight:700}
+/* activations */
+.uses{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.uses span{padding:10px 16px;border-radius:999px;border:1px solid #DEDCDE;font-weight:700;font-size:15px;background:#FFF8EF}:root[data-theme=dark] .uses span{background:#0B1942;border-color:#0B1942}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:34px}
+.feat div{padding:22px;border-radius:22px;background:#FFF8EF;border:1px solid #DEDCDE}:root[data-theme=dark] .feat div{background:#0B1942;border-color:#0B1942}
+.feat svg.i{width:28px;height:28px;color:#142D78}.feat b{display:block;font-size:18px;margin:10px 0 6px}.feat p{margin:0;color:#4F6096;line-height:1.55}:root[data-theme=dark] .feat p{color:#BDBFCE}
+.stationart{border-radius:30px;background:#142D78;padding:24px;color:#FFF8EF;display:grid;gap:14px}
+.stationart .scr{border-radius:18px;background:#0F225A;padding:18px}.stationart .scr b{font-size:13px;color:#E3E0E1;letter-spacing:.06em;text-transform:uppercase}
+.stationart .nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stationart .nums span{font-size:clamp(28px,4vw,40px);font-weight:800;background:#FFA124;color:#142D78;border-radius:14px;padding:2px 14px}
+.stationart .row2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stationart .row2 svg{width:100%;height:auto;display:block}
+.eform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:640px){.eform{grid-template-columns:minmax(0,1fr)}}
+.eform label{display:block;font-size:13px;font-weight:700;color:#4F6096}.eform input,.eform select,.eform textarea{margin-top:6px;width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid #DEDCDE;background:#FFF8EF;color:#142D78;font:inherit;font-size:16px}
+:root[data-theme=dark] .eform input,:root[data-theme=dark] .eform select,:root[data-theme=dark] .eform textarea{background:#0B1942;border-color:#0B1942;color:#FFF8EF}
+.eform .full{grid-column:1/-1}.eform textarea{min-height:110px}
+.faq details{border-bottom:1px solid #DEDCDE;padding:16px 0}.faq summary{font-weight:800;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px}.faq summary::after{content:"+";font-size:22px;color:#142D78}
+.faq details[open] summary::after{content:"–"}.faq p{margin:10px 0 0;color:#4F6096;line-height:1.6;max-width:760px}:root[data-theme=dark] .faq p{color:#BDBFCE}
+.thanks{display:none;padding:22px;border-radius:20px;background:#F1ECE8;color:#142D78;font-weight:700}.thanks.on{display:block;animation:pop .4s}
+
+/* Our story */
+.story-hero{padding:clamp(40px,7vw,96px) 0 clamp(30px,5vw,60px);text-align:center}
+.story-hero h1{font-size:clamp(46px,8vw,96px);line-height:.95;letter-spacing:-.035em;margin:14px 0 20px}
+
+.story-hero .lead{font-size:clamp(18px,2vw,22px);line-height:1.55;color:#4F6096;max-width:640px;margin:0 auto}:root[data-theme=dark] .story-hero .lead{color:#BDBFCE}
+.strip{display:flex;justify-content:center;align-items:center;gap:clamp(6px,3vw,34px);margin:clamp(30px,5vw,54px) auto 0}
+.strip figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.strip .tile{width:clamp(84px,22vw,170px);aspect-ratio:1;border-radius:clamp(18px,4vw,28px);background:#FFF8EF;box-shadow:0 24px 50px -28px rgba(20,45,120,.45),0 0 0 1px #DEDCDE;display:grid;place-items:center;padding:clamp(10px,2vw,16px);box-sizing:border-box}
+:root[data-theme=dark] .strip .tile{background:#0B1942;box-shadow:0 0 0 1px #0B1942}
+.strip .tile img{width:70%}.strip .tile .art,.strip .tile>div{width:100%;height:100%}
+.strip figcaption{font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#142D78}:root[data-theme=dark] .strip figcaption{color:#FFA124}
+.strip .arrow{color:#FFA124;font-size:clamp(20px,3vw,28px);font-weight:800;margin-top:-30px}
+.chap{display:grid;grid-template-columns:minmax(120px,.35fr) minmax(0,1fr);gap:clamp(18px,4vw,60px);padding:clamp(34px,5vw,60px) 0;border-top:1px solid #DEDCDE}
+:root[data-theme=dark] .chap{border-color:#0B1942}
+.chap .no{font-size:clamp(54px,8vw,96px);font-weight:800;line-height:.9;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px #142D78}:root[data-theme=dark] .chap .no{-webkit-text-stroke-color:#FFF8EF}
+.chap .no small{display:block;-webkit-text-stroke:0;color:#142D78;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-top:12px}:root[data-theme=dark] .chap .no small{color:#FFA124}
+.chap h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px}
+.chap p{font-size:clamp(17px,1.5vw,19px);line-height:1.7;color:#4F6096;margin:0 0 14px;max-width:700px}:root[data-theme=dark] .chap p{color:#BDBFCE}
+@media(max-width:700px){.chap{grid-template-columns:minmax(0,1fr);gap:6px}}
+.pull{margin:clamp(10px,3vw,30px) 0;padding:clamp(30px,5vw,56px);border-radius:32px;background:#FFEBD1;font-size:clamp(26px,3.6vw,44px);line-height:1.15;letter-spacing:-.02em;font-weight:800;position:relative}
+.pull::before{content:"“";position:absolute;top:-10px;left:22px;font-size:120px;line-height:1;color:#FFA124}
+.pull span{color:#142D78}:root[data-theme=dark] .pull{background:#0B1942}:root[data-theme=dark] .pull span{color:#FFA124}
+.story-teaser{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(18px,4vw,44px);align-items:center;padding:clamp(26px,4vw,44px);border-radius:32px;background:#FFEBD1}
+:root[data-theme=dark] .story-teaser{background:#0B1942}
+.story-teaser img{width:clamp(64px,9vw,110px)}.story-teaser h2{margin:6px 0 8px!important}.story-teaser p{margin:0;color:#4F6096;font-size:17px;line-height:1.6}:root[data-theme=dark] .story-teaser p{color:#BDBFCE}
+@media(max-width:760px){.story-teaser{grid-template-columns:minmax(0,1fr)}}
+
+/* nav + mobile menu */
+.snav .cta{flex:none}.menubtn{display:none;margin-left:6px;width:42px;height:42px;border-radius:12px;border:1px solid #DEDCDE;background:transparent;color:inherit;place-items:center;cursor:pointer}
+.menubtn svg{width:22px;height:22px}
+@media(max-width:900px){.snav .lk{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 16px 16px;background:#FFF8EF;border-bottom:1px solid #DEDCDE;box-shadow:0 20px 30px -20px rgba(20,45,120,.3)}
+ body.navopen .snav .lk{display:flex}.snav .lk a{padding:14px 6px;font-size:17px;opacity:1;border-bottom:1px solid #F1ECE8}.snav .lk a:last-child{border:0}
+ .menubtn{display:grid}.snav .cta{margin-left:auto}:root[data-theme=dark] .snav .lk{background:#0B1942;border-color:#0F225A}:root[data-theme=dark] .snav .lk a{border-color:#0F225A}}
+@media(min-width:901px){.snav .cta{margin-left:6px}}
+.snav .sw-in{position:relative}
+.pby{font-size:12.5px;color:#4F6096;letter-spacing:.02em}.pby a{color:inherit}
+/* shop */
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.sitem{background:#FFF8EF;border-radius:26px;padding:16px;box-shadow:0 0 0 1px #DEDCDE,0 24px 40px -32px rgba(20,45,120,.4);display:flex;flex-direction:column;gap:6px}
+:root[data-theme=dark] .sitem{background:#0B1942;box-shadow:0 0 0 1px #0F225A}
+.sitem .art{aspect-ratio:1;border-radius:18px;background:#FFEBD1;margin-bottom:8px;overflow:hidden}
+.sitem h3{margin:2px 0 0;font-size:20px}.sitem .sz{color:#4F6096;font-size:14px}.sitem .pr{font-size:22px;font-weight:800;margin:6px 0 8px}
+.sitem .sbtn{justify-content:center;margin-top:auto}
+/* bundles */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;align-items:stretch}
+.bcard{position:relative;background:#FFF8EF;border-radius:28px;padding:18px;box-shadow:0 0 0 1px #DEDCDE,0 24px 40px -32px rgba(20,45,120,.4);display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s}
+.bcard:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 0 0 1px #DEDCDE,0 30px 50px -30px rgba(20,45,120,.5)}
+.bcard.hot{box-shadow:0 0 0 3px #142D78,0 30px 60px -30px rgba(20,45,120,.5)}.bcard .flag{position:absolute;top:-12px;right:18px;background:#FFA124;color:#FFF8EF;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;transform:rotate(2deg)}
+.bcard .bart{aspect-ratio:1;border-radius:20px;background:#FFEBD1;padding:14px;margin-bottom:10px}.bcard .bart svg{width:100%;height:100%;display:block}
+.bnum{display:flex;align-items:baseline;gap:8px}.bnum b{font-size:54px;line-height:.9;font-weight:800;letter-spacing:-.04em;color:#142D78}.bnum span{font-weight:800;color:#4F6096}
+.bcard h3{margin:4px 0 0;font-size:20px}.bcard .bpr{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:4px}.bcard .each{font-size:14px;font-weight:700;color:#4F6096}.bcard .each em{font-style:normal;color:#142D78}
+.bcard .sz{font-size:13px;color:#4F6096;margin:4px 0 6px}.bcard .xtra{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#142D78;margin:0 0 12px}.bcard .xtra svg{width:14px;height:14px}.bcard .sbtn{justify-content:center;margin-top:auto}
+:root[data-theme=dark] .bcard{background:#0B1942;box-shadow:0 0 0 1px #0F225A}:root[data-theme=dark] .bnum b{color:#FFA124}
+.resume{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:20px;background:#F1ECE8;color:#142D78;margin-bottom:24px}.resume span{display:inline-flex;align-items:center;gap:8px}.resume svg{width:20px;height:20px}
+.shopgrid.mini{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.shopgrid.mini .sitem h3{font-size:16px}
+/* receipts */
+.oacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.oacts .linkbtn{display:inline-flex;gap:5px;align-items:center;font-size:13px}.oacts .linkbtn svg{width:14px;height:14px}.orow.focus{box-shadow:inset 0 0 0 2px #142D78}
+.afocus{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:#F1ECE8;color:#142D78;margin:0 0 14px}.afocus>svg{width:20px;height:20px;flex:none;color:#142D78}.afocus span{flex:1;min-width:200px}.afocus.ok{background:#F1ECE8}.afocus.ok>svg{color:#142D78}.afocus.warn{background:#FFEBD1}
+.rcpt-wrap{position:fixed;inset:0;z-index:95;background:rgba(11,25,66,.55);display:grid;place-items:center;padding:16px;overflow:auto}.rcpt-wrap[hidden]{display:none}
+.rcpt{width:min(480px,100%);background:#FFF8EF;color:#142D78;border-radius:24px;padding:24px;box-shadow:0 40px 80px -30px rgba(11,25,66,.5);animation:pop .3s both}
+.rc-head{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:2px dashed #DEDCDE}.rc-head img{height:34px}.rc-head b{display:block}.rc-head span{font-size:12px;color:#4F6096}
+.rc-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.rc-meta span{display:block;font-size:12px;color:#4F6096}.rc-meta b{font-size:14px}
+.rc-t{width:100%;border-collapse:collapse;font-size:15px}.rc-t td{padding:8px 0;border-bottom:1px solid #F1ECE8;vertical-align:top}.rc-t td:last-child{text-align:right;white-space:nowrap;padding-left:12px}.rc-t small{display:block;color:#4F6096;font-size:12px}.rc-t .tt td{font-weight:800;font-size:18px;border-bottom:0}.rc-t .gl td{font-size:13px;color:#4F6096;border:0;padding:2px 0}
+.rc-addr{margin-top:14px;padding:12px 14px;border-radius:14px;background:#FFF8EF;font-size:14px;line-height:1.5}.rc-foot{font-size:12px;color:#4F6096;margin:14px 0 0}.rc-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+@media print{body.printrc>*:not(#rcpt){display:none!important}body.printrc #rcpt{position:static;background:none;padding:0}body.printrc .rcpt{box-shadow:none}body.printrc .rc-acts{display:none}}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:#FFF8EF;border-radius:28px;padding:26px;box-shadow:0 0 0 1px #DEDCDE;display:flex;flex-direction:column;gap:10px;position:relative}
+:root[data-theme=dark] .plan{background:#0B1942;box-shadow:0 0 0 1px #0F225A}
+.plan.hot{box-shadow:0 0 0 3px #142D78,0 30px 60px -30px rgba(20,45,120,.5)}.plan .flag{position:absolute;top:-12px;right:22px;background:#142D78;color:#FFF8EF;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+.plan h3{margin:0;font-size:24px}.plan .tierb{align-self:flex-start}.plan .amt{font-size:40px;font-weight:800;letter-spacing:-.02em}.plan .amt small{font-size:15px;font-weight:600;color:#4F6096}.plan .soon{font-size:22px;font-weight:800;color:#142D78}
+.plan ul{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:9px}.plan li{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.45}.plan li svg{color:#142D78;flex:none;margin-top:2px}
+.plan .sbtn{justify-content:center;margin-top:auto}.planfoot{margin-top:14px}
+.ptable{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:20px}
+.ptable div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FFF8EF;border-radius:18px;padding:14px 18px;box-shadow:0 0 0 1px #DEDCDE}:root[data-theme=dark] .ptable div{background:#0B1942;box-shadow:0 0 0 1px #0F225A}
+.ptable b{font-size:16px}.ptable span{color:#4F6096;font-size:13px;display:block}.ptable em{font-style:normal;font-weight:800;font-size:18px}
+.tierb{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:#F1ECE8;color:#142D78}.tierb.pro{background:#FFA124;color:#142D78}.tierb.free{background:#FFF8EF;color:#4F6096;box-shadow:inset 0 0 0 1px #DEDCDE}
+.tiers-mini{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+/* auth */
+.authwrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;max-width:980px;margin:0 auto}@media(max-width:820px){.authwrap{grid-template-columns:minmax(0,1fr)}.authside{display:none}}
+.authcard{background:#FFF8EF;border-radius:30px;padding:clamp(22px,4vw,34px);box-shadow:0 0 0 1px #DEDCDE,0 40px 70px -40px rgba(20,45,120,.45)}:root[data-theme=dark] .authcard{background:#0B1942;box-shadow:0 0 0 1px #0F225A}
+.authtabs{display:grid;grid-template-columns:1fr 1fr;background:#F1ECE8;border-radius:14px;padding:4px;margin-bottom:20px}:root[data-theme=dark] .authtabs{background:#0B1942}
+.authtabs button{border:0;background:none;padding:10px;border-radius:11px;font:inherit;font-weight:700;color:#4F6096;cursor:pointer}.authtabs button[aria-selected=true]{background:#FFF8EF;color:#142D78;box-shadow:0 2px 8px -3px rgba(20,45,120,.25)}
+:root[data-theme=dark] .authtabs button[aria-selected=true]{background:#0F225A;color:#FFF8EF}
+.authform{display:flex;flex-direction:column;gap:12px}.authform[hidden],.authtabs[hidden]{display:none}.authform h2,.authform h1{margin:0;font-size:26px}.authform .mut{margin:0}
+.sfld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}.sfld input,.sfld textarea{font:inherit;font-weight:500;padding:13px 14px;border-radius:14px;border:1px solid #DEDCDE;background:#FFF8EF;color:inherit}
+.sfld input:focus,.sfld textarea:focus{outline:3px solid rgba(20,45,120,.25);border-color:#142D78}:root[data-theme=dark] .sfld input{background:#0B1942;border-color:#0F225A}
+.sbtn.wide{width:100%;justify-content:center}.linkbtn{border:0;background:none;color:#142D78;font:inherit;font-weight:700;cursor:pointer;padding:6px}
+.authmsg{margin:0;min-height:1.2em;font-size:14px;color:#FFA124}.authmsg.ok{color:#142D78}
+.sentic{width:56px;height:56px;border-radius:18px;background:#F1ECE8;color:#142D78;display:grid;place-items:center}.sentic svg{width:28px;height:28px}
+.ticks{list-style:none;padding:0;display:grid;gap:12px;font-size:17px}.ticks li{display:flex;gap:10px;align-items:center}.ticks svg{color:#142D78}
+/* account */
+.acct{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:860px){.acct{grid-template-columns:minmax(0,1fr)}}
+.acard{background:#FFF8EF;border-radius:26px;padding:22px;box-shadow:0 0 0 1px #DEDCDE;display:flex;flex-direction:column;gap:12px}:root[data-theme=dark] .acard{background:#0B1942;box-shadow:0 0 0 1px #0F225A}
+.acard h2,.acard h1{margin:0;font-size:22px}.acard h3{margin:0;font-size:18px}
+.avatar{width:58px;height:58px;border-radius:20px;background:#FFA124;color:#142D78;display:grid;place-items:center;font-size:24px;font-weight:800}
+.olist{display:grid;gap:12px}.orow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:none;gap:14px;align-items:center;padding:12px;border-radius:18px;background:#FFF8EF;box-shadow:inset 0 0 0 1px #DEDCDE}:root[data-theme=dark] .orow{background:#0B1942;box-shadow:inset 0 0 0 1px #0F225A}
+.orow .th{width:64px;height:64px;border-radius:14px;background:#F1ECE8;overflow:hidden}.orow .th img{width:100%;height:100%;object-fit:cover}
+.orow b{display:block}.orow small{color:#4F6096}.ost{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#F1ECE8;color:#142D78;white-space:nowrap}.ost.ready{background:#F1ECE8;color:#142D78}.ost.collected{background:#F1ECE8;color:#4F6096}.ost.pay{background:#FFEBD1;color:#142D78}
+.empty{padding:30px;text-align:center;border-radius:20px;background:#FFF8EF;box-shadow:inset 0 0 0 1px #DEDCDE}:root[data-theme=dark] .empty{background:#0B1942}
+.infopg{max-width:760px}.infopg h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px}.infopg h2{font-size:22px;margin:30px 0 8px}.infopg p,.infopg li{font-size:16px;line-height:1.6;color:var(--sink2,#4F6096)}.infopg ul{padding-left:20px}.infopg .lead{font-size:18px}
+.infopg .faq details{border:1px solid rgba(20,45,120,.12);border-radius:14px;padding:4px 16px;margin:10px 0;background:#FFF8EF}.infopg .faq summary{font-weight:800;padding:12px 0;cursor:pointer;min-height:24px}.infopg .card{background:#FFF8EF;border:1px solid rgba(20,45,120,.12);border-radius:16px;padding:18px 20px;display:grid;gap:10px}
+.infopg .card a{font-weight:700}.infonav{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}.infonav a{padding:9px 14px;border-radius:999px;border:1px solid rgba(20,45,120,.15);text-decoration:none;font-weight:700;font-size:14px;color:inherit}.infonav a.on{background:#142D78;color:#FFF8EF;border-color:#142D78}
+.prevbar{background:#FFEBD1;border:1px solid #FFA124;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}.fcontact{flex-basis:100%;font-size:14px;margin-top:6px}.fcontact a{font-weight:700}.sfoot .links.help:empty,.fcontact:empty{display:none}
+.sfoot .links a,.pby a,.brandlk,.fcontact a{display:inline-flex;align-items:center;min-height:24px}.shead nav a,.shead .links a,[data-sl]{min-height:24px;display:inline-flex;align-items:center}
+
+/* ===================================================================================
+   Snavvo identity layer. Three colours only:
+   ivory #FFF8EF (60%, space) · royal blue #142D78 (30%, type, structure, bands, footer) · orange #FFA124 (10%, action).
+   Orange is a fill (buttons, icons, highlights) and never text on ivory. Text is blue on ivory, ivory on blue.
+   =================================================================================== */
+#site{background:#FFF8EF;color:#142D78}
+#site h1,#site h2,#site h3,.band h2,.trio b{font-family:var(--fd);font-variation-settings:'opsz' 60}
+#site .shero h1,#site .story-hero h1{font-weight:800;letter-spacing:-.04em;line-height:.96}
+#site .ssec h2{font-weight:800;letter-spacing:-.03em}
+#site p.lead,#site p.sub{color:#4F6096}
+/* section labels: a quiet blue caps line led by an orange dot */
+.kick{background:none!important;padding:0;border-radius:0;transform:none;color:#142D78!important;font-size:12px;letter-spacing:.16em;display:inline-flex;align-items:center;gap:9px}
+.kick::before{content:"";width:9px;height:9px;border-radius:50%;background:#FFA124;flex:none}
+.dark .kick,.band .kick,.sfoot .kick{color:#FFF8EF!important}
+/* buttons: orange = do it now, blue = learn more, outline = alternative */
+.sbtn{border-radius:14px;letter-spacing:-.005em}
+.sbtn:hover{transform:translateY(-2px)}
+.sbtn.teal{background:#FFA124;color:#142D78;box-shadow:0 12px 26px -16px rgba(20,45,120,.7)}
+.sbtn.teal:hover{box-shadow:0 18px 30px -16px rgba(20,45,120,.75)}
+.sbtn.dark{background:#142D78;color:#FFF8EF}
+.sbtn.line{border-color:rgba(20,45,120,.35);color:#142D78}.sbtn.line:hover{border-color:#142D78}
+.dark .sbtn.line,.band .sbtn.line{border-color:rgba(255,248,239,.45);color:#FFF8EF}.dark .sbtn.line:hover,.band .sbtn.line:hover{border-color:#FFF8EF}
+.dark .sbtn.dark,.band .sbtn.dark{background:#FFF8EF;color:#142D78}
+.snav{background:color-mix(in srgb,#FFF8EF 90%,transparent);border-bottom:1px solid rgba(20,45,120,.1)}
+.snav .lk a{opacity:1;color:#142D78}.snav .lk a:not(.cta):hover{text-decoration:underline;text-decoration-color:#FFA124;text-decoration-thickness:3px;text-underline-offset:6px}
+/* blue feature bands */
+.dark{background:#142D78!important;color:#FFF8EF}
+.dark h2,.dark b,.dark h3{color:#FFF8EF}
+.trio div{background:rgba(255,248,239,.06);box-shadow:inset 0 0 0 1px rgba(255,248,239,.16);border-radius:24px}
+.dark .trio p,.dark p{color:#E3E0E1}
+.trio .n{color:#FFA124}
+/* calls to action: royal-blue panel, orange button */
+.band{background:#142D78;color:#FFF8EF;border-radius:32px;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-92px;top:-92px;width:170px;height:170px;border-radius:50%;border:22px solid #FFA124;pointer-events:none}
+.band>*{position:relative;z-index:1}
+.band h2,.band p{color:#FFF8EF}.band p{color:#E3E0E1}
+/* cards */
+.bcard,.plan,.sitem{background:#FFF8EF;box-shadow:0 0 0 1px rgba(20,45,120,.12),0 30px 50px -40px rgba(20,45,120,.55);border-radius:26px}
+.bcard:hover{box-shadow:0 0 0 2px #142D78,0 30px 50px -36px rgba(20,45,120,.6)}
+.bcard.hot,.plan.hot{box-shadow:0 0 0 2px #142D78,0 30px 50px -36px rgba(20,45,120,.6)}
+.bcard .flag,.plan .flag{background:#FFA124!important;color:#142D78!important}
+.story-teaser{background:#FFEBD1}
+/* footer: royal blue */
+.sfoot{background:#142D78;color:#E3E0E1;border-top:0}
+.sfoot a,.sfoot summary{color:#FFF8EF}.sfoot .pby{color:#E3E0E1}
+.sfoot details p{color:#E3E0E1}
+/* focus is always visible: orange ring with a blue gap */
+#site a:focus-visible,#site button:focus-visible,#site input:focus-visible,#site select:focus-visible,#site textarea:focus-visible,#site summary:focus-visible{outline:3px solid #FFA124;outline-offset:3px;border-radius:10px}
+.dark .feat div{background:rgba(255,248,239,.06);border-color:rgba(255,248,239,.16)}.dark .feat svg.i{color:#FFA124}.dark .feat b{color:#FFF8EF}.dark .feat p{color:#E3E0E1}
+@media(max-width:520px){.orow{grid-template-columns:56px minmax(0,1fr)}.orow>:nth-child(3){grid-column:1/-1;justify-self:start;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.orow .th{width:56px;height:56px}}
+/* dark theme: deep blue space, ivory type, orange action */
+:root[data-theme=dark] #site{background:#0B1942;color:#FFF8EF}
+:root[data-theme=dark] .kick{color:#FFF8EF!important}
+:root[data-theme=dark] #site p.lead,:root[data-theme=dark] #site p.sub{color:#E3E0E1}
+:root[data-theme=dark] .snav{background:color-mix(in srgb,#0B1942 90%,transparent);border-color:rgba(255,248,239,.12)}
+:root[data-theme=dark] .snav .lk a{color:#FFF8EF}
+:root[data-theme=dark] .bcard,:root[data-theme=dark] .plan,:root[data-theme=dark] .sitem{background:#0F225A;box-shadow:0 0 0 1px rgba(255,248,239,.12)}
+:root[data-theme=dark] .sbtn.line{border-color:rgba(255,248,239,.45);color:#FFF8EF}
+:root[data-theme=dark] .story-teaser{background:#0F225A}
+:root[data-theme=dark] .dark{background:#0F225A!important}
+:root[data-theme=dark] .band{background:#0F225A}
+:root[data-theme=dark] .sfoot{background:#0F225A}
+</style>
+<div id="site">
+ <header class="snav"><div class="sw-in"><a class="brandlk" href="/"><img src="/assets/logo.9d852b980a.png" alt="Snavvo"></a>
+  <nav class="lk" id="snavLinks"><a href="/story" data-sl="story">Our story</a><a href="/events" data-sl="act">Event activations</a><a href="/shop" data-sl="shop">Shop</a><a href="/pricing" data-sl="pricing">Pricing</a><a href="/login" data-sl="login" id="navAcct">Login</a></nav>
+  <a class="sbtn teal sm cta" href="/shop">Shop now</a>
+  <button class="menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="snavLinks"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></header>
+
+ <main class="spage" id="sp-home">
+  <section class="shero"><div class="sw-in"><div>
+   <span class="kick">Live photo keepsakes · Singapore</span>
+   <h1>Memories fade.<br><em>Keepsakes stay.</em></h1>
+   <p class="lead">Your best moments are buried in your camera roll. We turn them into things you can hold, use and see every day: order online, or have them made while you wait at our events.</p>
+   <div class="acts"><a class="sbtn teal" href="/shop">Shop keepsakes <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a class="sbtn line" href="/events">Book us for your event</a></div>
+   <div class="trust"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>No app to download</span><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 3v4M17 5h4"/></svg>Ready in minutes</span><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your photos stay private</span></div>
+  </div>
+  <div class="fridge" role="img" aria-label="Photo keepsakes on a fridge door">
+   <div class="mag" style="left:9%;top:8%;width:30%;--r:-6deg" data-art="sq:0"></div>
+   <div class="mag" style="left:42%;top:5%;width:27%;--r:5deg;animation-delay:.8s" data-art="rd:1"></div>
+   <div class="mag" style="left:12%;top:42%;width:26%;--r:4deg;animation-delay:1.4s" data-art="rd:3"></div>
+   <div class="mag" style="left:42%;top:37%;width:33%;--r:-3deg;animation-delay:.4s" data-art="sq:2"></div>
+   <div class="mag" style="left:8%;top:72%;width:24%;--r:-8deg;animation-delay:1s" data-art="badge:4"></div>
+   <div class="mag" style="left:38%;top:72%;width:22%;--r:7deg;animation-delay:1.8s" data-art="sq:5"></div>
+   <div class="mag" style="left:62%;top:66%;width:26%;--r:-4deg;animation-delay:.6s" data-art="key:0"></div>
+  </div></div></section>
+
+  <section class="ssec dark"><div class="sw-in">
+   <span class="kick">Why keepsakes</span><h2>Photos get lost in the scroll. Things don't.</h2>
+   <p class="sub">We take thousands of photos and look back at a handful. Phones get changed, clouds get full, and the moments we cared about slowly slip out of sight. A keepsake puts one memory where you'll see it: on the fridge, on your bag, on your keys.</p>
+   <div class="trio"><div><span class="n">01</span><b>Out of the camera roll</b><p>Pick the photo that matters and give it a place in the real world.</p></div><div><span class="n">02</span><b>Into your everyday</b><p>Not a print in a drawer: a magnet, mirror, badge, opener or keychain you actually use.</p></div><div><span class="n">03</span><b>Made while you wait</b><p>Order on your phone, we print and press on the spot, and your phone tells you when it's ready.</p></div></div>
+  </div></section>
+
+  <section class="ssec"><div class="sw-in">
+   <span class="kick">Shop</span><h2>Five ways to keep a memory.</h2>
+   <div class="pgrid">
+    <article class="pcard wide"><div class="art" data-art="gallery"></div><span class="tag">Fridge magnets · square and round</span><h3>Build your own gallery</h3><p>Turn the fridge or whiteboard into an art wall of your favourite people, places and moments. Add one every trip.</p></article>
+    <article class="pcard wide"><div class="art" data-art="mirror:3"></div><span class="tag">Pocket mirror</span><h3>Carry it everywhere</h3><p>A favourite face on the front, a handy mirror inside. A small smile every time you check your look.</p></article>
+    <article class="pcard"><div class="art" data-art="badge:2"></div><span class="tag">Button badge</span><h3>Wear your story</h3><p>Show off your identity, your crew or your personal style on bags, lanyards and jackets.</p></article>
+    <article class="pcard"><div class="art" data-art="opener:0"></div><span class="tag">Bottle opener</span><h3>A memory you use</h3><p>An everyday tool at home that brings the good times out at every gathering.</p></article>
+    <article class="pcard"><div class="art" data-art="key:1"></div><span class="tag">Keychain</span><h3>Keep it close</h3><p>Your photo on your keys, with an optional NFC chip that opens a whole trip's gallery.</p></article>
+   </div>
+  </div></section>
+
+  <section class="ssec" style="padding-top:0"><div class="sw-in nfc">
+   <div class="art" data-art="nfc"></div>
+   <div><span class="kick">NFC keychains</span><h2>Tap your keychain. Relive the whole trip.</h2>
+   <p class="sub">One photo on the front, every photo behind it. We embed an NFC chip in the keychain and link it to your own gallery, such as a Google Drive album of a holiday. Tap it with a phone and the whole trip opens, no app needed.</p>
+   <p class="sub" style="margin-top:12px;font-size:15px">Available on request. Ask us at the booth or when you book.</p></div>
+  </div></section>
+
+  <section class="ssec dark"><div class="sw-in">
+   <span class="kick">How it works</span><h2>Two ways to get yours.</h2>
+   <h3 class="path">Order online · delivered to your door</h3>
+   <div class="trio"><div><span class="n">STEP 1</span><b>Pick a bundle</b><p>Choose how many keepsakes you want. Bigger bundles cost less per piece.</p></div><div><span class="n">STEP 2</span><b>Add your photos</b><p>Crop and position each one as a magnet, mirror, badge, opener or keychain. We check the quality for you.</p></div><div><span class="n">STEP 3</span><b>We deliver</b><p>We print, press and pack them, then deliver anywhere in Singapore.</p></div></div>
+   <h3 class="path">At an event · made while you wait</h3>
+   <div class="trio"><div><span class="n">STEP 1</span><b>Scan the QR code</b><p>At the booth or on the iPad. No app, no sign-up.</p></div><div><span class="n">STEP 2</span><b>Make it yours</b><p>Pick your keepsake and photo, add a frame or text if the event has them.</p></div><div><span class="n">STEP 3</span><b>Collect it</b><p>Your phone shows your number and turns green when it's ready for pickup.</p></div></div>
+   <div style="margin-top:30px"><a class="sbtn teal" href="/shop">Shop now <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div>
+  </div></section>
+
+  <section class="ssec" style="padding-bottom:0"><div class="sw-in"><div class="story-teaser"><img src="/assets/mark.d944ca42bf.svg" alt="" aria-hidden="true"><div><span class="kick">Our story</span><h2>Every keepsake starts with a snap.</h2><p>Why we believe the moments you love deserve a place you'll see every day.</p></div><a class="sbtn dark" href="/story">Read our story <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></section>
+  <section class="ssec" style="padding-bottom:0"><div class="sw-in"><div class="story-teaser plan-teaser"><div class="tiers-mini"><span class="tierb free">Free</span><span class="tierb">Basic</span><span class="tierb pro">Pro</span></div><div><span class="kick">Pricing</span><h2>Start free. Unlock more when you need it.</h2><p>Every keepsake has one clear price. Free accounts can order anytime; Basic and Pro add saved designs, event pages and more.</p></div><a class="sbtn dark" href="/pricing">See pricing <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></section>
+  <section class="ssec"><div class="sw-in"><div class="band"><div><h2>Planning an event?</h2><p>Bring the keepsake station to your dinner and dance, family day, launch or wedding. Your guests leave with something they'll keep for years.</p></div><a class="sbtn teal" href="/events">See event activations <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></section>
+ </main>
+
+ <main class="spage" id="sp-act" hidden>
+  <section class="shero"><div class="sw-in"><div>
+   <span class="kick">Event activations</span>
+   <h1>A keepsake station your guests <em>queue for.</em></h1>
+   <p class="lead">We bring a live photo-to-keepsake station to your event. Guests scan, personalise and walk away with your brand in their hands, and on their fridge for years after.</p>
+   <div class="acts"><a class="sbtn teal" href="/events" data-go="quote">Get a quote <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a class="sbtn line" href="/events" data-go="how">How it works</a></div>
+   <div class="uses"><span>Dinner &amp; dance</span><span>Family days</span><span>Product launches</span><span>Roadshows</span><span>Weddings</span><span>School and community events</span></div>
+  </div>
+  <div class="stationart"><div class="scr"><b>Ready to collect</b><div class="nums"><span>#041</span><span>#042</span><span>#045</span></div></div><div class="row2"><div data-art="rd:1"></div><div data-art="sq:3"></div><div data-art="badge:2"></div><div data-art="key:5"></div></div><p style="margin:0;color:#E3E0E1;font-size:14px">Live "Now ready" screen at the station, with every keepsake carrying your event banner.</p></div>
+  </div></section>
+
+  <section class="ssec dark" id="a-what"><div class="sw-in">
+   <span class="kick">What we bring</span><h2>An experience, not just a printer.</h2>
+   <div class="feat" style="color:#142D78">
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><b>Live station and crew</b><p>We set up, run and pack down the station, and can take guests' photos for them.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>Guests order on their phones</b><p>One QR code, no app, no sign-up. Guests crop, decorate and place their order in under a minute.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.4-1.2-1.6-1.2-2.9 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><b>Your brand on every keepsake</b><p>An optional event banner with your logo, theme and colours printed on every piece.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><b>Printed and pressed on site</b><p>Magnets, badges, mirrors, bottle openers and keychains made right there.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b>Live queue and phone alerts</b><p>A "Now ready" screen at the station, and each guest's phone turns green when theirs is ready.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg><b>Complimentary for your guests</b><p>You set the number of keepsakes; we manage the allowance and the limit per guest.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><b>Proof pack after the event</b><p>Every keepsake photo, a spreadsheet and a report with a contact sheet, sent to you.</p></div>
+   </div>
+  </div></section>
+
+  <section class="ssec" id="a-how"><div class="sw-in">
+   <span class="kick">How it works for organisers</span><h2>From booking to proof pack.</h2>
+   <div class="steps four"><div><b>Tell us about your event</b><p>Date, venue, guest count and how many hours you'd like us there.</p></div><div><b>We design your banner</b><p>Send your logo and we design the banner and QR posters for your approval.</p></div><div><b>Guests scan, create, collect</b><p>On the day we run the station; guests leave with their keepsakes.</p></div><div><b>You get the proof pack</b><p>Every photo, a summary report and a contact sheet of everything made.</p></div></div>
+  </div></section>
+
+  <section class="ssec" style="padding-top:0"><div class="sw-in">
+   <span class="kick">Keepsakes for your guests</span><h2>Choose what your event offers.</h2>
+   <p class="sub">Offer one keepsake or a mix. We switch the rest off so guests only see what you've chosen.</p>
+   <div class="pgrid">
+    <article class="pcard"><div class="art" data-art="sq:0"></div><h3>Square magnet</h3><p>51 mm front, photo wraps the edge.</p></article>
+    <article class="pcard"><div class="art" data-art="rd:1"></div><h3>Round magnet</h3><p>58 mm front, photo wraps the edge.</p></article>
+    <article class="pcard"><div class="art" data-art="badge:2"></div><h3>Button badge</h3><p>58 mm, pin back.</p></article>
+    <article class="pcard wide"><div class="art" data-art="mirror:3"></div><h3>Pocket mirror</h3><p>58 mm front, mirror back.</p></article>
+    <article class="pcard wide"><div class="art" data-art="opener:4"></div><h3>Bottle opener</h3><p>58 mm front, opener back.</p></article>
+   </div>
+  </div></section>
+
+  <section class="ssec dark" id="a-quote"><div class="sw-in">
+   <span class="kick">Get a quote</span><h2>Tell us about your event.</h2>
+   <p class="sub">We'll come back with the right hours, keepsake allowance and package for your guest count.</p>
+   <div style="margin-top:28px;background:#FFF8EF;color:#142D78;border-radius:28px;padding:clamp(20px,3vw,34px)">
+   <form class="eform" id="enqForm">
+    <label>Your name<input id="qName" required autocomplete="name"></label>
+    <label>Company or organisation<input id="qCo" autocomplete="organization"></label>
+    <label>Email<input id="qEmail" type="email" autocomplete="email"></label>
+    <label>Mobile<input id="qMob" type="tel" inputmode="tel" autocomplete="tel"></label>
+    <label>Type of event<select id="qType"><option>Dinner &amp; dance</option><option>Family day</option><option>Product launch or roadshow</option><option>Wedding</option><option>School or community event</option><option>Other</option></select></label>
+    <label>Event date<input id="qDate" type="date"></label>
+    <label>Expected guests<input id="qGuests" type="number" min="1" inputmode="numeric"></label>
+    <label>Hours you'd like us there<input id="qHours" type="number" min="1" step="0.5" value="2"></label>
+    <label class="full">Anything else? (venue, theme, keepsakes you'd like)<textarea id="qMsg"></textarea></label>
+    <p class="full" id="qErr" style="color:#FFA124;font-weight:700;margin:0;min-height:20px"></p>
+    <div class="full"><button class="sbtn teal" type="submit">Send enquiry <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
+   </form><div class="thanks" id="enqThanks">Thank you. We've received your enquiry and will be in touch soon.</div></div>
+  </div></section>
+
+  <section class="ssec faq"><div class="sw-in">
+   <span class="kick">Questions</span><h2>Good to know</h2>
+   <details><summary>How many keepsakes can you make in an hour?</summary><p>It depends on the keepsakes you choose and how guests take their photos. Tell us your guest count and we'll recommend the hours and allowance so nobody leaves empty-handed.</p></details>
+   <details><summary>What do you need from the venue?</summary><p>A table-sized space and a standard power point near it. We bring everything else.</p></details>
+   <details><summary>Can our logo go on every keepsake?</summary><p>Yes. We design an event banner with your logo and colours, send it for approval, and print it on every piece.</p></details>
+   <details><summary>Do guests need to download an app?</summary><p>No. They scan one QR code and order in their phone's browser.</p></details>
+   <details><summary>What happens to guests' photos?</summary><p>Guests agree before ordering, only they can see their own orders, and photos are deleted after the event. As the organiser you receive a proof pack with the keepsake photos as a record.</p></details>
+  </div></section>
+ </main>
+
+
+ <main class="spage" id="sp-story" hidden>
+  <section class="story-hero"><div class="sw-in">
+   <span class="kick">Our story</span>
+   <h1>Snap it.<br><em>Keep it.</em></h1>
+   <p class="lead">Snavvo began with a simple worry: the moments we love most are the ones we're most likely to lose.</p>
+   <div class="strip" aria-label="From a snap to a keepsake">
+    <figure><div class="tile"><img src="/assets/mark.d944ca42bf.svg" alt=""></div><figcaption>Snap</figcaption></figure><span class="arrow" aria-hidden="true">→</span>
+    <figure><div class="tile"><div data-art="rd:1"></div></div><figcaption>Press</figcaption></figure><span class="arrow" aria-hidden="true">→</span>
+    <figure><div class="tile"><div data-art="sq:2"></div></div><figcaption>Keep</figcaption></figure>
+   </div>
+  </div></section>
+
+  <section class="ssec" style="padding-top:clamp(20px,4vw,40px)"><div class="sw-in">
+   <article class="chap"><div class="no">01<small>The lost photo</small></div><div>
+    <h2>The photo you never looked at again.</h2>
+    <p>You were there. The laughter around the table, the friend you hadn't seen in years, the first family trip in a long while. You took the photo.</p>
+    <p>Then it slipped into a camera roll of thousands, somewhere between screenshots and receipts, and you never saw it again.</p>
+   </div></article>
+   <div class="pull">We don't lack photos.<br><span>We lack places to keep them.</span></div>
+   <article class="chap"><div class="no">02<small>Where we come from</small></div><div>
+    <h2>Made by people who make gifts.</h2>
+    <p>Snavvo is made by Custominations, a Singapore studio that creates custom gifts for companies, communities and families.</p>
+    <p>Gift after gift, we noticed something. The pieces people held on to weren't always the grandest ones. They were the ones that carried a memory.</p>
+   </div></article>
+   <article class="chap"><div class="no">03<small>The idea</small></div><div>
+    <h2>From a snap to something you can hold.</h2>
+    <p>So we built a station that goes where the moments happen: dinner and dances, family days, bazaars, weddings and launches.</p>
+    <p>Guests scan a QR code, pick a photo on their phone, and minutes later they're holding it as a fridge magnet, pocket mirror, badge, bottle opener or keychain. No app, no delivery to wait for. Just the moment, made real, while the celebration is still going.</p>
+   </div></article>
+   <article class="chap"><div class="no">04<small>The name</small></div><div>
+    <h2>Why Snavvo?</h2>
+    <p>Snavvo starts with a snap: the quick, instinctive press of a shutter. The camera in our logo is a reminder that every keepsake begins with someone deciding a moment was worth capturing.</p>
+    <p>Our job is to make sure it's also worth keeping.</p>
+   </div></article>
+  </div></section>
+
+  <section class="ssec dark"><div class="sw-in">
+   <span class="kick">What we believe</span><h2>Three promises behind every keepsake.</h2>
+   <div class="trio"><div><span class="n">01</span><b>Memories belong in the real world</b><p>On the fridge, on your keys, in your pocket: somewhere you'll see them every day, not just when you scroll.</p></div><div><span class="n">02</span><b>Made in minutes, kept for years</b><p>Quick at the booth, built to last at home. Your phone tells you the moment it's ready.</p></div><div><span class="n">03</span><b>Your photos stay yours</b><p>Only you see your own orders, and we delete event photos 7 days after the event ends.</p></div></div>
+  </div></section>
+
+  <section class="ssec"><div class="sw-in"><div class="band"><div><h2>Your next favourite moment is coming.</h2><p>Snap it. Keep it. Make your first keepsake, or bring Snavvo to your next event.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="sbtn teal" href="/shop">Shop now <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a class="sbtn line" href="/events">Book us for your event</a></div></div></div></section>
+ </main>
+
+ <main class="spage" id="sp-shop" hidden>
+  <section class="story-hero" style="padding-bottom:10px"><div class="sw-in">
+   <span class="kick">Shop</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Your photo,<br><em>made to keep.</em></h1>
+   <p class="lead">Pick a bundle, then add your photos one at a time and make each one yours. We print, press and pack them, then deliver them to your door anywhere in Singapore.</p>
+  </div></section>
+  <section class="ssec" style="padding-top:20px"><div class="sw-in"><div id="shopResume"></div><span class="kick">Step 1</span><h2 style="margin:12px 0 20px">Pick your bundle</h2><div class="bgrid" id="bundleGrid"></div></div></section>
+  <section class="ssec" style="padding-top:0"><div class="sw-in"><span class="kick">What goes in it</span><h2 style="margin:12px 0 8px">Mix and match keepsakes</h2><p class="mut" style="margin:0 0 20px">Choose the keepsake for each photo as you go.</p><div class="shopgrid mini" id="shopGrid"></div></div></section>
+  <section class="ssec dark"><div class="sw-in">
+   <span class="kick">Ordering online</span><h2>Three steps from photo to doorstep.</h2>
+   <div class="trio"><div><span class="n">STEP 1</span><b>Pick a bundle</b><p>Choose how many keepsakes you want. Bigger bundles cost less per piece.</p></div><div><span class="n">STEP 2</span><b>Fill it with photos</b><p>Add and edit one photo at a time. Love one? Duplicate it into the next slot. Sign in and pay by PayNow.</p></div><div><span class="n">STEP 3</span><b>Collect or get it delivered</b><p>Track your order in My account. We tell you when it is ready or on its way.</p></div></div>
+  </div></section>
+  <section class="ssec"><div class="sw-in"><div class="band"><div><h2>At one of our events?</h2><p>Scan the QR code at the booth instead. Your keepsake is made on the spot and you collect it in minutes.</p></div><a class="sbtn teal" href="/events">About event activations <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></section>
+ </main>
+
+ <main class="spage" id="sp-pricing" hidden>
+  <section class="story-hero" style="padding-bottom:10px"><div class="sw-in">
+   <span class="kick">Pricing</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Simple prices.<br><em>Start free.</em></h1>
+   <p class="lead">Ordering keepsakes? Pick a bundle in the Shop. Running Snavvo at your events? Choose an event plan below.</p>
+  </div></section>
+  <section class="ssec" style="padding-top:20px"><div class="sw-in"><div class="plans" id="planGrid"></div><p class="mut planfoot" id="planNote"></p></div></section>
+  <section class="ssec" style="padding-top:0"><div class="sw-in">
+   <span class="kick">Shop bundles</span><h2>The more you make, the less each costs</h2><p class="mut" style="margin:-6px 0 14px" id="bunNote">Delivered to your door. Prices include GST.</p>
+   <div class="ptable" id="priceTable"></div>
+   <p class="mut" style="margin-top:12px">Add extra pieces to any bundle at its per-piece price. When you reach a bigger bundle, its lower price applies automatically. Prices in Singapore dollars. Delivery fees are confirmed with your payment details. Event activations are quoted separately.</p>
+  </div></section>
+ </main>
+
+ <main class="spage" id="sp-login" hidden>
+  <section class="ssec"><div class="sw-in"><div class="authwrap">
+   <div class="authcard" id="authCard">
+    <div class="authtabs" role="tablist"><button role="tab" data-at="in" aria-selected="true">Sign in</button><button role="tab" data-at="up" aria-selected="false">Create account</button></div>
+    <form id="fIn" class="authform"><h1>Welcome back</h1><p class="mut">Sign in to order online and track your keepsakes.</p>
+     <label class="sfld">Email<input id="inEmail" type="email" autocomplete="email" required></label>
+     <label class="sfld">Password<input id="inPass" type="password" autocomplete="current-password" required></label>
+     <p class="authmsg" id="inMsg" role="status"></p>
+     <button class="sbtn teal wide">Sign in</button><button type="button" class="linkbtn" id="inForgot">Forgot password?</button><button type="button" class="linkbtn" id="inLink">Email me a sign-in link instead</button></form>
+    <form id="fUp" class="authform" hidden><h1>Create your free account</h1><p class="mut">We'll send you an email to verify your address.</p>
+     <label class="sfld">Your name<input id="upName" autocomplete="name" required></label>
+     <label class="sfld">Email<input id="upEmail" type="email" autocomplete="email" required></label>
+     <label class="sfld">Password<input id="upPass" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+     <p class="authmsg" id="upMsg" role="status"></p>
+     <button class="sbtn teal wide">Create account</button><p class="mut" style="font-size:13px;margin:4px 0 0">By creating an account you agree that we use your details to process your orders.</p></form>
+    <div id="fSent" class="authform" hidden><div class="sentic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><h2>Check your email</h2><p class="mut" id="sentTxt"></p><button type="button" class="sbtn line wide" id="resendBtn">Resend the email</button><p class="authmsg" id="sentMsg" role="status"></p><button type="button" class="linkbtn" data-at="in">Back to sign in</button></div>
+   </div>
+   <div class="authside"><span class="kick">Your Snavvo account</span><h2>Everything in one place.</h2><ul class="ticks"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Order keepsakes online</li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Track every order</li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Free to join, upgrade anytime</li></ul></div>
+  </div></div></section>
+ </main>
+
+ <main class="spage" id="sp-info" hidden>
+  <section class="ssec"><div class="sw-in infopg" id="infoBody"></div></section>
+ </main>
+
+ <main class="spage" id="sp-account" hidden>
+  <section class="ssec"><div class="sw-in" id="acctBody"></div></section>
+ </main>
+ <footer class="sfoot"><div class="sw-in"><div>
+  <a class="brandlk" href="/" style="display:inline-flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit"><img src="/assets/logo.9d852b980a.png" alt="Snavvo"></a>
+  <p class="pby" style="text-align:left;margin:12px 0 4px">Powered by <a href="https://custominations.com">Custominations</a></p>
+  <p style="margin:0">© 2026 Custominations Pte Ltd, Singapore</p>
+  <details><summary>Privacy</summary><p>We use your photo and details only to make and hand over or deliver your keepsakes, and delete event photos 7 days after the event ends. At organised events, a copy of the keepsake photo is shared with the organiser as a record. Only you can see your own orders.</p></details></div>
+  <div class="links"><a href="/story">Our story</a><a href="/events">Event activations</a><a href="/shop">Shop</a><a href="/pricing">Pricing</a><a href="/login" data-acct-link>Login</a></div><div class="links help" id="footHelp"></div><div id="footContact" class="fcontact"></div></div></footer>
+</div>
+
+<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'pricing','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',pg=({activations:'act',story:'story',shop:'shop',pricing:'pricing',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info'})[h]||'home';['home','act','story','shop','pricing','login','account','info'].forEach(function(k){var e=document.getElementById('sp-'+k);if(e)e.hidden=k!==pg})})()</script>
+<div class="app">
+<aside class="side">
+  <div class="logo"><img src="/assets/logo.9d852b980a.png" alt="Snavvo"><span class="byl2">by Custominations</span></div>
+  <nav class="nav" aria-label="Main">
+    <button data-v="guest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="t">Guest experience</span></button>
+    <button data-v="dash"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></svg><span class="t">Dashboard</span></button>
+    <button data-v="booth"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span class="t">Booth</span><span class="badge" id="nb" hidden></span></button>
+    <button data-v="orders"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span class="t">Orders</span></button>
+    <button data-v="events"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="t">Events</span></button>
+    <button data-v="users"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="t">Users and plans</span></button>
+    <button data-v="hq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg><span class="t" data-fr-label>Franchise HQ</span></button>
+  </nav>
+  <div class="ctx"><label class="fld fr-only">Outlet<select id="outlet"></select></label><label class="fld">Event<select id="event"></select></label></div>
+  <p class="foot" id="sideFoot">Prototype. Data stays in this browser. Prices, the sample event and the second outlet are sample data.</p>
+</aside>
+<main class="main">
+
+<style>
+.gwrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,340px);gap:34px;justify-content:center;align-items:start;position:relative}
+@media(max-width:980px){.gwrap{grid-template-columns:minmax(0,440px)}.gside{display:none!important}}
+@media(max-width:520px){#v-guest{padding:0}.phone{border-radius:0;box-shadow:none;min-height:calc(100vh - 110px)}.gwrap{gap:0}}
+body.kiosk .gwrap{grid-template-columns:minmax(0,480px)}
+.stagebg{position:fixed;inset:0;z-index:-1;background:var(--bg)}
+.phone{position:relative;background:var(--panel);border-radius:34px;box-shadow:0 30px 70px -30px rgba(20,45,120,.45),0 0 0 1px var(--line);overflow:clip;display:flex;flex-direction:column;min-height:min(820px,calc(100vh - 60px))}
+.ghead{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}.ghead .ibtn{width:38px;height:38px;border-radius:50%}
+.prog{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.prog i{height:6px;border-radius:9px;background:var(--line);overflow:hidden;position:relative}.prog i.on::after{content:"";position:absolute;inset:0;background:var(--sun);animation:fillbar .5s ease both}
+@keyframes fillbar{from{transform:translateX(-100%)}to{transform:none}}
+.glabel{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+.gbody{flex:1;padding:6px 20px 20px}.gbody.fwd{animation:slideL .35s ease}.gbody.back{animation:slideR .35s ease}
+.gfoot{position:sticky;bottom:0;z-index:3;padding:14px 18px 18px;background:linear-gradient(180deg,transparent,var(--panel) 30%);display:flex;gap:10px;align-items:center}
+.gfoot .tot{flex:none;line-height:1.1}.gfoot .tot b{display:block;font-size:20px}.gfoot .btn.p{flex:1;min-height:54px;font-size:17px;border-radius:16px}
+.gt{font-size:26px;font-weight:800;margin:6px 0 4px}.gs{color:var(--mut);margin:0 0 16px}
+/* welcome */
+.hero{text-align:center;padding-top:10px}.hero .lg{width:72%;max-width:270px;background:#FFF8EF;border-radius:14px;padding:6px}.evchip{display:inline-flex;margin:12px 0 4px}
+.floaters{position:relative;height:210px;margin:12px 0}.floaters>div{position:absolute;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 14px 18px rgba(20,45,120,.22))}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}.how div{background:var(--card);border-radius:16px;padding:12px 8px;font-size:13px;font-weight:600;text-align:center}.how svg.i{display:block;margin:0 auto 6px;color:var(--brand);width:24px;height:24px}
+/* products */
+.prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.prod{position:relative;border:2px solid var(--line);border-radius:20px;padding:14px 12px 12px;background:var(--panel);cursor:pointer;text-align:left;transition:transform .15s,border-color .2s,box-shadow .2s;animation:rise .4s ease both}
+.prod:hover{transform:translateY(-3px);box-shadow:var(--sh2)}.prod[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,161,36,.15)}
+.prod .art{height:84px;display:grid;place-items:center;margin-bottom:8px;border-radius:14px;background:light-dark(#FFEBD1,#0B1942)}
+.prod b{display:block;font-size:15px}.prod small{display:block;color:var(--mut);font-size:12px}.prod .pr{position:absolute;top:10px;right:10px;font-size:13px;font-weight:800;background:var(--panel);border-radius:99px;padding:2px 8px;box-shadow:var(--sh1)}
+.prod .tick{position:absolute;top:10px;left:10px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#FFF8EF;display:none;place-items:center}.prod[aria-pressed=true] .tick{display:grid;animation:pop .3s}
+.prod .tick svg.i{width:14px;height:14px;stroke-width:3}
+/* photo */
+.drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed light-dark(#DEDCDE,#142D78);border-radius:22px;padding:34px 18px;cursor:pointer;background:light-dark(#FFEBD1,#0B1942);transition:border-color .2s,transform .15s}
+.drop:hover{border-color:var(--brand);transform:translateY(-2px)}.drop input{display:none}.drop .big{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--brand);color:#FFF8EF;box-shadow:0 10px 20px -10px rgba(255,161,36,.9)}.drop .big svg.i{width:30px;height:30px}
+.drop b{font-size:17px}.drop span{color:var(--mut);font-size:13px}.drop.sm{padding:18px}.drop.sm svg.i{color:var(--brand)}
+.tips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ed{position:relative;width:100%;aspect-ratio:1;border-radius:24px;overflow:hidden;background:#0B1942;touch-action:none;cursor:grab;box-shadow:var(--sh2)}.ed:active{cursor:grabbing}
+.ed canvas{position:absolute;inset:0;width:100%;height:100%}
+.edbar{display:flex;gap:8px;align-items:center;margin-top:10px;padding:6px 8px;border-radius:16px;background:#142D78;color:#FFF8EF}
+.edbar input{min-height:auto;padding:0;border:0;background:none;flex:1}.edbar .ibtn{width:36px;height:36px;background:rgba(255,248,239,.12);border:0;color:#FFF8EF}
+.hint{display:flex;align-items:center;gap:8px;font-size:14px;margin:12px 0 4px;color:var(--ink);font-weight:700}.hint i{width:26px;border-top:2.5px dashed var(--red)}
+.warn{font-size:14px;color:var(--warn);font-weight:700}
+.deco{width:100%;margin-top:12px;min-height:52px;border-radius:16px;border:0;cursor:pointer;font-weight:800;color:#142D78;background:#FFA124;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 10px 20px -12px rgba(255,161,36,.9)}
+/* cart */
+.ci{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:10px;margin-bottom:10px;animation:rise .3s ease both}
+.ci img{width:62px;height:62px;object-fit:cover;box-shadow:var(--sh1)}.ci b{display:block}
+.qty{display:flex;align-items:center;gap:2px;background:var(--panel);border-radius:12px;padding:3px;border:1px solid var(--line)}.qty button{width:32px;height:32px;border:0;background:none;cursor:pointer;border-radius:9px;display:grid;place-items:center}.qty button:hover{background:var(--card)}.qty span{min-width:22px;text-align:center;font-weight:800}
+.closed{display:grid;justify-items:center;text-align:center;align-content:center;gap:10px;min-height:520px}.closed .clogo{height:56px;margin-bottom:8px}.closed .gt{font-size:30px;margin:6px 0 0}.cclock{font-size:15px;font-weight:800;color:var(--brand2)}
+.kqr{display:flex;gap:14px;align-items:center;margin:16px auto 0;padding:12px 14px;border-radius:18px;background:var(--card);max-width:380px;text-align:left}.kqr .q{width:92px;height:92px;flex:none;background:#FFF8EF;border-radius:10px;padding:6px}.kqr .q svg{width:100%;height:100%}.kqr span{font-size:14px;color:var(--mut)}.kqr b{color:var(--ink)}
+.kshare{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;margin:14px 0;padding:14px;border-radius:16px;background:var(--card)}.kshare .q{background:#FFF8EF;border-radius:12px;padding:8px}.kshare .q svg{width:100%;height:auto;display:block}.kshare code{display:block;word-break:break-all;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--panel)}
+.ksteps{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.6;color:var(--mut)}.ksteps b{color:var(--ink)}
+.evtag{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;color:var(--brand2);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+body.kioskpub #lock{display:none!important}
+/* TV pickup board */
+body.tvmode{overflow:hidden;cursor:none}body.tvmode>*:not(#tvb):not(#toast){display:none!important}
+#tvb{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:#142D78;color:#FFF8EF;font-family:inherit;padding:clamp(16px,2.6vw,40px);gap:clamp(12px,2vw,28px)}
+#tvb header{display:flex;align-items:center;gap:20px}#tvb header img{height:clamp(40px,5vw,72px);background:#FFF8EF;border-radius:16px;padding:6px 12px}#tvb .tvt{flex:1;display:grid}#tvb .tvt b,#tvb .tvh{font-size:clamp(22px,2.6vw,40px);letter-spacing:-.02em;margin:0;line-height:1.1}#tvb .tvt span{font-size:clamp(14px,1.4vw,20px);color:#DEDCDE}
+#tvb .tvclock{font-size:clamp(26px,3.2vw,52px);font-weight:800;font-variant-numeric:tabular-nums}
+#tvb main{display:grid;grid-template-columns:1fr 1.35fr minmax(170px,.42fr);gap:clamp(12px,2vw,28px);min-height:0}
+#tvb .tvcol{border-radius:32px;padding:clamp(16px,2vw,30px);display:grid;grid-template-rows:auto 1fr;min-height:0;overflow:hidden}#tvb .tvcol h2{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:clamp(24px,2.8vw,46px);letter-spacing:-.02em;color:#FFF8EF}#tvb .tvcol h2 svg{width:1em;height:1em}
+#tvb .prep{background:rgba(255,248,239,.08);box-shadow:inset 0 0 0 2px rgba(255,248,239,.14)}#tvb .rdy{background:#0F225A;box-shadow:inset 0 0 0 3px #FFA124}
+#tvb .tvn{display:flex;flex-wrap:wrap;align-content:flex-start;gap:clamp(10px,1.2vw,18px);overflow:hidden}#tvb .tvn p{color:#DEDCDE;font-size:clamp(16px,1.6vw,24px);margin:0}
+#tvb .prep .tvn span{font-size:clamp(34px,4.4vw,76px);font-weight:800;font-variant-numeric:tabular-nums;color:#F1ECE8;padding:4px 18px;border-radius:18px;background:rgba(255,248,239,.08)}
+#tvb .rdy .tvn span{font-size:clamp(50px,7vw,124px);font-weight:900;font-variant-numeric:tabular-nums;color:#142D78;background:#FFA124;padding:6px 26px;border-radius:24px;box-shadow:0 18px 40px -18px rgba(11,25,66,.6)}
+#tvb .rdy .tvn span.new{animation:tvpop 1.2s cubic-bezier(.2,.9,.2,1.2) both,tvglow 1.6s ease-in-out 1.2s 6}
+@keyframes tvpop{from{transform:scale(.4);opacity:0}}@keyframes tvglow{50%{box-shadow:0 0 0 14px rgba(255,161,36,.35)}}
+#tvb .tvqr{border-radius:28px;background:#FFF8EF;color:#142D78;padding:18px;display:grid;align-content:center;justify-items:center;gap:8px;text-align:center}#tvb .tvqr .q{width:100%;max-width:220px}#tvb .tvqr .q svg{width:100%;height:auto;display:block}#tvb .tvqr b{font-size:clamp(16px,1.6vw,24px)}#tvb .tvqr span{font-size:clamp(12px,1.1vw,16px);color:#4F6096}
+#tvb footer{text-align:center;font-size:clamp(14px,1.4vw,22px);color:#DEDCDE}
+@media (max-width:900px){#tvb main{grid-template-columns:1fr 1fr}#tvb .tvqr{display:none}}
+.keepnote{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mut);margin:14px 2px 0;line-height:1.4}.keepnote svg.i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--brand)}
+.addmore{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:18px;padding:14px;background:none;cursor:pointer;font-weight:700;color:var(--brand)}
+/* bundle builder */
+.bhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.bhd .evchip{margin:0}
+.lnk{border:0;background:none;padding:4px 2px;font:inherit;font-weight:700;font-size:14px;color:var(--brand2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bprog{margin:14px 0 16px;padding:14px 16px;border-radius:18px;background:light-dark(#FFEBD1,#0B1942)}.bprog>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px}.bprog b{font-size:20px;letter-spacing:-.01em}.bprog span{font-size:13px;font-weight:700;color:var(--mut);display:inline-flex;gap:4px;align-items:center}.bprog span svg.i{width:16px;height:16px;color:var(--ok)}
+.bprog .bar{height:12px;border-radius:9px;background:light-dark(#FFF8EF,#0B1942);margin-top:10px;overflow:hidden;box-shadow:inset 0 0 0 1px light-dark(#DEDCDE,#142D78)}.bprog .bar span{display:block;height:100%;border-radius:9px;background:#FFA124;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.dupe{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:18px;background:light-dark(#FFEBD1,#0B1942);box-shadow:inset 0 0 0 2px light-dark(#FFA124,#142D78);margin-bottom:14px;animation:pop .35s both}.dupe img{width:52px;height:52px;object-fit:cover;background:#FFF8EF}.dupe b{display:block;font-size:15px}.dupe span{font-size:13px;color:var(--mut)}
+.blbl{font-size:13px;font-weight:800;color:var(--mut);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.bpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:14px}.bp{display:grid;justify-items:center;gap:4px;padding:8px 6px;text-align:center;line-height:1.2;border-radius:14px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;font-size:13px;color:var(--ink)}.bp[aria-pressed=true]{border-color:var(--brand);background:light-dark(#FFEBD1,#0B1942)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.slot{position:relative;aspect-ratio:1;border-radius:18px;display:grid;place-items:center;align-content:center;gap:4px;text-align:center;animation:rise .3s both}
+.slot .sn{position:absolute;top:6px;left:6px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--panel);color:var(--ink);box-shadow:var(--sh1)}
+.slot.empty{border:2px dashed var(--line);background:light-dark(#FFF8EF,#0B1942)}.slot.empty .sn{background:transparent;box-shadow:none;color:var(--mut)}
+.slot.add,.slot.more{border:2px dashed var(--brand);background:light-dark(#FFF8EF,#0B1942);cursor:pointer;color:var(--ink);font-weight:800;font-size:13px}.slot.add svg.i,.slot.more svg.i{width:26px;height:26px;color:var(--brand)}.slot.add{animation:rise .3s both,glowA 1.8s ease-in-out infinite}
+.slot.more{border-color:var(--line);color:var(--mut)}.slot.more svg.i{color:var(--mut)}
+@keyframes glowA{50%{box-shadow:0 0 0 5px rgba(20,45,120,.16)}}
+.slot.on{background:var(--card);padding:8px 8px 24px}.slot.on img{width:100%;height:100%;object-fit:cover;background:#FFF8EF;box-shadow:0 6px 14px -8px rgba(20,45,120,.5)}.slot.on small{position:absolute;bottom:4px;left:0;right:0;font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.sact{position:absolute;top:4px;right:4px;display:flex;gap:4px}.sact button{width:30px;height:30px;border-radius:10px;border:0;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--sh1)}.sact button svg.i{width:16px;height:16px}.sact button:hover{background:var(--brand);color:#142D78}
+.bsw{margin:14px 0 0;font-size:14px}
+.sumtab{border-radius:16px;background:var(--card);padding:6px 14px}.sumtab>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.sumtab>div:last-child{border:0}.sumtab .tt b{font-size:19px}.sumtab .gl{font-size:13px;color:var(--mut);padding-top:0}
+.nudge{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);margin:0 0 14px;font-size:14px;line-height:1.35}.nudge>svg.i{flex:none;color:var(--brand)}.nudge span{flex:1}.nudge .btn{flex:none}.nudge.ok{background:var(--card);box-shadow:none}.nudge svg.i{color:var(--b)}.nudge.ok>svg.i{color:var(--ok)}
+.bbacks{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}.bbacks .chip{font-size:13px;padding:7px 12px}
+.slot.more1{border-style:solid;background:light-dark(#FFEBD1,#0B1942);border-color:var(--sun)}.slot.more1 svg.i{color:#FFA124}.slot.more1 small{font-size:12px;font-weight:700;color:var(--mut)}
+.slot.xtra .sn{background:var(--sun);color:#142D78}
+.upc.pick{width:100%;cursor:pointer;font:inherit;color:inherit}.upc.pick.alt{border-color:var(--line);background:var(--panel)}.upc.pick:hover{transform:translateY(-1px)}
+.bsum{padding:14px;border-radius:20px;background:var(--card);display:grid;gap:12px;margin-bottom:12px}.bthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.bthumbs img{width:100%;aspect-ratio:1;object-fit:cover;background:#FFF8EF}
+.ups{position:absolute;inset:0;z-index:20;background:rgba(11,25,66,.55);backdrop-filter:blur(3px);display:grid;align-items:end;animation:fadeIn .2s both}
+.ups .in{background:var(--panel);border-radius:28px 28px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px;text-align:center;animation:slideUp .3s cubic-bezier(.2,.8,.2,1) both}
+.ups h2{margin:0;font-size:24px}.ups .mut{margin:0}.upic{width:56px;height:56px;border-radius:18px;margin:0 auto;display:grid;place-items:center;background:#FFA124;color:#FFF8EF}.upic svg.i{width:28px;height:28px}
+.upc{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:18px;border:2px solid var(--brand);background:light-dark(#FFEBD1,#0B1942)}.upc b{display:block;font-size:17px}.upc span{font-size:13px;color:var(--mut)}.upc em{font-style:normal;font-size:24px;font-weight:800}
+.upsave{margin:0;font-size:14px;font-weight:700;color:var(--ok);display:inline-flex;gap:6px;align-items:center;justify-content:center}.upsave svg.i{width:16px;height:16px}
+@keyframes fadeIn{from{opacity:0}}@keyframes slideUp{from{transform:translateY(40px);opacity:0}}
+.ups .btn.block{min-height:52px;font-size:16px}
+.deal{margin:14px 0;padding:12px 14px;border-radius:16px;background:light-dark(#FFEBD1,#0B1942);font-size:14px}.deal .bar{height:8px;border-radius:9px;background:light-dark(#DEDCDE,#142D78);margin-top:8px;overflow:hidden}.deal .bar span{display:block;height:100%;background:#FFA124;border-radius:9px;transition:width .5s}
+.deal.got{background:light-dark(#DEDCDE,#0B1942);color:var(--ok);font-weight:700}
+/* details */
+.paycards{display:grid;gap:10px}.pay{display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:18px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.pay .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--brand)}.pay small{display:block;color:var(--mut)}
+.pay .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}.pay[aria-pressed=true]{border-color:var(--brand)}.pay[aria-pressed=true] .rd{border:7px solid var(--brand)}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--mut);margin-top:16px;padding:12px;border-radius:14px;background:var(--card)}.chk input{width:22px;min-height:22px;margin-top:1px;flex:none}
+.err{color:var(--red);font-weight:700;font-size:14px;min-height:20px;margin:8px 0 0}
+/* done */
+.ticket{position:relative;margin:10px 4px;border-radius:24px;background:#FFA124;color:#142D78;padding:22px;text-align:center;animation:pop .5s ease both;box-shadow:0 20px 40px -20px rgba(20,45,120,.6)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:62%;width:26px;height:26px;border-radius:50%;background:var(--panel)}.ticket::before{left:-13px}.ticket::after{right:-13px}
+.ticket .qno{font-size:84px;font-weight:800;line-height:1;letter-spacing:-.03em}.ticket .ref{opacity:.85;font-size:14px}.ticket hr{border:0;border-top:2px dashed rgba(255,248,239,.35);margin:18px 0 14px}
+.track{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:18px 0 10px;position:relative}
+.track div{text-align:center;font-size:12px;font-weight:700;color:var(--mut)}.track .dot{width:30px;height:30px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line)}
+.track .on{color:var(--brand)}.track .on .dot{background:var(--brand);border-color:var(--brand);color:#FFF8EF}.track .dot svg.i{width:15px;height:15px;stroke-width:3}
+.track .now .dot{box-shadow:0 0 0 6px rgba(255,161,36,.2);animation:pop .4s}
+.gside{position:sticky;top:30px;display:grid;gap:16px}.gside .panel h3{margin-bottom:6px}.gside .qr{background:#FFF8EF;border-radius:14px;padding:10px;margin-top:12px}.gside .qr svg{display:block;width:100%;height:auto}
+.gside ol{margin:8px 0 0;padding-left:20px;color:var(--mut);font-size:14px}.gside li{margin:4px 0}
+</style>
+<section id="v-guest" class="view">
+  <div class="stagebg"></div>
+  <div class="gwrap"><div class="gcol"><div class="phone" id="phone"></div><p class="pby gpby">Powered by Custominations</p></div>
+  <aside class="gside"><div class="panel"><span class="kicker">What guests see</span><h3>Scan, crop, decorate, collect</h3><p class="mut">This is the exact screen a guest gets after scanning your event QR on their own phone. No app, no account.</p><div class="qr" id="gqr"></div><p class="mut" id="gqrl" style="margin-top:8px"></p><button class="btn p block" id="prevBtn" style="margin-top:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Open full-screen guest view</button><p class="mut" style="margin-top:8px">Tip: open this page on your phone to test it the way guests will.</p></div>
+  <div class="panel"><span class="kicker">Try it</span><ol><li>Tap <b>Start</b> and pick an item</li><li>Upload any photo and drag it into place</li><li>Tap <b>Decorate</b> to add a border, text or emoji</li><li>Place the order, then open <b>Booth</b></li></ol></div></aside></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh1);display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;animation:rise .4s ease both}
+.kpi .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:light-dark(#FFEBD1,#0B1942);color:var(--brand)}
+.kpi b{display:block;font-size:clamp(19px,2vw,24px);line-height:1.15;white-space:nowrap}.kpi span{font-size:13px;color:var(--mut);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--card);border-radius:var(--r);padding:12px;min-height:220px}@media(max-width:760px){.col{min-height:0}.col .empty{padding:12px}}.col h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:2px 4px 12px}.col h3 .chip{margin-left:auto;background:var(--panel)}
+.oc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--sh1);animation:rise .3s ease both}
+.oc .top{display:flex;gap:10px;align-items:center}.thumbs{display:flex}.thumbs img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--panel);margin-left:-10px;box-shadow:var(--sh1)}.thumbs img:first-child{margin-left:0}
+.oc .qn{font-weight:800;font-size:20px;color:var(--brand);letter-spacing:-.02em}.oc .meta{font-size:13px;color:var(--mut);margin:6px 0 8px}
+.oc .acts{display:flex;gap:6px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}@media(max-width:1320px){.split{grid-template-columns:minmax(0,1fr)}.split>.panel{position:static!important}}
+.seg{display:flex;gap:4px;padding:4px;background:var(--card);border-radius:14px}.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 6px;cursor:pointer;font-weight:700;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:var(--sh1)}.seg button:disabled{opacity:.4;cursor:default}.seg small{display:block;font-size:11px;font-weight:600}
+.pv{width:100%;max-width:300px;aspect-ratio:210/297;display:block;margin:14px auto;background:#FFF8EF;border-radius:6px;box-shadow:var(--sh2)}
+.tog{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer;margin:10px 0}.tog input{appearance:none;width:42px;height:24px;min-height:0;padding:0;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s;border:0}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFF8EF;transition:transform .2s;box-shadow:0 1px 3px rgba(11,25,66,.25)}.tog input:checked{background:var(--brand)}.tog input:checked::after{transform:translateX(18px)}
+#serve{position:fixed;inset:0;background:#142D78;color:#FFF8EF;z-index:60;padding:clamp(20px,4vw,56px);display:none;overflow:auto}#serve.on{display:block;animation:rise .3s}
+#serve .big{display:flex;flex-wrap:wrap;gap:18px;margin:16px 0 36px}#serve .big span{font-size:clamp(48px,9vw,110px);font-weight:800;background:#FFA124;color:#142D78;border-radius:24px;padding:4px 26px;line-height:1.15;animation:pop .5s both}
+#serve .sm span{display:inline-block;font-size:clamp(26px,3.5vw,42px);font-weight:700;color:#4F6096;margin:0 22px 10px 0}#serve h2{color:#FFF8EF;font-size:clamp(26px,3vw,40px)}
+</style>
+<section id="v-booth" class="view" hidden>
+  <div class="phead"><div><span class="kicker">Live at your booth</span><h1>Booth</h1><p>Orders flow left to right. Print a sheet and they move to Printed; tap Ready and the guest's phone updates.</p></div>
+    <div class="row" style="flex:none"><label class="tog"><input type="checkbox" id="evOnly" checked>This event only</label><button class="btn" id="openServe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>"Now ready" screen</button></div></div>
+  <div class="panel stn" id="stn" hidden></div><div class="kpis" id="bk"></div>
+  <div class="split"><div class="board" id="board"></div>
+  <div class="panel" style="position:sticky;top:20px"><span class="kicker">Print station</span><h2>Print sheets</h2><p class="mut">One spec per sheet, one cutter per sheet. Every piece is labelled with its database code.</p>
+    <div class="seg" id="specbtns" style="margin-top:12px"></div>
+    <canvas class="pv" id="pv" width="420" height="594"></canvas><p class="mut" id="pvmsg" style="text-align:center;margin:0 0 10px"></p>
+    <label class="tog"><input type="checkbox" id="guides" checked>Print thin cut guides</label>
+    <button class="btn p block" id="dl" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download PDF and log sheet</button></div></div>
+</section>
+<div id="serve"><div class="row" style="justify-content:space-between"><img src="/assets/logo.9d852b980a.png" alt="" style="height:76px;flex:none;background:#FFF8EF;border-radius:14px;padding:6px 10px"><button class="btn" id="closeServe" style="flex:none">Close</button></div>
+  <h2 style="margin-top:30px">Ready to collect</h2><div class="big" id="sReady"></div><h2>Being made</h2><div class="sm" id="sMaking"></div></div>
+
+<style>
+.fbar{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-bottom:6px}@media(max-width:820px){.fbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sbox{position:relative}.sbox svg.i{position:absolute;left:12px;bottom:13px;color:var(--mut)}.sbox input{padding-left:40px}
+tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:var(--card)}td .thumbs img{width:32px;height:32px}
+.bars div{display:grid;grid-template-columns:140px minmax(0,1fr) 150px;gap:12px;align-items:center;margin:10px 0;font-size:14px}.bars .tr{height:12px;border-radius:9px;background:var(--card);overflow:hidden}.bars .tr span{display:block;height:100%;border-radius:9px;background:var(--sun)}
+#drawer{position:fixed;inset:0;background:rgba(11,25,66,.45);display:none;z-index:50;backdrop-filter:blur(2px)}#drawer.on{display:block}
+#drawer .in{position:absolute;right:0;top:0;bottom:0;width:min(540px,100%);background:var(--panel);padding:24px;overflow:auto;animation:slideL .3s;box-shadow:var(--sh2)}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:12px 0 18px}.pc{background:var(--card);border-radius:16px;padding:10px;font-size:13px}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;margin-bottom:6px}
+.pc code{font-weight:800;color:var(--brand);font-size:13px;font-family:ui-monospace,Menlo,monospace}
+</style>
+<section id="v-orders" class="view" hidden>
+  <div class="phead"><div><span class="kicker">Master database</span><h1>Orders</h1><p>Every order has a reference (outlet · event · queue number) and every piece its own code, printed beside it on the sheet. Search any code to find the guest.</p></div><button class="btn" id="csv" style="flex:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export CSV</button></div>
+  <div class="kpis" id="stats"></div>
+  <div class="panel"><div class="fbar"><label class="fld sbox">Search<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Name, mobile or piece code"></label><label class="fld">Type<select id="fType"><option value="">Shop and events</option><option value="shop">Shop (delivery)</option><option value="event">Events (pickup)</option></select></label><label class="fld">Event<select id="fEv"></select></label><label class="fld">Status<select id="fSt"><option value="">All statuses</option><option value="new">Received</option><option value="printing">Printing</option><option value="ready">Ready (to ship / for pickup)</option><option value="collected">Shipped / picked up</option></select></label><span></span></div>
+  <div class="bbar" id="obar"><label class="tog" style="margin:0"><input type="checkbox" id="oAll"><span id="oCount">Select all</span></label><span style="flex:1"></span><button class="btn sm" id="oClear" hidden>Clear</button><button class="btn sm p" id="oPdf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Print-ready PDF</span></button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th class="ck"><span class="sr">Select</span></th><th>Order</th><th>Time</th><th>Guest</th><th>Mobile</th><th>Items</th><th class="n">Pieces</th><th class="n">Total</th><th>Payment</th><th>Status</th></tr></thead><tbody id="otab"></tbody></table></div></div>
+  <div class="panel" style="margin-top:18px" id="galPanel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Guest photos</h2><p class="mut">Every keepsake photo in the orders above (search and filters apply). Download one, or tick several and download them as a ZIP.</p></div></div>
+  <div class="galbar"><label class="tog" style="margin:0"><input type="checkbox" id="galAll"><b>Select all</b></label><span class="mut" id="galCount"></span><button class="btn sm" id="galClear" style="flex:none">Clear</button><button class="btn p sm" id="galDl" style="flex:none" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Download selected</span></button></div>
+  <div class="gal" id="gal"></div><div style="text-align:center;margin-top:12px"><button class="btn sm" id="galMore" hidden>Show more</button></div></div>
+  <div class="panel" style="margin-top:18px"><h2>Sales by product</h2><div class="bars" id="byprod"></div></div>
+</section>
+<div id="drawer"><div class="in" id="dIn"></div></div>
+
+<style>
+.evgrid{display:grid;gap:16px}
+.evc{display:grid;grid-template-columns:132px minmax(0,1fr) 150px;gap:20px;align-items:center;animation:rise .35s both}
+@media(max-width:760px){.evc{grid-template-columns:96px minmax(0,1fr)}.evc .qr{grid-column:1/-1;max-width:170px}}
+.evc canvas{width:100%;aspect-ratio:1;border-radius:50%;background:#FFF8EF;box-shadow:var(--sh2)}
+.evc .qr{background:#FFF8EF;border-radius:14px;padding:8px;border:1px solid var(--line)}.evc .qr svg{width:100%;height:auto;display:block}
+.evc .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.evc .nums{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:12px}.evc .nums b{color:var(--ink);font-size:18px;margin-right:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end}
+.typepick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:8px}@media(max-width:640px){.typepick{grid-template-columns:minmax(0,1fr)}}
+.tcard{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:16px;border-radius:18px;border:2px solid var(--line);background:var(--panel);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.tcard .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--brand)}.tcard small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.tcard b{font-size:16px}
+.tcard[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,161,36,.14)}.tcard[aria-pressed=true] .ic{background:var(--brand);color:#FFF8EF}
+.fsec{margin:20px 0 10px;font-size:15px;color:var(--slate)}.form .full{grid-column:1/-1}
+.stn{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:14px;align-items:center;margin-bottom:18px;background:light-dark(#FFEBD1,#0B1942);border:1px solid var(--line)}
+@media(max-width:1000px){.stn{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.stn .big{font-size:30px;font-weight:800;line-height:1.1}.stn .pb{height:12px;border-radius:9px;background:light-dark(#FFEBD1,#0B1942);overflow:hidden;margin-top:8px}.stn .pb span{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .6s}
+.stn .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.mine{display:grid;gap:12px}.mo{display:grid;gap:10px;text-align:left;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--panel);cursor:pointer;box-shadow:var(--sh1);animation:rise .3s both}
+.mo .ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mo .ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 8px}.qb{display:flex;gap:6px;align-items:flex-start;padding:8px;border-radius:12px;background:var(--card);font-size:12px;line-height:1.25}.qb b{display:block;font-size:12.5px}.qb small{display:block;color:var(--mut);margin-top:2px}
+.qb svg.i{width:16px;height:16px;flex:none;margin-top:1px}.qb.ok svg.i{color:var(--ok)}.qb.mid svg.i{color:var(--warn)}.qb.warn{background:light-dark(#FFEBD1,#0B1942)}.qb.warn svg.i,.qb.warn b{color:var(--warn)}
+.qfix{display:flex;gap:6px;flex-wrap:wrap}.qt{border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:36px}.qt[aria-pressed=true]{background:var(--brand);color:#FFF8EF;border-color:var(--brand)}.qt:disabled{opacity:.6}
+.bpanel{background:var(--card);border-radius:16px;padding:12px;animation:rise .25s}.bsw{display:flex;gap:6px;overflow-x:auto;padding:2px}.bsw button{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}.bsw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--brand)}
+.prod.off{opacity:.42;filter:grayscale(1);cursor:not-allowed;box-shadow:none}.prod.off:hover{transform:none;box-shadow:none}.prod.off .pr{font-weight:600;color:var(--mut)}
+.ptog{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.pt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;border:2px solid var(--line);cursor:pointer;background:var(--panel);transition:.2s}
+.pt small{display:block;color:var(--mut);font-size:12px}.pt b{font-size:14px}.pt.on{border-color:var(--brand);background:light-dark(#FFEBD1,#0B1942)}.pt:not(.on){opacity:.55;filter:grayscale(1)}
+.shopqr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center;background:light-dark(#FFEBD1,#0B1942)}.shopqr .qr{background:#FFF8EF;border-radius:14px;padding:8px;border:1px solid var(--line)}.shopqr .qr svg{width:100%;height:auto;display:block}
+@media(max-width:560px){.shopqr{grid-template-columns:minmax(0,1fr)}.shopqr .qr{max-width:170px}}
+.btn.danger{color:var(--ink);box-shadow:inset 0 0 0 1.5px #FFA124}
+.readyhd{display:grid;justify-items:center;gap:2px;text-align:center;padding:14px;border-radius:20px;background:light-dark(#DEDCDE,#0B1942);color:var(--ok);animation:pop .5s both,glow 1.6s ease-in-out infinite}
+.readyhd svg.i{width:30px;height:30px;stroke-width:3}.readyhd b{font-size:22px}.readyhd span{font-size:13px;color:var(--ink)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(20,45,120,.35)}50%{box-shadow:0 0 0 10px rgba(20,45,120,0)}}
+.ticket.ready{background:#142D78;box-shadow:0 20px 40px -20px rgba(20,45,120,.9)}
+.mo.rdy{border:2px solid var(--ok);box-shadow:0 0 0 4px rgba(20,45,120,.12)}
+.gby{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.04em;margin-top:2px}.hero .lg{background:none!important}
+.gbrand{display:flex;align-items:center;gap:10px;margin:2px 0 6px}.gbrand img{height:26px}.gbrand span{font-size:11.5px;font-weight:700;color:var(--mut)}
+.gtop{display:flex;justify-content:flex-end;padding-top:calc(12px + env(safe-area-inset-top));margin-bottom:-4px}.gtop+.hero{padding-top:0}
+#evPanel{display:none}#evPanel.on{display:block;animation:rise .3s}
+</style>
+<section id="v-events" class="view" hidden>
+  <div class="phead"><div><span class="kicker">Plan and brand</span><h1>Events</h1><p>Two kinds of event: a <b>Bazaar Booth</b>, where you sell to walk-ins, and a <b>Live Station</b>, where a client books you by the hour and guests get keepsakes free. Each has its own guest QR, iPad kiosk link and TV pickup screen. Event orders are pickup only.</p></div><button class="btn p" id="newEv" style="flex:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New event</button></div>
+  <div class="panel" id="evPanel" style="margin-bottom:18px"><h2 id="efTitle" style="margin-bottom:14px">New event</h2>
+  <form id="evform">
+    <div class="typepick" id="typeRow"><button type="button" class="tcard" data-ty="bazaar"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></span><span><b>Bazaar Booth</b><small>You sell to walk-in guests. They pay per piece.</small></span></button>
+    <button type="button" class="tcard" data-ty="station"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg></span><span><b>Live Station</b><small>A client books you by the hour. Guests get keepsakes free, up to an agreed number.</small></span></button></div>
+    <h3 class="fsec">When and where</h3><div class="form">
+    <label class="fld">Event name<input id="eName" required placeholder="e.g. ABC Bank Family Day"></label>
+    <label class="fld">Date<input id="eDate" type="date"></label>
+    <label class="fld">Last day <span class="mut" style="font-weight:400">(if more than one day)</span><input id="eDateTo" type="date"></label>
+    <label class="fld">Kiosk opens<input id="eStart" type="time" value="10:00"></label>
+    <label class="fld">Kiosk closes<input id="eEnd" type="time" value="12:00"></label>
+    <label class="fld">Keepsakes per guest <span class="mut" style="font-weight:400">(0 = no limit)</span><input id="ePer" type="number" min="0" max="60" value="5"></label>
+    <p class="mut full" style="margin:-4px 0 0;font-size:13px">The iPad kiosk and guest QR open at the start time and close at the end time each day (Singapore time). Each guest orders only for themselves, for pickup at the booth.</p>
+    <label class="fld full">Venue / location<input id="eVenue" placeholder="e.g. Marina Bay Sands Expo, Hall B, booth 12"></label>
+    <label class="fld full">Event details and notes<textarea id="eDetails" rows="3" placeholder="Theme, dress code, set-up time, loading bay, power point, contact on the day..."></textarea></label></div>
+    <h3 class="fsec">Products at this event</h3><p class="mut" style="margin:-4px 0 10px">Switched-off products show greyed out to guests and can't be chosen.</p><div class="ptog" id="eProds"></div>
+    <div data-for="station"><h3 class="fsec">Client package</h3><div class="form">
+    <label class="fld">Client / organiser<input id="eClient" placeholder="e.g. ABC Bank HR"></label>
+    <label class="fld">Contact person and mobile<input id="eContact" placeholder="e.g. Sarah · 9123 4567"></label>
+    <label class="fld">Hours booked<input id="eHours" type="number" min="0.5" step="0.5" value="2"></label>
+    <label class="fld">Complimentary keepsakes<input id="eComp" type="number" min="1" value="150"></label>
+    <label class="fld">Who takes the photos<select id="eCap"><option value="both">Guests scan QR and staff take photos</option><option value="guest">Guests scan the QR</option><option value="staff">Staff take the photos</option></select></label></div></div>
+    <div data-for="bazaar"><h3 class="fsec">Payment and deals</h3><div class="form">
+    <label class="fld">Payment<select id="eMode"><option value="booth">Guests pay at booth</option><option value="prepaid">Prepaid by client</option><option value="both">Both</option></select></label>
+    <label class="fld">Prepaid claim code<input id="eCode" placeholder="e.g. ABC2026"></label>
+    <label class="fld">Prepaid pieces per guest<input id="eQuota" type="number" min="1" value="2"></label>
+    <label class="fld">Pack deal from (pieces)<input id="eDmin" type="number" min="0" value="3"></label>
+    <label class="fld">Pack deal % off<input id="eDoff" type="number" min="0" max="80" value="10"></label></div></div>
+    <h3 class="fsec">Design</h3>
+    <p class="mut pronote" id="eProNote" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Borders, banners, templates and guest decorations are on the <b>Pro</b> plan. Guests at this business's events get standard crop and fit.</p>
+    <label class="tog"><input type="checkbox" id="eBanner">Give every keepsake an event banner (optional · design it after saving)</label>
+    <label class="tog"><input type="checkbox" id="eDeco" checked>Guests can decorate their own keepsake</label>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" id="evCancel" style="flex:none">Cancel</button><button class="btn p" style="flex:none">Save event</button></div>
+  </form></div>
+  <div class="panel shopqr" id="shopqr" style="margin-bottom:18px"></div><div class="evgrid" id="evlist"></div>
+</section>
+
+<style>
+.ocards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ocard{position:relative;overflow:hidden}.ocard::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--sun)}
+.ocard .code{font-family:ui-monospace,Menlo,monospace;font-weight:800;color:var(--brand)}
+.tree{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}.tree .chip{background:var(--panel);border:1px solid var(--line);padding:8px 12px;font-size:14px}.tree svg.i{color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px}
+</style>
+<section id="v-dash" class="view" hidden>
+  <div class="phead"><div><span class="kicker">Operator portal</span><h1>Sales dashboard</h1><p>Revenue counts <b>paid orders only</b>. Orders, pieces and the Shop vs Event split count every order placed in the period (Singapore time).</p></div>
+   <div class="seg" id="dRange" role="group" aria-label="Date range" style="flex:none"><button data-r="today">Today</button><button data-r="7">7 days</button><button data-r="30" aria-pressed="true">30 days</button><button data-r="all">All time</button></div></div>
+  <div class="kpis" id="dKpis"></div>
+  <div class="g2 dgrid"><div class="panel"><h2>Shop vs Event</h2><div id="dSplit"></div></div><div class="panel"><h2 id="dTrendH">Paid revenue</h2><div id="dTrend"></div></div></div>
+  <div class="panel" style="margin-top:18px"><h2>By event</h2><p class="mut">Every event with orders in this period, with the Shop for comparison.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Event</th><th>Type</th><th class="n">Orders</th><th class="n">Pieces</th><th class="n">Paid revenue</th><th class="n">Unpaid</th></tr></thead><tbody id="dEv"></tbody></table></div></div>
+</section>
+<section id="v-users" class="view" hidden>
+  <div class="phead"><div><span class="kicker">Operator portal</span><h1>Users and plans</h1><p>Team logins and roles, customer accounts and tiers, and each business's event plan, in one place.</p></div></div>
+  <div class="panel" id="usersLocal"><h2>Team logins</h2><p class="mut">Team logins, customer accounts and plans are managed when Snavvo is connected to the cloud (snavvo.com).</p></div>
+  <div class="panel" id="teamPanel" hidden><h2>Team logins</h2><p class="mut">Enter someone's email, outlet and role. They get an email invite to set a password, then sign in at /admin. HQ admins see every outlet. Outlet owners and staff see only their own outlet's orders and photos.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Email</th><th>Outlet</th><th>Role</th><th></th></tr></thead><tbody id="teamt"></tbody></table></div><form class="form" id="teamAdd" style="margin-top:14px"><label class="fld">Email<input id="tmEmail" type="email" required placeholder="name@example.com"></label><label class="fld">Outlet<select id="tmOutlet"></select></label><label class="fld">Role<select id="tmRole"><option value="staff">Staff</option><option value="owner">Outlet owner</option><option value="hq">HQ admin</option></select></label><button class="btn p"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to team</button></form></div>
+  <div class="panel" id="custPanel" hidden style="margin-top:18px"><h2>Customers and plans</h2><p class="mut">Everyone with a Snavvo account. HQ admins can change a customer's plan; paid features check the plan automatically.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Customer</th><th>Joined</th><th>Role</th><th>Plan</th></tr></thead><tbody id="custt"></tbody></table></div></div>
+  <div class="panel" id="planPanel" style="margin-top:18px"><h2>Business plans</h2><p class="mut">Each business's plan decides which photo tools its guests get. Only HQ admins can change a plan.</p><div id="planBody" style="margin-top:12px"></div></div>
+</section>
+<section id="v-hq" class="view" hidden>
+  <div class="phead fr-only"><div><span class="kicker">Franchisor view</span><h1>Franchise HQ</h1><p>One platform, many outlets. Master print specs and products flow down to every outlet; prices, events and staff stay local, and royalty is worked out from sales.</p></div></div><div class="phead fr-off"><div><span class="kicker">Operator portal</span><h1>Settings</h1><p>Print specs, prices, customers, team logins, enquiries and privacy.</p></div></div>
+  <div class="tree fr-only"><span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Platform</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15h18"/></svg>Master print specs</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Products</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg>Every outlet</span></div>
+  <nav class="setnav fr-off" aria-label="Settings sections"><a href="#" data-jump="bunPanel">Shop bundles</a><a href="#" data-jump="prodPanel">Keepsake prices</a><a href="#" data-jump="ckPanel">Checkout and delivery</a><a href="#" data-jump="pmPanel">Pricing model</a><a href="#" data-jump="mtPanel">Machine templates</a><a href="#" data-jump="privPanel">Privacy</a><a href="#" data-jump="kioskPanel">Kiosk</a></nav>
+  <div class="kpis" id="hqstats"></div>
+  <div class="panel"><h2 style="margin-bottom:8px">Master print specs</h2><div class="scroll"><table class="stack"><thead><tr><th>Spec</th><th class="n">Print</th><th class="n">Cut</th><th class="n">Front</th><th class="n">Safe line</th><th class="n">Per A4</th></tr></thead><tbody id="spect"></tbody></table></div></div>
+  <div class="panel" style="margin-top:18px" id="prodPanel"><h2>Products and prices</h2><p class="mut"><span class="fr-only">Override a price for the selected outlet only.</span><span class="fr-off">These prices show on the Shop and Pricing pages and in every order.</span></p><div class="scroll"><table class="stack"><thead><tr><th>Product</th><th>Print spec</th><th class="n">Default</th><th><span class="fr-only">Outlet price (S$)</span><span class="fr-off">Price (S$)</span></th></tr></thead><tbody id="prodt"></tbody></table></div></div>
+  <div class="panel" style="margin-top:18px" id="bunPanel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Shop bundles</h2><p class="mut">Customers choose a bundle first in the online Shop, then fill each slot with a photo. When a bundle is full they can upgrade to the next bundle or add single extras at the bundle's per-piece price. Reaching a bigger bundle's size switches to its price. Changes show on the Shop straight away.</p>
+  <label class="tog" style="margin:10px 0 0"><input type="checkbox" id="bunCap"><span><b>Never charge more than the next bundle up</b> <span class="mut" style="font-weight:400">e.g. 8 pieces cost no more than the 9-pack</span></span></label></div><button class="btn sm" id="bunAdd" style="flex:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add bundle</button></div>
+  <div class="scroll" style="margin-top:10px"><table class="stack" id="bunTable"><thead><tr><th>Name</th><th class="n">Photos</th><th class="n">Price (S$)</th><th class="n">Per piece</th><th>Keepsakes allowed</th><th>Badge</th><th>On sale</th><th></th></tr></thead><tbody id="bunt"></tbody></table></div></div>
+  <div class="panel" style="margin-top:18px" id="ckPanel"><h2>Shop checkout</h2><p class="mut">Shop orders are paid online with Stripe and always delivered. Prices include GST; receipts show the GST part.</p><div class="form" id="ckForm" style="margin-top:10px"></div></div>
+  <div class="panel" style="margin-top:18px" id="pmPanel"><h2>Pricing model</h2><p class="mut">How event businesses pay for Pro: 24-hour and 48-hour passes, a monthly subscription, or both. Prices include GST. Only HQ admins can change these.</p><div id="pmBody" style="margin-top:10px"></div></div>
+  <div class="evsec"><span class="kicker">Event activations</span><h2>Booths and keepsake stations</h2><p class="mut">Tools for every business running Snavvo at events. The online Shop is not affected by these settings.</p></div>
+  <div class="panel" style="margin-top:18px" id="mtPanel"><h2>Machine templates</h2><p class="mut">How each keepsake is laid out in print-ready PDFs (event and Shop orders, one at a time or in a batch from Orders). Match the image size to your machine's die. A 2–3 mm gap between images makes cutting easy.</p>
+  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Template</th><th class="n">Image size (mm)</th><th class="n">Gap (mm)</th><th>Paper</th><th class="n">Per page</th><th class="n">Price (S$)</th><th></th></tr></thead><tbody id="mtt"></tbody></table></div>
+  <div id="mtCustom" style="margin-top:16px"></div></div>
+  <div class="fr-only"><h2 style="margin:26px 0 12px">Outlets</h2><div class="ocards" id="outc"></div></div>
+  <div class="g2"><div class="panel fr-only"><h2 style="margin-bottom:12px">Add an outlet</h2>
+  <form class="form" id="addo"><label class="fld">Outlet name<input id="on" required placeholder="e.g. Tampines Keepsakes"></label><label class="fld">Short code<input id="ocode" maxlength="4" placeholder="TPN"></label><label class="fld">Domain<input id="od" placeholder="tampines.yourbrand.sg"></label><label class="fld">Royalty %<input id="or" type="number" min="0" max="50" step="0.5" value="6"></label><button class="btn p"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create outlet</button></form></div>
+  <div class="panel" style="grid-column:1/-1"><h2>Event enquiries</h2><p class="mut">Quote requests from the Event activations page.</p><div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Received</th><th>Name</th><th>Company</th><th>Contact</th><th>Event</th><th class="n">Guests</th><th class="n">Hours</th><th>Notes</th></tr></thead><tbody id="enqt"></tbody></table></div></div>
+  <div class="panel" id="privPanel"><h2>Privacy and PDPA</h2><p class="mut">Guests see only their own orders. Staff see everything. Delete guest photos and mobile numbers once they are no longer needed.</p>
+  <div class="deal" id="autoDel" style="margin-top:12px"></div><div class="row" style="margin-top:12px"><label class="fld">Delete after (days)<input id="ret" type="number" min="1" max="365"></label><button class="btn" id="purge" style="flex:none;margin-top:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete older data now</button></div><p class="mut" id="purgeMsg"></p></div>
+  <div class="panel" id="kioskPanel"><h2>Kiosk mode</h2><p class="mut">Locks a tablet to the guest screen. It returns to the welcome screen after each order and needs the staff PIN to exit.</p>
+  <div class="row" style="margin-top:12px"><label class="fld">Staff PIN<input id="pin" inputmode="numeric" maxlength="6"></label><button class="btn p" id="kiosk" style="flex:none;margin-top:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Start kiosk</button></div></div></div>
+</section>
+</main></div>
+
+<style>
+#dz{position:fixed;inset:0;background:var(--bg);z-index:55;display:none;overflow:auto;scroll-padding-bottom:110px;scroll-padding-top:45vh;overscroll-behavior:contain}#dz.on{display:block;animation:rise .25s}
+.dzin{max-width:1320px;margin:0 auto;padding:18px clamp(14px,2.5vw,30px) 40px}
+.dzhead{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.dzbody{display:grid;grid-template-columns:88px minmax(0,520px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.dzbody{grid-template-columns:minmax(0,1fr)}.dzrail{order:2;display:flex!important;overflow-x:auto}.dzstage{order:1}.dzpanel{order:3}}
+.dzrail{display:grid;gap:6px;position:sticky;top:16px}.dzrail button{display:grid;place-items:center;gap:4px;padding:10px 6px;border-radius:14px;border:1px solid transparent;background:none;cursor:pointer;font-size:12px;font-weight:700;color:var(--mut);min-width:76px}
+.dzrail button:hover{background:var(--panel)}.dzrail button.on{background:var(--panel);border-color:var(--line);color:var(--brand);box-shadow:var(--sh1)}.dzrail svg.i{width:22px;height:22px}
+.dzstage{position:sticky;top:16px}.dzc{width:100%;aspect-ratio:1;border-radius:26px;overflow:hidden;background:#0B1942;touch-action:none;box-shadow:var(--sh2)}.dzc canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.tip{color:var(--mut);font-size:13px;text-align:center;margin:10px 0}
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh2);animation:rise .25s}
+.selbar .mini{display:flex;align-items:center;gap:6px;flex:1;min-width:120px;color:var(--mut)}.selbar .mini input{min-height:auto;padding:0;border:0;background:none}
+@media(max-width:980px){.dzin{padding:0 0 calc(84px + env(safe-area-inset-bottom))}
+ .dzhead{position:sticky;top:0;z-index:3;background:var(--bg);margin:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;align-items:center;flex-wrap:nowrap}.dzhead h2{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dzhead .kicker{display:none}.dzhead .fld{display:none}.dzhead .btn{min-height:40px;padding:8px 12px}
+ .dzbody{display:block}.dzstage{position:sticky!important;top:calc(60px + env(safe-area-inset-top));z-index:2;background:var(--bg);padding:8px 14px 8px;box-shadow:0 10px 14px -14px rgba(20,45,120,.4)}.dzc{width:min(100%,40vh);width:min(100%,40dvh);margin:0 auto;border-radius:20px}.tip{display:none}
+ .dzrail{position:fixed!important;top:auto!important;left:0;right:0;bottom:0;z-index:5;display:flex!important;gap:2px;overflow-x:auto;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 20px -12px rgba(20,45,120,.25)}
+ .dzrail button{flex:1 0 64px;min-width:64px;padding:6px 2px;font-size:11px}.dzrail button.on{box-shadow:none}
+ .dzpanel{margin:12px 14px;padding:16px}.selbar{flex-wrap:nowrap;padding:6px;gap:4px;margin-top:8px}.selbar .chip{display:none}.selbar .mini{min-width:0}.selbar .mini svg.i{width:16px;height:16px}.selbar .ibtn{width:34px;height:34px;flex:none}.emos{max-height:none}.fonts{max-height:none}.selbar{margin:0 0 4px}}
+.dzpanel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh1);animation:rise .25s}.dzpanel h3{margin-bottom:10px}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.sw button{aspect-ratio:1;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .15s}.sw button:hover{transform:scale(1.1)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--brand)}
+.els{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.els button{background:var(--card);border:1px solid transparent;border-radius:14px;padding:8px;cursor:pointer;transition:transform .15s}.els button:hover{transform:scale(1.08);border-color:var(--line)}.els img{width:100%;aspect-ratio:1;display:block}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.cats .btn{border-radius:99px}.cats .btn[aria-pressed=true]{background:var(--brand);color:#FFF8EF;border-color:var(--brand)}
+.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;max-height:380px;overflow:auto;padding:2px}.emos button{aspect-ratio:1;padding:8px;background:var(--card);border:1px solid transparent;border-radius:14px;cursor:pointer;transition:transform .15s}.emos img{width:100%;height:100%;display:block}.emos button:hover{transform:scale(1.15);border-color:var(--line)}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:340px;overflow:auto;padding:2px}.fonts button{background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:14px;padding:10px 6px;cursor:pointer;font-size:23px;line-height:1.2;text-align:center;transition:transform .15s}.fonts button:hover{transform:translateY(-2px)}.fonts button[aria-pressed=true]{border-color:var(--brand);background:var(--panel)}.fonts small{display:block;font:600 11px Figtree,sans-serif;color:var(--mut);margin-top:4px}
+.dzpanel .seg{margin-bottom:6px}.dzpanel .fld{margin-top:12px}
+#mzLogin{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;background:var(--bg)}#mzLogin.on{display:grid}
+.mzl-card{width:min(400px,100%);background:var(--panel);border-radius:24px;padding:30px 26px;box-shadow:0 30px 70px -30px rgba(20,45,120,.45),0 0 0 1px var(--line);display:flex;flex-direction:column;gap:12px}
+.mzl-card img{height:40px;align-self:flex-start}.mzl-card .form .btn{width:100%;justify-content:center;margin:0}.mzl-card h2{margin:6px 0 0}.mzl-card .form{display:flex;flex-direction:column;gap:12px;align-items:stretch}.mzl-card .fld input{width:100%;box-sizing:border-box}.mzl-back{text-align:center;font-size:14px;color:var(--mut,#4F6096)}
+#sideFoot .btn{width:100%}#syncMsg{display:block;color:#FFA124;margin-top:6px}
+body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{display:none!important}
+.gcol{min-width:0}.pby{text-align:center;font-size:12px;color:var(--mut);margin:14px 0 4px;letter-spacing:.02em}body.kiosk .gpby{display:none}.pby a{color:inherit}
+#custt select{padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.bunp{display:flex;flex-wrap:wrap;gap:6px;min-width:330px}.bunc{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;border:1.5px solid var(--line);font-size:13px;font-weight:700;cursor:pointer;color:var(--mut)}.bunc input{width:auto;min-height:0;margin:0;accent-color:var(--brand)}.bunc.on{border-color:var(--brand);color:var(--ink);background:light-dark(#FFF8EF,#0B1942)}.ibtn.armed{background:var(--red);color:#FFF8EF;border-color:var(--red)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}.pcard{display:grid;gap:4px;text-align:left;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font:inherit;color:var(--ink);transition:border-color .15s,transform .15s}.pcard:hover{border-color:var(--brand);transform:translateY(-2px)}
+.pcard b{font-size:15px}.pcard em{font-style:normal;font-size:24px;font-weight:800}.pcard em small{font-size:13px;font-weight:600;color:var(--mut)}.pcard span{font-size:13px;color:var(--mut)}.pcard i{font-style:normal;display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--brand2);margin-top:4px}.pcard i svg.i{width:14px;height:14px}.pcard.best{border-color:var(--brand);background:light-dark(#FFF8EF,#0B1942)}.pcard:disabled{opacity:.6}
+.pmodal{position:fixed;inset:0;z-index:90;background:rgba(11,25,66,.55);display:grid;place-items:center;padding:16px}.pmodal .in{width:min(560px,100%);background:var(--panel);border-radius:24px;padding:26px;display:grid;gap:10px;text-align:center;box-shadow:var(--sh2);animation:pop .3s both}.pmodal h2{margin:0}.pmodal .pcards{text-align:left}
+.evsec{margin:34px 0 14px;padding-top:22px;border-top:2px dashed var(--line)}.evsec h2{margin:4px 0}.evsec .mut{margin:0}
+.planrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--card);margin-bottom:8px}.planrow select{width:auto;min-width:120px;flex:none}
+.plancmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.plancmp>div{padding:12px 14px;border-radius:14px;border:1px solid var(--line)}.plancmp p{margin:8px 0 0;font-size:13px;color:var(--mut)}@media(max-width:640px){.plancmp{grid-template-columns:1fr}}
+.mtart{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;background:repeating-conic-gradient(#F1ECE8 0 25%,#FFF8EF 0 50%) 0/10px 10px}
+.mtadd{border:1px solid var(--line);border-radius:16px;padding:12px 14px}.mtadd summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.mtadd summary::-webkit-details-marker{display:none}.mtadd .form{margin-top:4px}
+.btn.locked{background:var(--card);color:var(--mut);box-shadow:none;border-color:var(--line)}.pronote{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card);margin:8px 0}.pronote svg.i{flex:none;width:16px;height:16px;margin-top:2px}
+.galbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:10px 12px;border-radius:14px;background:var(--card)}.galbar .mut{flex:1;font-size:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gi{position:relative;display:grid;gap:6px;padding:10px;border-radius:16px;border:2px solid var(--line);background:var(--panel);cursor:pointer;transition:border-color .15s,box-shadow .15s}.gi.on{border-color:var(--brand);box-shadow:0 0 0 4px rgba(20,45,120,.12)}
+.gi input{position:absolute;top:14px;left:14px;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--brand);z-index:1}.gi img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--card)}
+.gi .gc{display:grid;line-height:1.25;padding-right:42px}.gi code{font-size:12px;font-weight:700}.gi small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gi .ibtn{position:absolute;right:10px;bottom:10px;width:34px;height:34px}
+.tierb{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#F1ECE8;color:#142D78}.tierb.pro{background:#FFA124;color:#142D78}.tierb.free{background:var(--card);color:var(--mut)}
+.wheel{position:relative;width:min(100%,240px);aspect-ratio:1;margin:14px auto 10px;touch-action:none}.wheel canvas{width:100%;height:100%;border-radius:50%;cursor:crosshair;box-shadow:var(--sh2)}
+.knob{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+.bright{-webkit-appearance:none;appearance:none;height:14px;min-height:0;padding:0;border-radius:99px;background:linear-gradient(90deg,#000,#fff);border:1px solid var(--line)}
+.hexrow{display:flex;gap:10px;align-items:end;margin-top:16px}.hexsw{width:54px;height:46px;border-radius:12px;flex:none;border:1px solid var(--line);box-shadow:inset 0 0 0 3px var(--panel)}
+#hex{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.05em}
+.dzpanel .seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#pinpad{position:fixed;inset:0;background:rgba(11,25,66,.55);display:none;z-index:90;align-items:center;justify-content:center;backdrop-filter:blur(3px)}#pinpad.on{display:flex}
+#pinpad .in{background:var(--panel);border-radius:24px;padding:24px;width:min(340px,92vw);text-align:center;animation:pop .3s;box-shadow:var(--sh2)}
+</style>
+<div id="dz"></div>
+<div id="pinpad"><div class="in"><h2>Staff PIN</h2><p class="mut">Enter the PIN to leave kiosk mode.</p><input id="pinIn" type="password" inputmode="numeric" maxlength="6" style="text-align:center;font-size:28px;letter-spacing:.3em;margin:10px 0"><p class="err" id="pinMsg"></p><div class="row"><button class="btn" id="pinCancel">Cancel</button><button class="btn p" id="pinOk">Unlock</button></div></div></div>
+<button class="btn sm" id="exitPrev"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to dashboard</button>
+<button class="btn sm" id="lock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Staff</button>
+<div id="toast" role="status"></div>
+<canvas id="confetti"></canvas>
+
+<script src="/api/config.js"></script>
+<script defer src="/vendor/supabase-js@2.120.0/supabase.min.js"></script>
+<script defer src="/app.9839ddf025.js"></script>
+</body>
+</html>

@@ -73,6 +73,10 @@ wr(join(out, logoUrl), logoBuf); wr(join(out, markUrl), markBuf);
 const emoji = r('src/emoji.js'), emojiUrl = `emoji.${hash(emoji)}.js`;
 wr(join(out, emojiUrl), emoji);
 s = s.replace('%%FONTS%%', r('src/fonts.url').trim());
+// Public pages: title, description and address per page (src/pages.json), shared with the app.
+const PAGES = JSON.parse(r('src/pages.json')), ORIGIN = 'https://www.snavvo.com';
+s = s.replace('%%PAGES%%', () => JSON.stringify(PAGES));
+cpSync(join(root, 'static'), out, {recursive: true});
 s = s.replace('%%SITE%%', () => r('src/site.html')).replace('%%SITEJS%%', () => r('src/site.js'));
 s = s.replace('%%DESIGNER%%', () => r('src/designer.js').replace('%%EMOJI_URL%%', BASE + emojiUrl).replace('%%DFONTS%%', r('src/fonts-designer.url').trim()));
 s = s.replace('%%CLOUDJS%%', () => r('src/cloud.js'));
@@ -96,5 +100,24 @@ const LIBS_OLD = /<script src="\/api\/config\.js"><\/script>\s*<script src="http
 if (!LIBS_OLD.test(s)) throw new Error('Library script tags not found');
 s = s.slice(0, mi) + `<script defer src="${BASE}${appUrl}"></script>` + s.slice(me + '</script>'.length);
 s = s.replace(LIBS_OLD, `${cfgTag}\n<script defer src="${BASE}vendor/supabase-js@2.120.0/supabase.min.js"></script>\n`);
-wr(join(out, 'index.html'), s);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const ORG_LD = JSON.stringify({'@context': 'https://schema.org', '@graph': [
+  {'@type': 'Organization', '@id': ORIGIN + '/#org', name: 'Snavvo', url: ORIGIN + '/', logo: ORIGIN + '/' + logoUrl, image: ORIGIN + '/assets/og.png',
+   slogan: 'Snap it. Keep it.', description: PAGES.home.desc, areaServed: {'@type': 'Country', name: 'Singapore'},
+   parentOrganization: {'@type': 'Organization', name: 'Custominations'}},
+  {'@type': 'WebSite', '@id': ORIGIN + '/#site', url: ORIGIN + '/', name: 'Snavvo', publisher: {'@id': ORIGIN + '/#org'}, inLanguage: 'en-SG'}]}).replace(/</g, '\\u003c');
+const head = m => {const url = ORIGIN + m.path, t = esc(m.title), d = esc(m.desc), img = ORIGIN + '/assets/og.png';
+  return `<title>${t}</title>\n<meta name="description" content="${d}">\n<link rel="canonical" href="${url}">\n` + (m.noindex ? '<meta name="robots" content="noindex">\n' : '') +
+  `<meta property="og:type" content="website">\n<meta property="og:site_name" content="Snavvo">\n<meta property="og:locale" content="en_SG">\n<meta property="og:title" content="${t}">\n<meta property="og:description" content="${d}">\n<meta property="og:url" content="${url}">\n<meta property="og:image" content="${img}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Snavvo. Snap it. Keep it. Photo keepsakes made in Singapore.">\n` +
+  `<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${t}">\n<meta name="twitter:description" content="${d}">\n<meta name="twitter:image" content="${img}">\n` +
+  `<script type="application/ld+json">${ORG_LD}</script>`};
+if (!s.includes('<!--PAGEHEAD-->')) throw new Error('Page head marker missing');
+// One HTML file per public page (snavvo.com/shop is shop.html); each is the full app with its own title and description.
+for (const [k, m] of Object.entries(PAGES)) wr(join(out, k === 'home' ? 'index.html' : m.path.slice(1) + '.html'), s.replace('<!--PAGEHEAD-->', () => head(m)));
+// Branded 404, robots.txt and sitemap.
+wr(join(out, '404.html'), r('src/404.html').replace('%%FONTS%%', r('src/fonts.url').trim()).replace('%%LOGO%%', BASE + logoUrl));
+wr(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+const today = new Date().toISOString().slice(0, 10);
+wr(join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  Object.values(PAGES).filter(m => !m.noindex).map(m => `  <url><loc>${ORIGIN}${m.path}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 console.log('Built public/index.html', s.length, 'bytes;', appUrl, app.length, 'bytes;', emojiUrl, emoji.length, 'bytes');

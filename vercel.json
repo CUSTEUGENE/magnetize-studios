@@ -73,15 +73,6 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
-    },
-    {
-      "source": "/",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
     }
   ],
   "rewrites": [
@@ -94,6 +85,18 @@
     {
       "path": "/api/cleanup",
       "schedule": "30 18 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/activations",
+      "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/index",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }

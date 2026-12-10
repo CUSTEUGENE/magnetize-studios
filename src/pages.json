@@ -1,0 +1,64 @@
+{
+ "home": {
+  "path": "/",
+  "title": "Snavvo · Photo keepsakes made in Singapore",
+  "desc": "Turn your photos into magnets, keychains, badges and more, made in Singapore. Order online, or book a live keepsake station for your event."
+ },
+ "activations": {
+  "path": "/events",
+  "title": "Event activations · Snavvo",
+  "desc": "A live keepsake station for your event. Guests snap or upload a photo and leave with a magnet or keychain made on the spot. For booths, roadshows and corporate events in Singapore."
+ },
+ "story": {
+  "path": "/story",
+  "title": "Our story · Snavvo",
+  "desc": "Snavvo is the keepsake studio by Custominations, a Singapore gifts and apparel company. Snap it. Keep it."
+ },
+ "shop": {
+  "path": "/shop",
+  "title": "Shop photo keepsakes · Snavvo",
+  "desc": "Choose a bundle, add your photos and we make your magnets, keychains, badges and more. Dispatched within 3 working days in Singapore."
+ },
+ "pricing": {
+  "path": "/pricing",
+  "title": "Pricing for event operators · Snavvo",
+  "desc": "Run Snavvo keepsake stations at your own events. Start free, take a 24 or 48-hour event pass, or go Pro monthly."
+ },
+ "login": {
+  "path": "/login",
+  "title": "Login · Snavvo",
+  "desc": "Sign in to see your Snavvo orders.",
+  "noindex": true
+ },
+ "account": {
+  "path": "/account",
+  "title": "My account · Snavvo",
+  "desc": "Your Snavvo orders and receipts.",
+  "noindex": true
+ },
+ "delivery": {
+  "path": "/delivery",
+  "title": "Delivery · Snavvo",
+  "desc": "How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore."
+ },
+ "reprints": {
+  "path": "/reprints",
+  "title": "Reprints · Snavvo",
+  "desc": "If a keepsake arrives damaged, misprinted or faulty, tell us within 7 days of delivery and we reprint it at no cost to you."
+ },
+ "terms": {
+  "path": "/terms",
+  "title": "Terms of sale · Snavvo",
+  "desc": "The terms for orders placed on snavvo.com."
+ },
+ "contact": {
+  "path": "/contact",
+  "title": "Contact · Snavvo",
+  "desc": "Get in touch with the Snavvo team at Custominations, Singapore."
+ },
+ "faq": {
+  "path": "/faq",
+  "title": "Questions and answers · Snavvo",
+  "desc": "Quick answers about ordering photo keepsakes online from Snavvo."
+ }
+}

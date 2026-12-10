@@ -267,6 +267,8 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .sitem h3{margin:2px 0 0;font-size:20px}.sitem .sz{color:#4F6096;font-size:14px}.sitem .pr{font-size:22px;font-weight:800;margin:6px 0 8px}
 .sitem .sbtn{justify-content:center;margin-top:auto}
 /* bundles */
+.brandlk img{width:auto}
+.bgrid .sk{min-height:690px;border-radius:var(--r,18px);background:var(--soft,#F1ECE8)}@media(min-width:1000px){.bgrid .sk{min-height:596px}}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;align-items:stretch}
 .bcard{position:relative;background:#FFF8EF;border-radius:28px;padding:18px;box-shadow:0 0 0 1px #DEDCDE,0 24px 40px -32px rgba(20,45,120,.4);display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s}
 .bcard:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 0 0 1px #DEDCDE,0 30px 50px -30px rgba(20,45,120,.5)}
@@ -393,7 +395,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 :root[data-theme=dark] .sfoot{background:#0F225A}
 </style>
 <div id="site">
- <header class="snav"><div class="sw-in"><a class="brandlk" href="/"><img src="/assets/logo.9d852b980a.png" alt="Snavvo"></a>
+ <header class="snav"><div class="sw-in"><a class="brandlk" href="/"><img src="/assets/logo.9d852b980a.png" alt="Snavvo" width="640" height="151"></a>
   <nav class="lk" id="snavLinks"><a href="/story" data-sl="story">Our story</a><a href="/events" data-sl="act">Event activations</a><a href="/shop" data-sl="shop">Shop</a><a href="/pricing" data-sl="pricing">Pricing</a><a href="/login" data-sl="login" id="navAcct">Login</a></nav>
   <a class="sbtn teal sm cta" href="/shop">Shop now</a>
   <button class="menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="snavLinks"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></header>
@@ -574,7 +576,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
    <span class="kick">Shop</span><h1 style="font-size:clamp(40px,6.5vw,76px)">Your photo,<br><em>made to keep.</em></h1>
    <p class="lead">Pick a bundle, then add your photos one at a time and make each one yours. We print, press and pack them, then deliver them to your door anywhere in Singapore.</p>
   </div></section>
-  <section class="ssec" style="padding-top:20px"><div class="sw-in"><div id="shopResume"></div><span class="kick">Step 1</span><h2 style="margin:12px 0 20px">Pick your bundle</h2><div class="bgrid" id="bundleGrid"></div></div></section>
+  <section class="ssec" style="padding-top:20px"><div class="sw-in"><div id="shopResume"></div><span class="kick">Step 1</span><h2 style="margin:12px 0 20px">Pick your bundle</h2><div class="bgrid" id="bundleGrid"><div class="sk" aria-hidden="true"></div><div class="sk" aria-hidden="true"></div><div class="sk" aria-hidden="true"></div><div class="sk" aria-hidden="true"></div></div></div></section>
   <section class="ssec" style="padding-top:0"><div class="sw-in"><span class="kick">What goes in it</span><h2 style="margin:12px 0 8px">Mix and match keepsakes</h2><p class="mut" style="margin:0 0 20px">Choose the keepsake for each photo as you go.</p><div class="shopgrid mini" id="shopGrid"></div></div></section>
   <section class="ssec dark"><div class="sw-in">
    <span class="kick">Ordering online</span><h2>Three steps from photo to doorstep.</h2>
@@ -625,7 +627,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <section class="ssec"><div class="sw-in" id="acctBody"></div></section>
  </main>
  <footer class="sfoot"><div class="sw-in"><div>
-  <a class="brandlk" href="/" style="display:inline-flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit"><img src="/assets/logo.9d852b980a.png" alt="Snavvo"></a>
+  <a class="brandlk" href="/" style="display:inline-flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit"><img src="/assets/logo.9d852b980a.png" alt="Snavvo" width="640" height="151"></a>
   <p class="pby" style="text-align:left;margin:12px 0 4px">Powered by <a href="https://custominations.com">Custominations</a></p>
   <p style="margin:0">© 2026 Custominations Pte Ltd, Singapore</p>
   <details><summary>Privacy</summary><p>We use your photo and details only to make and hand over or deliver your keepsakes, and delete event photos 7 days after the event ends. At organised events, a copy of the keepsake photo is shared with the organiser as a record. Only you can see your own orders.</p></details></div>

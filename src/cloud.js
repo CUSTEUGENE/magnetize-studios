@@ -458,6 +458,14 @@ var CLOUD = (() => {
   }
   C.loadPlans = loadPlans;
   // HQ: shop funnel and site errors (first-party, see supabase/migrations/20261213000000_site_events.sql).
+  // Staff: store the parcel photo for a shipped Shop order. Returns the storage path (dispatch/<outlet>/<order id>/<time>.jpg).
+  C.uploadDispatch = async (o, blob) => {
+    const path = `dispatch/${o.outlet}/${o.id}/${Date.now()}.jpg`;
+    const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw new Error('UPLOAD:' + error.message);
+    return path;
+  };
+  C.photoUrl = async path => { try { await getImg(path); return C.img[path] || '' } catch (e) { return '' } };
   // Staff: email the customer their tracking details (api/ship-notify). Saves pending changes first.
   // Returns 'sent', 'off' (email not set up), 'no-email' or 'error'.
   C.shipNotify = async id => {

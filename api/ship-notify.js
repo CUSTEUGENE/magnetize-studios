@@ -1,4 +1,4 @@
-// Emails a Shop customer their courier and tracking number (Phase 4).
+// Emails a Shop customer that their order is completed and dispatched, with a private link to their dispatch photo and tracking details.
 // Called from the portal after staff save the shipping details on an order.
 // Who may call: a signed-in HQ admin, or staff of the order's outlet.
 // Needs SUPABASE_SERVICE_ROLE_KEY (server only) and RESEND_API_KEY; without Resend it answers {status:'off'}.
@@ -20,11 +20,15 @@ module.exports = async (req, res) => {
     if (!staff.some(s => s.role === 'hq' || s.outlet_id === o.outlet)) return L.send(res, 403, { error: 'Not your outlet.' });
     const d = o.data || {}, sh = d.ship || {};
     if (!d.fulfil || d.fulfil.method !== 'delivery') return L.send(res, 400, { error: 'Only Shop delivery orders are shipped.' });
-    if (!sh.courier || !sh.no) return L.send(res, 400, { error: 'Add the courier and tracking number first.' });
+    const untracked = d.fulfil.ship === 'mail';
+    if (!sh.courier || (!sh.no && !untracked)) return L.send(res, 400, { error: 'Add the courier and tracking number first.' });
+    if (!sh.photo) return L.send(res, 400, { error: 'Add the dispatch photo first.' });
+    if (!/^[a-f0-9]{32,64}$/.test(sh.token || '')) return L.send(res, 400, { error: 'This order has no tracking page yet. Save the shipping details again.' });
     if (!d.email) return L.send(res, 200, { status: 'no-email' });
     if (!e.resendKey) return L.send(res, 200, { status: 'off' });
     const cfg = await L.config(e);
-    await L.sendEmail(e, d.email, `Your Snavvo order ${o.ref} is on its way`, L.shippedHtml(o, cfg.shopRules || {}));
+    const link = `${L.origin(req)}/track?t=${sh.token}`;
+    await L.sendEmail(e, d.email, `Your Snavvo order ${o.ref} is completed and dispatched`, L.shippedHtml(o, cfg.shopRules || {}, link));
     // Re-read before writing so a change made in the meantime is kept; only the email time is added.
     const [cur] = await L.sbGet(e, `orders?id=eq.${encodeURIComponent(id)}&select=data`);
     const cd = (cur && cur.data) || d;

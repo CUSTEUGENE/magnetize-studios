@@ -65,5 +65,11 @@
   "path": "/operators",
   "title": "For vendors: plans and pricing · Snavvo",
   "desc": "Run Snavvo keepsake stations at your events. Free plan, Event Pass for 24 or 48 hours, or Pro monthly or yearly."
+ },
+ "track": {
+  "path": "/track",
+  "title": "Your dispatch details · Snavvo",
+  "desc": "Your Snavvo order has been dispatched. See the dispatch photo and tracking details.",
+  "noindex": true
  }
 }

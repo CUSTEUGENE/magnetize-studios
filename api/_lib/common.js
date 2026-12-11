@@ -141,14 +141,27 @@ ${row('Amount before GST', money(total - gst))}
 ${deliverTo(d)}`, rules);
 }
 // Sent from the portal when staff add the courier and tracking number.
-function shippedHtml(order, rules) {
+// Where a customer can follow the parcel. Ninja Van publishes a link format that takes the tracking ID.
+// SingPost has a Track Items page but no link format that fills the number in, so we link to the page and show the number to copy.
+function trackInfo(sh) {
+  sh = sh || {};
+  const custom = /^https:\/\/[^\s"'<>]+$/i.test(sh.url || '') ? sh.url : '';
+  if (custom) return { url: custom, filled: true };
+  const c = String(sh.courier || ''), no = String(sh.no || '').trim();
+  if (/ninja/i.test(c) && no) return { url: `https://www.ninjavan.co/en-sg/tracking?id=${encodeURIComponent(no)}`, filled: true };
+  if (/singpost|speedpost/i.test(c) && no) return { url: 'https://www.singpost.com/track-items', filled: false };
+  return { url: '', filled: false };
+}
+function shippedHtml(order, rules, link) {
   const d = order.data || {}, sh = d.ship || {}, f = d.fulfil || {}, n = (d.items || []).reduce((a, i) => a + (+i.qty || 0), 0);
-  const safeUrl = /^https:\/\/[^\s"'<>]+$/i.test(sh.url || '') ? sh.url : '';
-  return mailShell(`<h1 style="font-size:22px;margin:0 0 6px">Your keepsakes are on their way!</h1>
+  const untracked = !sh.no;
+  const btn = link ? `<a href="${escH(link)}" style="display:inline-block;margin-top:14px;background:${B.orange};color:${B.blue};font-weight:800;text-decoration:none;padding:12px 20px;border-radius:999px">View your tracking details</a>` : '';
+  return mailShell(`<h1 style="font-size:22px;margin:0 0 6px">Your order is completed and dispatched</h1>
 <p style="margin:0;color:${B.mut}">Order ${escH(order.ref)} · ${n} keepsake${n === 1 ? '' : 's'}${d.gift && f.name ? ` · a gift for ${escH(f.name)}` : ''}</p>
-${card(`<div style="font-size:13px;color:${B.mut}">Courier</div><div style="font-size:18px;font-weight:800">${escH(sh.courier || '')}</div>
-<div style="font-size:13px;color:${B.mut};margin-top:10px">Tracking number</div><div style="font-size:18px;font-weight:800;letter-spacing:.02em">${escH(sh.no || '')}</div>
-${safeUrl ? `<a href="${escH(safeUrl)}" style="display:inline-block;margin-top:14px;background:${B.orange};color:${B.blue};font-weight:800;text-decoration:none;padding:12px 20px;border-radius:999px">Track your parcel</a>` : ''}`)}
+${card(untracked
+    ? `<div style="font-size:13px;color:${B.mut}">Sent by</div><div style="font-size:18px;font-weight:800">${escH(sh.courier || 'Mail')}</div><div style="margin-top:10px">This parcel went by untracked mail, so there is no tracking number. The link below shows a photo of your parcel when we posted it.</div>${btn}`
+    : `<div style="font-size:13px;color:${B.mut}">Courier</div><div style="font-size:18px;font-weight:800">${escH(sh.courier || '')}</div>
+<div style="font-size:13px;color:${B.mut};margin-top:10px">Tracking number</div><div style="font-size:18px;font-weight:800;letter-spacing:.02em">${escH(sh.no || '')}</div>${btn}`)}
 ${deliverTo(d)}`, rules);
 }
 async function sendEmail(e, to, subject, html) {
@@ -158,4 +171,4 @@ async function sendEmail(e, to, subject, html) {
   return r.json();
 }
 
-module.exports = { env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, sendEmail };
+module.exports = { env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, trackInfo, sendEmail };

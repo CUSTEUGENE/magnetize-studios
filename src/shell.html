@@ -90,7 +90,7 @@ i.ds{background:var(--dS)}i.de{background:var(--dE)}rect.ds{fill:var(--dS)}rect.
 </style>
 </head>
 <body>
-<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'shop','/how-it-works':'how','/operators':'operators','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(/^(home|activations|story|shop|pricing|how|operators|login|account|delivery|reprints|terms|contact|faq)?$/.test(h))?'sitemode':'booting')})()</script>
+<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'shop','/how-it-works':'how','/operators':'operators','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq','/track':'track'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(/^(home|activations|story|shop|pricing|how|operators|login|account|delivery|reprints|terms|contact|faq|track)?$/.test(h))?'sitemode':'booting')})()</script>
 <style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}body.locked .side,body.locked .gside,body.locked #v-booth,body.locked #v-orders,body.locked #v-events,body.locked #v-hq,body.locked #v-dash,body.locked #v-users,body.locked #serve,body.locked #lock{display:none!important}body.locked:not(.guestmode) .app{visibility:hidden}</style>
 
 <style>
@@ -125,7 +125,7 @@ body.kiosk #exitPrev{display:none!important}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 </style>
 %%SITE%%
-<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'shop','/how-it-works':'how','/operators':'operators','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',pg=({activations:'act',story:'story',shop:'shop',pricing:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info'})[h]||'home';['home','act','story','shop','how','operators','login','account','info'].forEach(function(k){var e=document.getElementById('sp-'+k);if(e)e.hidden=k!==pg})})()</script>
+<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'shop','/how-it-works':'how','/operators':'operators','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq','/track':'track'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',pg=({activations:'act',story:'story',shop:'shop',pricing:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info',track:'track'})[h]||'home';['home','act','story','shop','how','operators','login','account','info','track'].forEach(function(k){var e=document.getElementById('sp-'+k);if(e)e.hidden=k!==pg})})()</script>
 <div class="app">
 <aside class="side">
   <div class="logo"><img src="%%LOGO%%" alt="Snavvo"><span class="byl2">by Custominations</span></div>
@@ -306,6 +306,7 @@ body.tvmode{overflow:hidden;cursor:none}body.tvmode>*:not(#tvb):not(#toast){disp
 .freebar{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0 4px}.freebar>div{flex:1;min-width:0}.freebar span{display:block}.freebar small{display:block;color:var(--mut);margin-top:4px}
 .fbtrack{height:10px;border-radius:999px;background:var(--v);border:1px solid var(--line);margin-top:8px;overflow:hidden}.fbtrack span{display:block;height:100%;background:var(--o);border-radius:999px;transition:width .3s}
 .freebar.ok .fbtrack span{background:var(--b)}
+.dph{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}.dph .th{width:84px;height:84px;border-radius:14px;border:1.5px dashed var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;color:var(--mut)}.dph .th img{width:100%;height:100%;object-fit:cover}.dph .th.ok{border-style:solid;border-color:var(--b)}.dph .btn{cursor:pointer}.dph small{flex:1 1 140px;color:var(--mut)}
 .shipopt{border:0;margin:14px 0 0;padding:0;display:grid;gap:8px}.shipopt legend{font-weight:800;margin-bottom:6px;padding:0}.shipopt label{display:flex;gap:10px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:48px}.shipopt label:has(input:checked){border-color:var(--b)}.shipopt input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;border-radius:50%;accent-color:var(--brand)}
 .shipopt span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;flex:1;min-width:0;line-height:1.35}
 .shipopt b{min-width:0;overflow-wrap:anywhere}.shipopt small{color:var(--mut);font-weight:700}
@@ -1192,7 +1193,7 @@ function renderStation(){const ev=curEv(),box=$('#stn');if(!box)return;if(!isSta
 setInterval(()=>{if(view==='booth')renderStation()},30000);
 function pendingPieces(){const out=[];activeOrders().sort((a,b)=>a.no-b.no).forEach(o=>pieceCodes(o).forEach(p=>{if(!o.printed[p.code])out.push({...p,o})}));return out}
 function act1(a,id){const o=S.orders.find(x=>x.id===id);if(!o)return;if(a==='open')return openDrawer(id);
- if(a==='paid')o.paid=true;if(a==='ready'){o.status='ready';toast(`#${pad(o.no)} is ready. The guest's screen has updated.`)}if(a==='collected'){o.status='collected';if(o.pay==='booth')o.paid=true;toast(`#${pad(o.no)} collected`,'heart')}save();renderAll()}
+ if(a==='paid')o.paid=true;if(a==='ready'){o.status='ready';toast(`#${pad(o.no)} is ready. The guest's screen has updated.`)}if(a==='collected'&&needDispatch(o)){toast('Shop orders are marked shipped from the order, with a dispatch photo.','x');return openDrawer(id)}if(a==='collected'){o.status='collected';if(o.pay==='booth')o.paid=true;toast(`#${pad(o.no)} collected`,'heart')}save();renderAll()}
 function drawPreview(){const c=$('#pv'),x=c.getContext('2d'),s=c.width/210;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);$('#dl').disabled=!sheet;
  if(!sheet){$('#pvmsg').textContent='Nothing waiting to print.';x.fillStyle='#4F6096';x.font='600 16px Figtree,sans-serif';x.textAlign='center';x.fillText('Sheet preview',c.width/2,c.height/2);return}
  const sp=SPECS[sheet.k],sl=slots(sheet.k),page=sheet.list.slice(0,sl.length);
@@ -1323,6 +1324,13 @@ async function ordersPdf(orders){const J=await needLib('jspdf');if(!J){toast('PD
  marks.forEach(([o,c,l])=>{o.printed[c]=l});use.forEach(o=>{if(o.status==='new')o.status='printing'});save();renderAll();
  toast(one?`${one.ref}: print-ready PDF saved.`:`Print-ready PDF saved: ${use.length} orders, ${pcs.length} keepsakes.${bad.size?` ${bad.size} left out (photos did not load).`:''}`,'printer');return true}
 const orderPdf=o=>ordersPdf([o]);
+const needDispatch=o=>!!o&&isShopOrder(o)&&!!(o.fulfil&&o.fulfil.method==='delivery')&&!(o.ship&&(o.ship.photo||o.ship.photoLocal));
+const rndHex=n=>{const a=new Uint8Array(n);(crypto||window.crypto).getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,'0')).join('')};
+// Dispatch photo: shrunk on the phone to about 1200px before it is stored, so it stays small.
+async function shrinkPhoto(file,max=1200){let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{bmp=await new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>no(new Error('bad image'));im.src=u})}
+ const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));if(!blob)throw new Error('bad image');return {blob,url:c.toDataURL('image/jpeg',.82)}}
 function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
  $('#dIn').innerHTML=`<div class="row" style="justify-content:space-between;align-items:start"><div style="flex:1"><span class="kicker">Order</span><h2 style="font-size:26px">${esc(o.ref)}</h2></div><button class="ibtn" id="dClose" aria-label="Close" style="flex:none">${I('x')}</button></div>
  <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:6px"><span class="chip st-${o.status}" style="flex:none">${stLabel(o)}</span><span class="chip" style="flex:none">${isShopOrder(o)?'Shop · delivery':'Event · pickup'}</span><span class="chip" style="flex:none">Queue #${pad(o.no)}</span><span class="chip" style="flex:none">${fmtT(o.t)}</span></div>
@@ -1330,23 +1338,34 @@ function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
  ${!o.purged?`<button class="btn p block" id="dPdf" style="margin-top:14px">${I('printer')}Print-ready PDF for this order</button><p class="mut" style="margin:6px 0 0;font-size:13px">Laid out with the gap and image size from Settings → Machine templates.</p>`:''}
  ${isShopOrder(o)?`<button class="btn block" id="dSlip" style="margin-top:10px">${I('tag')}Packing slip (no prices)</button>
  <h3 style="margin-top:18px">Shipping</h3>${(()=>{const sh=o.ship||{};return `<p class="mut" style="margin:0 0 8px">${sh.at?`Shipped on ${fmtDay(sh.at)}${sh.emailedAt?` · customer emailed ${fmtDay(sh.emailedAt)}`:''}.`:'Add the courier and tracking number when the parcel goes out. The customer sees them in My account.'}</p>
- <div class="row"><label class="fld">Courier<input id="shC" list="couriers" value="${esc(sh.courier||'')}" placeholder="e.g. SingPost"></label><label class="fld">Tracking number<input id="shN" value="${esc(sh.no||'')}" autocapitalize="characters" spellcheck="false"></label></div>
+ <div class="row"><label class="fld">Courier<input id="shC" list="couriers" value="${esc(sh.courier||'')}" placeholder="e.g. SingPost"></label><label class="fld">Tracking number${o.fulfil&&o.fulfil.ship==='mail'?' <span class="mut" style="font-weight:400">(optional, untracked mail)</span>':''}<input id="shN" value="${esc(sh.no||'')}" autocapitalize="characters" spellcheck="false"></label></div>
  <datalist id="couriers">${['SingPost','Ninja Van','J&T Express','Qxpress','Lalamove','GrabExpress','Own delivery'].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <label class="fld" style="margin-top:8px">Tracking link <span class="mut" style="font-weight:400">(optional, from the courier)</span><input id="shU" type="url" value="${esc(sh.url||'')}" placeholder="https://"></label>
+ <div class="fld" style="margin-top:12px"><span>Dispatch photo <b>(required)</b></span><div class="dph"><div class="th${sh.photo||sh.photoLocal?' ok':''}" id="shTh">${sh.photoLocal?`<img alt="Dispatch photo" src="${esc(sh.photoLocal)}">`:sh.photo?`<img alt="Dispatch photo" id="shThImg">`:I('camera')}</div><label class="btn" for="shPf">${I('camera')}${sh.photo||sh.photoLocal?'Retake photo':'Take or choose photo'}</label><input id="shPf" type="file" accept="image/*" hidden aria-label="Dispatch photo"><small>Photograph the parcel or the posting slip. The customer sees it with their tracking details.</small></div></div>
  <button class="btn p block" id="shSave" style="margin-top:10px">${I('truck')}${sh.at?'Update shipping':'Save and mark shipped'}</button>`})()}`:''}
  <h3 style="margin-top:18px">Pieces</h3><div class="pcs">${pieceCodes(o).map(p=>`<div class="pc"><img src="${p.it.img||BLANK}" alt="" style="${clipStyle(SPECS[p.it.spec])}"><code>${esc(p.code)}</code><div>${esc(p.it.pname)}</div><div class="mut">${o.printed[p.code]?'Sheet '+esc(o.printed[p.code]):'Not printed yet'}</div>${o.printed[p.code]?`<button class="btn sm" data-re="${esc(p.code)}" style="margin-top:6px">${I('rotate')}Reprint</button>`:''}</div>`).join('')}</div>
  <h3>Status</h3><div class="seg" style="margin:8px 0 12px">${['new','printing','ready','collected'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${stLabel(o,s)}</button>`).join('')}</div>${o.pay==='booth'||o.pay==='paynow'?`<button class="btn" data-pd>${I('money')}${o.paid?'Mark unpaid':'Mark paid'}</button>`:''}`;
  $('#drawer').classList.add('on');$('#dClose').onclick=()=>$('#drawer').classList.remove('on');
  const sl=$('#dSlip');if(sl)sl.onclick=()=>packingSlips([o]);
- const ss=$('#shSave');if(ss)ss.onclick=async()=>{const c=$('#shC').value.trim(),no=$('#shN').value.trim(),u=$('#shU').value.trim();
-  if(!c||!no){toast('Add the courier and the tracking number.','x');($('#shC').value.trim()?$('#shN'):$('#shC')).focus();return}
+ let shot=null;const ss=$('#shSave'),untr=!!(o.fulfil&&o.fulfil.ship==='mail'),hasPh=()=>!!(shot||(o.ship&&(o.ship.photo||o.ship.photoLocal)));
+ const gate=()=>{if(!ss)return;const need=!hasPh();ss.disabled=need;if(need){ss.innerHTML=`${I('camera')}Add the dispatch photo to continue`}else ss.innerHTML=`${I('truck')}${o.ship&&o.ship.at?'Update shipping':'Save and mark shipped'}`};
+ if(ss){gate();const th=$('#shThImg');if(th&&CLOUD&&CLOUD.on&&CLOUD.photoUrl)CLOUD.photoUrl(o.ship.photo).then(u=>{if(u&&th.isConnected)th.src=u}).catch(()=>{});
+  $('#shPf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{shot=await shrinkPhoto(f);$('#shTh').className='th ok';$('#shTh').innerHTML=`<img alt="Dispatch photo" src="${shot.url}">`;gate()}catch{shot=null;toast('That photo could not be read. Please try another.','x')}};
+  ss.onclick=async()=>{const c=$('#shC').value.trim(),no=$('#shN').value.trim(),u=$('#shU').value.trim();
+  if(!c||(!no&&!untr)){toast(untr?'Add the courier.':'Add the courier and the tracking number.','x');($('#shC').value.trim()?$('#shN'):$('#shC')).focus();return}
+  if(!hasPh()){toast('Add the dispatch photo first.','x');return}
   if(u&&!/^https:\/\/[^\s]+$/i.test(u)){toast('The tracking link should start with https://','x');$('#shU').focus();return}
-  const first=!(o.ship&&o.ship.at);o.ship=Object.assign({},o.ship,{courier:c.slice(0,40),no:no.slice(0,60),url:u.slice(0,300),at:(o.ship&&o.ship.at)||Date.now()});o.status='collected';save();renderAll();
+  const first=!(o.ship&&o.ship.at),next=Object.assign({},o.ship,{courier:c.slice(0,40),no:no.slice(0,60),url:u.slice(0,300),at:(o.ship&&o.ship.at)||Date.now()});
+  ss.disabled=true;ss.textContent='Saving the photo…';
+  try{if(shot){if(CLOUD&&CLOUD.on&&CLOUD.uploadDispatch){next.photo=await CLOUD.uploadDispatch(o,shot.blob);delete next.photoLocal}else{next.photoLocal=shot.url;delete next.photo}next.photoAt=Date.now();delete next.photoPurged;delete next.photoPurgedAt}}
+  catch(err){toast('The photo could not be uploaded. Check the connection and try again.','x');gate();return}
+  if(!next.token)next.token=rndHex(24);
+  o.ship=next;o.status='collected';save();renderAll();
   let msg=first?`${o.ref} marked shipped.`:`${o.ref}: shipping updated.`;
   if(CLOUD&&CLOUD.on&&o.email&&CLOUD.shipNotify){ss.disabled=true;ss.textContent='Emailing the customer…';const r=await CLOUD.shipNotify(o.id);
    msg+=r==='sent'?' The customer has been emailed.':r==='off'?' Email is not set up yet, so the customer sees it in My account only.':r==='no-email'?' This order has no email address; the customer sees it in My account.':' The email could not be sent; the customer still sees it in My account.'}
-  toast(msg,'truck');openDrawer(id)};
- $$('#dIn [data-s]').forEach(b=>b.onclick=()=>{o.status=b.dataset.s;save();renderAll();openDrawer(id)});
+  toast(msg,'truck');openDrawer(id)}}
+$$('#dIn [data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s==='collected'&&needDispatch(o)){toast('Add the dispatch photo and tracking details, then use Save and mark shipped.','x');const t=$('#shPf');if(t&&t.parentElement)t.parentElement.scrollIntoView({block:'center'});return}o.status=b.dataset.s;save();renderAll();openDrawer(id)});
  const pd=$('#dIn [data-pd]');if(pd)pd.onclick=()=>{o.paid=!o.paid;save();renderAll();openDrawer(id)};
  const dp=$('#dPdf');if(dp)dp.onclick=async()=>{dp.disabled=true;try{await ordersPdf([o])}finally{if(dp.isConnected)dp.disabled=false}openDrawer(id)};
  $$('#dIn [data-re]').forEach(b=>b.onclick=()=>{delete o.printed[b.dataset.re];if(o.status!=='new')o.status='new';save();renderAll();openDrawer(id);toast(b.dataset.re+' is back in the print queue.','printer')})}
@@ -1677,7 +1696,7 @@ function renderAll(){renderCtx();setTimeout(checkPlanExpiry,0);setTimeout(labelS
 function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=location.hash.slice(1);if(h==='pricing')h='shop';if(h in SITE_PATH){history.replaceState(history.state,'',SITE_PATH[h]+location.search);h=''}if(!h)h=pathPage()||'';_lastR=location.href;if(!h&&/^\/admin\/?$/.test(location.pathname))h='staff';if(CLOUD.authFlow){CLOUD.showLogin('setpw');return}CLOUD.hideLogin();
  if(h.startsWith('tv-')){hideSite();startTV(h.slice(3));return}stopTV();
  if(h.startsWith('kiosk-')){hideSite();startKiosk(h.slice(6));return}if(isPubKiosk()){document.body.classList.remove('kiosk','kioskpub','guestmode');keepAwake(false)}
- const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info'};if(h in SITE){showSite(SITE[h],h);return}
+ const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info',track:'track'};if(h in SITE){showSite(SITE[h],h);return}
  if(/^(paid|unpaid)-[a-z0-9]{4,32}$/.test(h)){const k=h.indexOf('-');ACCT_FOCUS={mode:h.slice(0,k),id:h.slice(k+1)};showSite('account');return}
  if(h==='plan-ok'||h==='plan-cancel'){history.replaceState(null,'','/admin#staff');if(h==='plan-ok')planReturn();else setTimeout(()=>toast('Payment cancelled. Your plan has not changed.','x'),300);h='staff'}
  if(h.startsWith('order-')){location.replace('#shop');return}if(h==='order'||h.startsWith('bundle-')){CLOUD.hideLogin();hideSite();startOnline(h.startsWith('bundle-')?h.slice(7):'');return}

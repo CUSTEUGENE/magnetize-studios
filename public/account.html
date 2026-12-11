@@ -108,7 +108,7 @@ i.ds{background:var(--dS)}i.de{background:var(--dE)}rect.ds{fill:var(--dS)}rect.
 </style>
 </head>
 <body>
-<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'shop','/how-it-works':'how','/operators':'operators','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(/^(home|activations|story|shop|pricing|how|operators|login|account|delivery|reprints|terms|contact|faq)?$/.test(h))?'sitemode':'booting')})()</script>
+<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'shop','/how-it-works':'how','/operators':'operators','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq','/track':'track'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',admin=/^\/admin\/?$/.test(location.pathname);document.body.classList.add('locked');document.body.classList.add(!admin&&(/^(home|activations|story|shop|pricing|how|operators|login|account|delivery|reprints|terms|contact|faq|track)?$/.test(h))?'sitemode':'booting')})()</script>
 <style>body.booting .app,body.booting .stagebg{visibility:hidden}body.booting{background:var(--bg)}body.locked .side,body.locked .gside,body.locked #v-booth,body.locked #v-orders,body.locked #v-events,body.locked #v-hq,body.locked #v-dash,body.locked #v-users,body.locked #serve,body.locked #lock{display:none!important}body.locked:not(.guestmode) .app{visibility:hidden}</style>
 
 <style>
@@ -287,6 +287,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .resume{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:20px;background:#F1ECE8;color:#142D78;margin-bottom:24px}.resume span{display:inline-flex;align-items:center;gap:8px}.resume svg{width:20px;height:20px}
 .shopgrid.mini{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.shopgrid.mini .sitem h3{font-size:16px}
 /* receipts */
+.trackwrap{max-width:560px;margin:0 auto;display:grid;gap:16px}.trackwrap h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.15}.trkcard{background:#FFF8EF;border:1px solid var(--line,#E7DECF);border-radius:20px;padding:18px 20px;display:grid;gap:6px}.trkcard .k{font-size:13px;color:#4F6096}.trkcard .v{font-size:19px;font-weight:800;overflow-wrap:anywhere}.trkno{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.trkphoto{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line,#E7DECF);background:#fff}.trkphoto img{display:block;width:100%;height:auto}.trkphoto figcaption{padding:10px 14px;font-size:13px;color:#4F6096}.trkacts{display:flex;gap:10px;flex-wrap:wrap}
 .oship{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:14px}.oship .i{flex:none;margin-top:2px}.oship a{color:inherit;font-weight:700}
 .oacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.oacts .linkbtn{display:inline-flex;gap:5px;align-items:center;font-size:13px}.oacts .linkbtn svg{width:14px;height:14px}.orow.focus{box-shadow:inset 0 0 0 2px #142D78}
 .afocus{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:#F1ECE8;color:#142D78;margin:0 0 14px}.afocus>svg{width:20px;height:20px;flex:none;color:#142D78}.afocus span{flex:1;min-width:200px}.afocus.ok{background:#F1ECE8}.afocus.ok>svg{color:#142D78}.afocus.warn{background:#FFEBD1}
@@ -696,6 +697,10 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <section class="ssec"><div class="sw-in infopg" id="infoBody"></div></section>
  </main></template>
 
+ <template data-sp="track"><main class="spage" id="sp-track" hidden>
+  <section class="ssec"><div class="sw-in"><div class="trackwrap" id="trkBody" aria-live="polite"><p class="mut">Loading your tracking details…</p></div></div></section>
+ </main></template>
+
  <main class="spage" id="sp-account">
   <section class="ssec"><div class="sw-in" id="acctBody"></div></section>
  </main>
@@ -707,7 +712,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <nav class="links" aria-label="Footer"><a href="/shop">Shop</a><a href="/events">Events</a><a href="/how-it-works">How it works</a><a href="/story">Our story</a><a href="/operators">For vendors</a><a href="/login" data-acct-link>Login</a></nav><div class="links help" id="footHelp"></div><div id="footContact" class="fcontact"></div></div></footer>
 </div>
 
-<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'shop','/how-it-works':'how','/operators':'operators','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',pg=({activations:'act',story:'story',shop:'shop',pricing:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info'})[h]||'home';['home','act','story','shop','how','operators','login','account','info'].forEach(function(k){var e=document.getElementById('sp-'+k);if(e)e.hidden=k!==pg})})()</script>
+<script>(function(){var P={'/':'home','/index':'home','/events':'activations','/activations':'activations','/story':'story','/shop':'shop','/pricing':'shop','/how-it-works':'how','/operators':'operators','/login':'login','/account':'account','/delivery':'delivery','/reprints':'reprints','/terms':'terms','/contact':'contact','/faq':'faq','/track':'track'},h=location.hash.slice(1)||P[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')]||'',pg=({activations:'act',story:'story',shop:'shop',pricing:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info',track:'track'})[h]||'home';['home','act','story','shop','how','operators','login','account','info','track'].forEach(function(k){var e=document.getElementById('sp-'+k);if(e)e.hidden=k!==pg})})()</script>
 <div class="app">
 <aside class="side">
   <div class="logo"><img src="/assets/logo.9d852b980a.png" alt="Snavvo"><span class="byl2">by Custominations</span></div>
@@ -888,6 +893,7 @@ body.tvmode{overflow:hidden;cursor:none}body.tvmode>*:not(#tvb):not(#toast){disp
 .freebar{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0 4px}.freebar>div{flex:1;min-width:0}.freebar span{display:block}.freebar small{display:block;color:var(--mut);margin-top:4px}
 .fbtrack{height:10px;border-radius:999px;background:var(--v);border:1px solid var(--line);margin-top:8px;overflow:hidden}.fbtrack span{display:block;height:100%;background:var(--o);border-radius:999px;transition:width .3s}
 .freebar.ok .fbtrack span{background:var(--b)}
+.dph{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}.dph .th{width:84px;height:84px;border-radius:14px;border:1.5px dashed var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;color:var(--mut)}.dph .th img{width:100%;height:100%;object-fit:cover}.dph .th.ok{border-style:solid;border-color:var(--b)}.dph .btn{cursor:pointer}.dph small{flex:1 1 140px;color:var(--mut)}
 .shipopt{border:0;margin:14px 0 0;padding:0;display:grid;gap:8px}.shipopt legend{font-weight:800;margin-bottom:6px;padding:0}.shipopt label{display:flex;gap:10px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:48px}.shipopt label:has(input:checked){border-color:var(--b)}.shipopt input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;border-radius:50%;accent-color:var(--brand)}
 .shipopt span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;flex:1;min-width:0;line-height:1.35}
 .shipopt b{min-width:0;overflow-wrap:anywhere}.shipopt small{color:var(--mut);font-weight:700}
@@ -1134,6 +1140,6 @@ body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{disp
 
 <script src="/api/config.js"></script>
 <script defer src="/vendor/supabase-js@2.120.0/supabase.min.js"></script>
-<script defer src="/app.6d154e9f09.js"></script>
+<script defer src="/app.5080826e16.js"></script>
 </body>
 </html>

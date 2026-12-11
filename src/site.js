@@ -24,7 +24,7 @@ const ART={
 const PRODUCT_PHOTOS={};
 function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const ph=el.dataset.photo&&PRODUCT_PHOTOS[el.dataset.photo];
  if(ph){el.classList.add('photo-slot');el.innerHTML=`<img src="${esc(ph)}" alt="" loading="lazy">`}else{const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0)}el.dataset.done=1})}
-const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info'];
+const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info','track'];
 // Title, description and address for search engines and link previews come from src/pages.json (also used by the build).
 function pageMeta(k,title){const m=SPM[k]||SPM.home,url=SITE_ORIGIN+m.path;document.title=title||m.title;
  const set=(sel,attr,v)=>{const e=document.head.querySelector(sel);if(e)e.setAttribute(attr,v)};
@@ -37,8 +37,24 @@ function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}docume
  if(pg==='login'&&CLOUD.user){navTo('account');return}
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
- if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
+ if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='track')renderTrack();if(pg==='info')renderInfo(sub);renderFootContact();
  track('page_view',{page:pg==='info'?sub:pg});renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
+// Private dispatch page (/track?t=<token>): the parcel photo, courier and tracking number for one order.
+async function renderTrack(){const B=$('#trkBody'),t=new URLSearchParams(location.search).get('t')||'';
+ const bad=()=>{B.innerHTML=`<h1>We could not find that page</h1><p class="mut">The link may be incomplete. Open the link in your dispatch email again, or sign in to see your orders.</p><div class="trkacts"><a class="sbtn teal" href="/account">My orders</a></div>`};
+ if(!/^[a-f0-9]{32,64}$/.test(t)){bad();return}
+ B.innerHTML='<p class="mut">Loading your tracking details…</p>';
+ try{const r=await fetch('/api/track?t='+t,{cache:'no-store'});if(!r.ok){bad();return}const j=await r.json(),day=j.shippedAt?new Date(j.shippedAt).toLocaleDateString('en-SG',{day:'numeric',month:'long',year:'numeric'}):'';
+  B.innerHTML=`<div><span class="kick">Order ${esc(j.ref)}</span><h1>Your order is completed and dispatched</h1><p class="mut" style="margin:6px 0 0">${j.keepsakes} keepsake${j.keepsakes===1?'':'s'}${day?` · sent on ${day}`:''}${j.gift?' · a gift':''}</p></div>
+  <div class="trkcard"><span class="k">${j.untracked?'Sent by':'Courier'}</span><span class="v">${esc(j.courier||'Mail')}</span>
+   ${j.untracked?`<p class="mut" style="margin:6px 0 0">This parcel went by untracked mail, so there is no tracking number. The photo below shows it when we posted it.</p>`
+    :`<span class="k" style="margin-top:8px">Tracking number</span><div class="trkno"><span class="v" id="trkNo">${esc(j.no)}</span><button type="button" class="sbtn line sm" id="trkCopy">Copy</button></div>
+     ${j.url?`<div class="trkacts" style="margin-top:10px"><a class="sbtn teal" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">Track with ${esc(j.courier||'the courier')}</a></div>${j.filled?'':'<p class="mut" style="margin:6px 0 0;font-size:13px">Paste the tracking number on the courier\'s page to see where your parcel is.</p>'}`:'<p class="mut" style="margin:6px 0 0;font-size:13px">Enter this number on your courier\'s website to follow your parcel.</p>'}`}
+  </div>
+  ${j.photo?`<figure class="trkphoto"><img src="${esc(j.photo)}" alt="Photo of your parcel when we dispatched it"><figcaption>Photo taken when your order was dispatched.</figcaption></figure>`:j.photoPurged?'<p class="mut">The dispatch photo is removed 90 days after shipping. Your tracking details above stay here.</p>':''}
+  <p class="mut" style="font-size:13px">Questions about your order? See <a href="/contact">Contact</a>.</p>`;
+  const cp=$('#trkCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(j.no);cp.textContent='Copied'}catch{const n=$('#trkNo');if(n){const rg=document.createRange();rg.selectNodeContents(n);const se=getSelection();se.removeAllRanges();se.addRange(rg)}cp.textContent='Select and copy'}setTimeout(()=>{cp.textContent='Copy'},2000)}
+ }catch{B.innerHTML=`<h1>We could not load this page</h1><p class="mut">Please check your connection and try again.</p><div class="trkacts"><button class="sbtn teal" onclick="renderTrack()">Try again</button></div>`}}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
 $('#enqForm').onsubmit=e=>{e.preventDefault();const c=$('#qContact').value.trim(),isMail=/@/.test(c),err=(m,f)=>{$('#qErr').textContent=m;if(f)$(f).focus()};
@@ -64,7 +80,7 @@ function updCart(){const n=cartPcs(),c=$('#cartCnt'),a=$('#navCart');if(c){c.hid
 function updSticky(pg){const t=$('#mbarTxt'),go=$('#mbarGo'),R=shopR(),bs=liveBundles();if(!t)return;const each=bs.length?Math.min(...bs.map(b=>b.price/b.size)):0;
  t.textContent=[each?`From ${money(Math.round(each*100)/100)}`:'',+R.freeOver?`Free delivery from ${money(R.freeOver)}`:''].filter(Boolean).join(' · ');
  pg=pg||curPage();const sel=(pg==='shop'||pg==='')&&typeof shopPick==='function'?shopPick():null;if(go)go.href=pg==='shop'&&sel?'/#bundle-'+sel.id:'/shop';
- const bar=$('#mbar');if(bar)bar.hidden=['login','account'].includes(pg)}
+ const bar=$('#mbar');if(bar)bar.hidden=['login','account','track'].includes(pg)}
 // Star rating, reviews and events done: only real numbers entered in Settings → Checkout rules are shown.
 function renderProof(){const P=(shopR().proof)||{},r=+P.rating,n=+P.reviews,ev=+P.events;
  $$('[data-proof]').forEach(el=>{const parts=[];if(r>0&&n>0)parts.push(`<span><span class="stars" aria-hidden="true">${I('star').repeat(Math.round(r))}</span>${r.toFixed(1)} from ${n} review${n>1?'s':''}</span>`);if(ev>0)parts.push(`<span>${I('heart')}${ev} event${ev>1?'s':''} done</span>`);el.innerHTML=parts.join('');el.hidden=!parts.length})}
@@ -196,7 +212,7 @@ async function renderAccount(){const box=$('#acctBody');
  if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
  try{let os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
   const draw=()=>{L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath,shop=o.data&&d.fulfil&&d.fulfil.method==='delivery';
-   return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?(d.gift?' · Gift for '+esc((d.fulfil||{}).name||''):' · Delivery'):''}</small>${shop&&d.ship&&d.ship.no?`<div class="oship">${I('truck')}<span>Shipped with <b>${esc(d.ship.courier||'')}</b> · ${esc(d.ship.no)}${/^https:\/\//i.test(d.ship.url||'')?` · <a href="${esc(d.ship.url)}" target="_blank" rel="noopener">Track parcel</a>`:''}</span></div>`:''}
+   return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?(d.gift?' · Gift for '+esc((d.fulfil||{}).name||''):' · Delivery'):''}</small>${shop&&d.ship&&(d.ship.no||d.ship.token)?`<div class="oship">${I('truck')}<span>Shipped with <b>${esc(d.ship.courier||'')}</b>${d.ship.no?' · '+esc(d.ship.no):' · untracked mail'}${/^https:\/\//i.test(d.ship.url||'')?` · <a href="${esc(d.ship.url)}" target="_blank" rel="noopener">Track parcel</a>`:''}${/^[a-f0-9]{32,64}$/.test(d.ship.token||'')?` · <a href="/track?t=${esc(d.ship.token)}">Dispatch photo</a>`:''}</span></div>`:''}
     ${shop?`<div class="oacts"><button class="linkbtn" data-rc="${esc(o.id)}">${I('tag')}${d.paid?'Receipt':'Order summary'}</button>${!d.paid&&o.status==='new'?`<button class="sbtn teal sm" data-pn="${esc(o.id)}">Pay now</button>`:''}${d.paid&&(d.items||[]).some(i=>i.imgPath)?`<button class="linkbtn" data-ro="${esc(o.id)}">${I('repeat')}Order again</button>`:''}</div>`:''}</div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
    :`<div class="empty"><p style="margin:0 0 12px"><b>No orders yet.</b></p><a class="sbtn teal" href="/shop">Make your first keepsake</a></div>`;
    $$('#olist [data-ph]').forEach(img=>CLOUD.customer.photo(img.dataset.ph).then(u=>{if(u)img.src=u}).catch(()=>{}));

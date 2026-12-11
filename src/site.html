@@ -143,6 +143,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .resume{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:20px;background:#F1ECE8;color:#142D78;margin-bottom:24px}.resume span{display:inline-flex;align-items:center;gap:8px}.resume svg{width:20px;height:20px}
 .shopgrid.mini{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.shopgrid.mini .sitem h3{font-size:16px}
 /* receipts */
+.trackwrap{max-width:560px;margin:0 auto;display:grid;gap:16px}.trackwrap h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.15}.trkcard{background:#FFF8EF;border:1px solid var(--line,#E7DECF);border-radius:20px;padding:18px 20px;display:grid;gap:6px}.trkcard .k{font-size:13px;color:#4F6096}.trkcard .v{font-size:19px;font-weight:800;overflow-wrap:anywhere}.trkno{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.trkphoto{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line,#E7DECF);background:#fff}.trkphoto img{display:block;width:100%;height:auto}.trkphoto figcaption{padding:10px 14px;font-size:13px;color:#4F6096}.trkacts{display:flex;gap:10px;flex-wrap:wrap}
 .oship{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:14px}.oship .i{flex:none;margin-top:2px}.oship a{color:inherit;font-weight:700}
 .oacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.oacts .linkbtn{display:inline-flex;gap:5px;align-items:center;font-size:13px}.oacts .linkbtn svg{width:14px;height:14px}.orow.focus{box-shadow:inset 0 0 0 2px #142D78}
 .afocus{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:#F1ECE8;color:#142D78;margin:0 0 14px}.afocus>svg{width:20px;height:20px;flex:none;color:#142D78}.afocus span{flex:1;min-width:200px}.afocus.ok{background:#F1ECE8}.afocus.ok>svg{color:#142D78}.afocus.warn{background:#FFEBD1}
@@ -550,6 +551,10 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 
  <main class="spage" id="sp-info" hidden>
   <section class="ssec"><div class="sw-in infopg" id="infoBody"></div></section>
+ </main>
+
+ <main class="spage" id="sp-track" hidden>
+  <section class="ssec"><div class="sw-in"><div class="trackwrap" id="trkBody" aria-live="polite"><p class="mut">Loading your tracking details…</p></div></div></section>
  </main>
 
  <main class="spage" id="sp-account" hidden>

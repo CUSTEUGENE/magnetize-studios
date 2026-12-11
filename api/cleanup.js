@@ -1,11 +1,12 @@
 // Event photo clean-up. Deletes the photos (and mobile number) of event orders
 // 7 days after the event ends (walk-in orders: 7 days after the order).
-// Online Shop orders are never touched here.
+// Online Shop order photos are never touched here; only the dispatch (parcel) photo is removed, 90 days after shipping.
 //
 // Runs every night from Vercel Cron (Authorization: Bearer CRON_SECRET), or on demand
 // by a signed-in HQ admin from Settings ("Run clean-up now").
 // Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Vercel (server only).
 const KEEP_DAYS = 7;
+const DISPATCH_DAYS = 90;
 const DAY = 864e5;
 
 function expiry(order, events) {
@@ -73,7 +74,23 @@ module.exports = async (req, res) => {
       const up = await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(o.id)}`, { method: 'PATCH', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data }) });
       if (up.ok) ids.push(o.id);
     }
-    return send(200, { checked: rows.length, purged: ids.length, ids });
+    // Dispatch photos of shipped Shop orders: removed 90 days after shipping. The tracking details stay.
+    const dispatched = [];
+    const dr = await fetch(`${url}/rest/v1/orders?select=id,outlet,data&data->ship->>photo=not.is.null&data->ship->>photoPurged=is.null&order=created_at.asc&limit=500`, { headers: H });
+    if (dr.ok) {
+      for (const o of (await dr.json()).slice(0, 300)) {
+        const sh = (o.data || {}).ship || {};
+        if (!sh.photo || !String(sh.photo).startsWith(`dispatch/${o.outlet}/${o.id}/`)) continue;
+        if ((sh.at || 0) + DISPATCH_DAYS * DAY > now) continue;
+        const del = await fetch(`${url}/storage/v1/object/photos`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: [sh.photo] }) });
+        if (!del.ok) continue; // try again next night
+        const cur = await (await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(o.id)}&select=data`, { headers: H })).json();
+        const cd = (cur && cur[0] && cur[0].data) || o.data;
+        const up = await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(o.id)}`, { method: 'PATCH', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data: { ...cd, ship: { ...(cd.ship || {}), photoPurged: true, photoPurgedAt: now } } }) });
+        if (up.ok) dispatched.push(o.id);
+      }
+    }
+    return send(200, { checked: rows.length, purged: ids.length, ids, dispatchPhotosRemoved: dispatched.length });
   } catch (e) {
     return send(500, { error: 'Clean-up failed. It will try again tonight.' });
   }

@@ -2305,7 +2305,7 @@ const LOGO=document.querySelector('.side .logo img').src;
 // PDF and ZIP libraries load the first time someone prints or downloads (served from snavvo.com, exact versions).
 // Public pages have real addresses (snavvo.com/shop). Old #links and printed QR codes keep working:
 // a page name in the hash (snavvo.com/#shop) is moved into the address. App states (#order, #kiosk-…, #tv-…) stay in the hash.
-const SPM={"home":{"path":"/","title":"Snavvo · Photo keepsakes made in Singapore","desc":"Turn your photos into magnets, keychains, badges and more, made in Singapore. Order online, or book a live keepsake station for your event."},"activations":{"path":"/events","title":"Event packages · Snavvo","desc":"A live photo keepsake station for your event in Singapore. Essential from S$688, Signature from S$1,288, Premium from S$2,188, or a free pop-up where guests pay. Check your date."},"story":{"path":"/story","title":"Our story · Snavvo","desc":"Snavvo is the keepsake studio by Custominations, a Singapore gifts and apparel company. Snap it. Keep it."},"shop":{"path":"/shop","title":"Shop photo keepsakes · Snavvo","desc":"Photo keepsakes from S$4.50 each: magnets, badges, mirrors, bottle openers and keychains, made in Singapore. Free delivery from S$40."},"how":{"path":"/how-it-works","title":"How it works · Snavvo","desc":"Order photo keepsakes online and we deliver in Singapore, or make one on the spot at an event. Here is how both work."},"login":{"path":"/login","title":"Login · Snavvo","desc":"Sign in to see your Snavvo orders.","noindex":true},"account":{"path":"/account","title":"My account · Snavvo","desc":"Your Snavvo orders and receipts.","noindex":true},"delivery":{"path":"/delivery","title":"Delivery · Snavvo","desc":"How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore."},"reprints":{"path":"/reprints","title":"Reprints · Snavvo","desc":"If a keepsake arrives damaged, misprinted or faulty, tell us within 7 days of delivery and we reprint it at no cost to you."},"terms":{"path":"/terms","title":"Terms of sale · Snavvo","desc":"The terms for orders placed on snavvo.com."},"contact":{"path":"/contact","title":"Contact · Snavvo","desc":"Get in touch with the Snavvo team at Custominations, Singapore."},"faq":{"path":"/faq","title":"Questions and answers · Snavvo","desc":"Quick answers about ordering photo keepsakes online from Snavvo."},"operators":{"path":"/operators","title":"For vendors: plans and pricing · Snavvo","desc":"Run Snavvo keepsake stations at your events. Free plan, Event Pass for 24 or 48 hours, or Pro monthly or yearly."}},SITE_ORIGIN='https://www.snavvo.com';
+const SPM={"home":{"path":"/","title":"Snavvo · Photo keepsakes made in Singapore","desc":"Turn your photos into magnets, keychains, badges and more, made in Singapore. Order online, or book a live keepsake station for your event."},"activations":{"path":"/events","title":"Event packages · Snavvo","desc":"A live photo keepsake station for your event in Singapore. Essential from S$688, Signature from S$1,288, Premium from S$2,188, or a free pop-up where guests pay. Check your date."},"story":{"path":"/story","title":"Our story · Snavvo","desc":"Snavvo is the keepsake studio by Custominations, a Singapore gifts and apparel company. Snap it. Keep it."},"shop":{"path":"/shop","title":"Shop photo keepsakes · Snavvo","desc":"Photo keepsakes from S$4.50 each: magnets, badges, mirrors, bottle openers and keychains, made in Singapore. Free delivery from S$40."},"how":{"path":"/how-it-works","title":"How it works · Snavvo","desc":"Order photo keepsakes online and we deliver in Singapore, or make one on the spot at an event. Here is how both work."},"login":{"path":"/login","title":"Login · Snavvo","desc":"Sign in to see your Snavvo orders.","noindex":true},"account":{"path":"/account","title":"My account · Snavvo","desc":"Your Snavvo orders and receipts.","noindex":true},"delivery":{"path":"/delivery","title":"Delivery · Snavvo","desc":"How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore."},"reprints":{"path":"/reprints","title":"Reprints · Snavvo","desc":"If a keepsake arrives damaged, misprinted or faulty, tell us within 7 days of delivery and we reprint it at no cost to you."},"terms":{"path":"/terms","title":"Terms of sale · Snavvo","desc":"The terms for orders placed on snavvo.com."},"contact":{"path":"/contact","title":"Contact · Snavvo","desc":"Get in touch with the Snavvo team at Custominations, Singapore."},"faq":{"path":"/faq","title":"Questions and answers · Snavvo","desc":"Quick answers about ordering photo keepsakes online from Snavvo."},"operators":{"path":"/operators","title":"For vendors: plans and pricing · Snavvo","desc":"Run Snavvo keepsake stations at your events. Free plan, Event Pass for 24 or 48 hours, or Pro monthly or yearly."},"track":{"path":"/track","title":"Your dispatch details · Snavvo","desc":"Your Snavvo order has been dispatched. See the dispatch photo and tracking details.","noindex":true}},SITE_ORIGIN='https://www.snavvo.com';
 const SITE_PATH=Object.fromEntries(Object.entries(SPM).map(([k,v])=>[k,v.path]));
 const PATH_SITE=Object.assign(Object.fromEntries(Object.entries(SITE_PATH).map(([k,v])=>[v,k])),{'/activations':'activations','/index':'home','/pricing':'shop'});
 const pathPage=()=>PATH_SITE[location.pathname.replace(/\.html$/,'').replace(/(.)\/+$/,'$1')];
@@ -2714,7 +2714,7 @@ const ART={
 const PRODUCT_PHOTOS={};
 function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const ph=el.dataset.photo&&PRODUCT_PHOTOS[el.dataset.photo];
  if(ph){el.classList.add('photo-slot');el.innerHTML=`<img src="${esc(ph)}" alt="" loading="lazy">`}else{const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0)}el.dataset.done=1})}
-const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info'];
+const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info','track'];
 // Title, description and address for search engines and link previews come from src/pages.json (also used by the build).
 function pageMeta(k,title){const m=SPM[k]||SPM.home,url=SITE_ORIGIN+m.path;document.title=title||m.title;
  const set=(sel,attr,v)=>{const e=document.head.querySelector(sel);if(e)e.setAttribute(attr,v)};
@@ -2727,8 +2727,24 @@ function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}docume
  if(pg==='login'&&CLOUD.user){navTo('account');return}
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
- if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='info')renderInfo(sub);renderFootContact();
+ if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='track')renderTrack();if(pg==='info')renderInfo(sub);renderFootContact();
  track('page_view',{page:pg==='info'?sub:pg});renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
+// Private dispatch page (/track?t=<token>): the parcel photo, courier and tracking number for one order.
+async function renderTrack(){const B=$('#trkBody'),t=new URLSearchParams(location.search).get('t')||'';
+ const bad=()=>{B.innerHTML=`<h1>We could not find that page</h1><p class="mut">The link may be incomplete. Open the link in your dispatch email again, or sign in to see your orders.</p><div class="trkacts"><a class="sbtn teal" href="/account">My orders</a></div>`};
+ if(!/^[a-f0-9]{32,64}$/.test(t)){bad();return}
+ B.innerHTML='<p class="mut">Loading your tracking details…</p>';
+ try{const r=await fetch('/api/track?t='+t,{cache:'no-store'});if(!r.ok){bad();return}const j=await r.json(),day=j.shippedAt?new Date(j.shippedAt).toLocaleDateString('en-SG',{day:'numeric',month:'long',year:'numeric'}):'';
+  B.innerHTML=`<div><span class="kick">Order ${esc(j.ref)}</span><h1>Your order is completed and dispatched</h1><p class="mut" style="margin:6px 0 0">${j.keepsakes} keepsake${j.keepsakes===1?'':'s'}${day?` · sent on ${day}`:''}${j.gift?' · a gift':''}</p></div>
+  <div class="trkcard"><span class="k">${j.untracked?'Sent by':'Courier'}</span><span class="v">${esc(j.courier||'Mail')}</span>
+   ${j.untracked?`<p class="mut" style="margin:6px 0 0">This parcel went by untracked mail, so there is no tracking number. The photo below shows it when we posted it.</p>`
+    :`<span class="k" style="margin-top:8px">Tracking number</span><div class="trkno"><span class="v" id="trkNo">${esc(j.no)}</span><button type="button" class="sbtn line sm" id="trkCopy">Copy</button></div>
+     ${j.url?`<div class="trkacts" style="margin-top:10px"><a class="sbtn teal" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">Track with ${esc(j.courier||'the courier')}</a></div>${j.filled?'':'<p class="mut" style="margin:6px 0 0;font-size:13px">Paste the tracking number on the courier\'s page to see where your parcel is.</p>'}`:'<p class="mut" style="margin:6px 0 0;font-size:13px">Enter this number on your courier\'s website to follow your parcel.</p>'}`}
+  </div>
+  ${j.photo?`<figure class="trkphoto"><img src="${esc(j.photo)}" alt="Photo of your parcel when we dispatched it"><figcaption>Photo taken when your order was dispatched.</figcaption></figure>`:j.photoPurged?'<p class="mut">The dispatch photo is removed 90 days after shipping. Your tracking details above stay here.</p>':''}
+  <p class="mut" style="font-size:13px">Questions about your order? See <a href="/contact">Contact</a>.</p>`;
+  const cp=$('#trkCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(j.no);cp.textContent='Copied'}catch{const n=$('#trkNo');if(n){const rg=document.createRange();rg.selectNodeContents(n);const se=getSelection();se.removeAllRanges();se.addRange(rg)}cp.textContent='Select and copy'}setTimeout(()=>{cp.textContent='Copy'},2000)}
+ }catch{B.innerHTML=`<h1>We could not load this page</h1><p class="mut">Please check your connection and try again.</p><div class="trkacts"><button class="sbtn teal" onclick="renderTrack()">Try again</button></div>`}}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
 $('#enqForm').onsubmit=e=>{e.preventDefault();const c=$('#qContact').value.trim(),isMail=/@/.test(c),err=(m,f)=>{$('#qErr').textContent=m;if(f)$(f).focus()};
@@ -2754,7 +2770,7 @@ function updCart(){const n=cartPcs(),c=$('#cartCnt'),a=$('#navCart');if(c){c.hid
 function updSticky(pg){const t=$('#mbarTxt'),go=$('#mbarGo'),R=shopR(),bs=liveBundles();if(!t)return;const each=bs.length?Math.min(...bs.map(b=>b.price/b.size)):0;
  t.textContent=[each?`From ${money(Math.round(each*100)/100)}`:'',+R.freeOver?`Free delivery from ${money(R.freeOver)}`:''].filter(Boolean).join(' · ');
  pg=pg||curPage();const sel=(pg==='shop'||pg==='')&&typeof shopPick==='function'?shopPick():null;if(go)go.href=pg==='shop'&&sel?'/#bundle-'+sel.id:'/shop';
- const bar=$('#mbar');if(bar)bar.hidden=['login','account'].includes(pg)}
+ const bar=$('#mbar');if(bar)bar.hidden=['login','account','track'].includes(pg)}
 // Star rating, reviews and events done: only real numbers entered in Settings → Checkout rules are shown.
 function renderProof(){const P=(shopR().proof)||{},r=+P.rating,n=+P.reviews,ev=+P.events;
  $$('[data-proof]').forEach(el=>{const parts=[];if(r>0&&n>0)parts.push(`<span><span class="stars" aria-hidden="true">${I('star').repeat(Math.round(r))}</span>${r.toFixed(1)} from ${n} review${n>1?'s':''}</span>`);if(ev>0)parts.push(`<span>${I('heart')}${ev} event${ev>1?'s':''} done</span>`);el.innerHTML=parts.join('');el.hidden=!parts.length})}
@@ -2886,7 +2902,7 @@ async function renderAccount(){const box=$('#acctBody');
  if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
  try{let os=await CLOUD.customer.orders();const L=$('#olist');if(!L)return;
   const draw=()=>{L.innerHTML=os.length?os.map(o=>{const d=o.data||{},[lab,cls]=OST(o),n=(d.items||[]).reduce((a,i)=>a+(+i.qty||0),0),path=((d.items||[])[0]||{}).imgPath,shop=o.data&&d.fulfil&&d.fulfil.method==='delivery';
-   return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?(d.gift?' · Gift for '+esc((d.fulfil||{}).name||''):' · Delivery'):''}</small>${shop&&d.ship&&d.ship.no?`<div class="oship">${I('truck')}<span>Shipped with <b>${esc(d.ship.courier||'')}</b> · ${esc(d.ship.no)}${/^https:\/\//i.test(d.ship.url||'')?` · <a href="${esc(d.ship.url)}" target="_blank" rel="noopener">Track parcel</a>`:''}</span></div>`:''}
+   return `<div class="orow${ACCT_FOCUS&&ACCT_FOCUS.id===o.id?' focus':''}"><div class="th">${path?`<img alt="" data-ph="${esc(path)}">`:''}</div><div><b>${esc(o.ref)}</b><small>${new Date(o.created_at).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})} · ${d.bundle?esc(d.bundle.name)+' · ':''}${n} keepsake${n===1?'':'s'}${d.total?` · ${money(d.total)}`:''}${shop?(d.gift?' · Gift for '+esc((d.fulfil||{}).name||''):' · Delivery'):''}</small>${shop&&d.ship&&(d.ship.no||d.ship.token)?`<div class="oship">${I('truck')}<span>Shipped with <b>${esc(d.ship.courier||'')}</b>${d.ship.no?' · '+esc(d.ship.no):' · untracked mail'}${/^https:\/\//i.test(d.ship.url||'')?` · <a href="${esc(d.ship.url)}" target="_blank" rel="noopener">Track parcel</a>`:''}${/^[a-f0-9]{32,64}$/.test(d.ship.token||'')?` · <a href="/track?t=${esc(d.ship.token)}">Dispatch photo</a>`:''}</span></div>`:''}
     ${shop?`<div class="oacts"><button class="linkbtn" data-rc="${esc(o.id)}">${I('tag')}${d.paid?'Receipt':'Order summary'}</button>${!d.paid&&o.status==='new'?`<button class="sbtn teal sm" data-pn="${esc(o.id)}">Pay now</button>`:''}${d.paid&&(d.items||[]).some(i=>i.imgPath)?`<button class="linkbtn" data-ro="${esc(o.id)}">${I('repeat')}Order again</button>`:''}</div>`:''}</div><span class="ost ${cls}">${esc(lab)}</span></div>`}).join('')
    :`<div class="empty"><p style="margin:0 0 12px"><b>No orders yet.</b></p><a class="sbtn teal" href="/shop">Make your first keepsake</a></div>`;
    $$('#olist [data-ph]').forEach(img=>CLOUD.customer.photo(img.dataset.ph).then(u=>{if(u)img.src=u}).catch(()=>{}));
@@ -3418,7 +3434,7 @@ function renderStation(){const ev=curEv(),box=$('#stn');if(!box)return;if(!isSta
 setInterval(()=>{if(view==='booth')renderStation()},30000);
 function pendingPieces(){const out=[];activeOrders().sort((a,b)=>a.no-b.no).forEach(o=>pieceCodes(o).forEach(p=>{if(!o.printed[p.code])out.push({...p,o})}));return out}
 function act1(a,id){const o=S.orders.find(x=>x.id===id);if(!o)return;if(a==='open')return openDrawer(id);
- if(a==='paid')o.paid=true;if(a==='ready'){o.status='ready';toast(`#${pad(o.no)} is ready. The guest's screen has updated.`)}if(a==='collected'){o.status='collected';if(o.pay==='booth')o.paid=true;toast(`#${pad(o.no)} collected`,'heart')}save();renderAll()}
+ if(a==='paid')o.paid=true;if(a==='ready'){o.status='ready';toast(`#${pad(o.no)} is ready. The guest's screen has updated.`)}if(a==='collected'&&needDispatch(o)){toast('Shop orders are marked shipped from the order, with a dispatch photo.','x');return openDrawer(id)}if(a==='collected'){o.status='collected';if(o.pay==='booth')o.paid=true;toast(`#${pad(o.no)} collected`,'heart')}save();renderAll()}
 function drawPreview(){const c=$('#pv'),x=c.getContext('2d'),s=c.width/210;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);$('#dl').disabled=!sheet;
  if(!sheet){$('#pvmsg').textContent='Nothing waiting to print.';x.fillStyle='#4F6096';x.font='600 16px Figtree,sans-serif';x.textAlign='center';x.fillText('Sheet preview',c.width/2,c.height/2);return}
  const sp=SPECS[sheet.k],sl=slots(sheet.k),page=sheet.list.slice(0,sl.length);
@@ -3549,6 +3565,13 @@ async function ordersPdf(orders){const J=await needLib('jspdf');if(!J){toast('PD
  marks.forEach(([o,c,l])=>{o.printed[c]=l});use.forEach(o=>{if(o.status==='new')o.status='printing'});save();renderAll();
  toast(one?`${one.ref}: print-ready PDF saved.`:`Print-ready PDF saved: ${use.length} orders, ${pcs.length} keepsakes.${bad.size?` ${bad.size} left out (photos did not load).`:''}`,'printer');return true}
 const orderPdf=o=>ordersPdf([o]);
+const needDispatch=o=>!!o&&isShopOrder(o)&&!!(o.fulfil&&o.fulfil.method==='delivery')&&!(o.ship&&(o.ship.photo||o.ship.photoLocal));
+const rndHex=n=>{const a=new Uint8Array(n);(crypto||window.crypto).getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,'0')).join('')};
+// Dispatch photo: shrunk on the phone to about 1200px before it is stored, so it stays small.
+async function shrinkPhoto(file,max=1200){let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{bmp=await new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>no(new Error('bad image'));im.src=u})}
+ const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));if(!blob)throw new Error('bad image');return {blob,url:c.toDataURL('image/jpeg',.82)}}
 function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
  $('#dIn').innerHTML=`<div class="row" style="justify-content:space-between;align-items:start"><div style="flex:1"><span class="kicker">Order</span><h2 style="font-size:26px">${esc(o.ref)}</h2></div><button class="ibtn" id="dClose" aria-label="Close" style="flex:none">${I('x')}</button></div>
  <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:6px"><span class="chip st-${o.status}" style="flex:none">${stLabel(o)}</span><span class="chip" style="flex:none">${isShopOrder(o)?'Shop · delivery':'Event · pickup'}</span><span class="chip" style="flex:none">Queue #${pad(o.no)}</span><span class="chip" style="flex:none">${fmtT(o.t)}</span></div>
@@ -3556,23 +3579,34 @@ function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
  ${!o.purged?`<button class="btn p block" id="dPdf" style="margin-top:14px">${I('printer')}Print-ready PDF for this order</button><p class="mut" style="margin:6px 0 0;font-size:13px">Laid out with the gap and image size from Settings → Machine templates.</p>`:''}
  ${isShopOrder(o)?`<button class="btn block" id="dSlip" style="margin-top:10px">${I('tag')}Packing slip (no prices)</button>
  <h3 style="margin-top:18px">Shipping</h3>${(()=>{const sh=o.ship||{};return `<p class="mut" style="margin:0 0 8px">${sh.at?`Shipped on ${fmtDay(sh.at)}${sh.emailedAt?` · customer emailed ${fmtDay(sh.emailedAt)}`:''}.`:'Add the courier and tracking number when the parcel goes out. The customer sees them in My account.'}</p>
- <div class="row"><label class="fld">Courier<input id="shC" list="couriers" value="${esc(sh.courier||'')}" placeholder="e.g. SingPost"></label><label class="fld">Tracking number<input id="shN" value="${esc(sh.no||'')}" autocapitalize="characters" spellcheck="false"></label></div>
+ <div class="row"><label class="fld">Courier<input id="shC" list="couriers" value="${esc(sh.courier||'')}" placeholder="e.g. SingPost"></label><label class="fld">Tracking number${o.fulfil&&o.fulfil.ship==='mail'?' <span class="mut" style="font-weight:400">(optional, untracked mail)</span>':''}<input id="shN" value="${esc(sh.no||'')}" autocapitalize="characters" spellcheck="false"></label></div>
  <datalist id="couriers">${['SingPost','Ninja Van','J&T Express','Qxpress','Lalamove','GrabExpress','Own delivery'].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <label class="fld" style="margin-top:8px">Tracking link <span class="mut" style="font-weight:400">(optional, from the courier)</span><input id="shU" type="url" value="${esc(sh.url||'')}" placeholder="https://"></label>
+ <div class="fld" style="margin-top:12px"><span>Dispatch photo <b>(required)</b></span><div class="dph"><div class="th${sh.photo||sh.photoLocal?' ok':''}" id="shTh">${sh.photoLocal?`<img alt="Dispatch photo" src="${esc(sh.photoLocal)}">`:sh.photo?`<img alt="Dispatch photo" id="shThImg">`:I('camera')}</div><label class="btn" for="shPf">${I('camera')}${sh.photo||sh.photoLocal?'Retake photo':'Take or choose photo'}</label><input id="shPf" type="file" accept="image/*" hidden aria-label="Dispatch photo"><small>Photograph the parcel or the posting slip. The customer sees it with their tracking details.</small></div></div>
  <button class="btn p block" id="shSave" style="margin-top:10px">${I('truck')}${sh.at?'Update shipping':'Save and mark shipped'}</button>`})()}`:''}
  <h3 style="margin-top:18px">Pieces</h3><div class="pcs">${pieceCodes(o).map(p=>`<div class="pc"><img src="${p.it.img||BLANK}" alt="" style="${clipStyle(SPECS[p.it.spec])}"><code>${esc(p.code)}</code><div>${esc(p.it.pname)}</div><div class="mut">${o.printed[p.code]?'Sheet '+esc(o.printed[p.code]):'Not printed yet'}</div>${o.printed[p.code]?`<button class="btn sm" data-re="${esc(p.code)}" style="margin-top:6px">${I('rotate')}Reprint</button>`:''}</div>`).join('')}</div>
  <h3>Status</h3><div class="seg" style="margin:8px 0 12px">${['new','printing','ready','collected'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${stLabel(o,s)}</button>`).join('')}</div>${o.pay==='booth'||o.pay==='paynow'?`<button class="btn" data-pd>${I('money')}${o.paid?'Mark unpaid':'Mark paid'}</button>`:''}`;
  $('#drawer').classList.add('on');$('#dClose').onclick=()=>$('#drawer').classList.remove('on');
  const sl=$('#dSlip');if(sl)sl.onclick=()=>packingSlips([o]);
- const ss=$('#shSave');if(ss)ss.onclick=async()=>{const c=$('#shC').value.trim(),no=$('#shN').value.trim(),u=$('#shU').value.trim();
-  if(!c||!no){toast('Add the courier and the tracking number.','x');($('#shC').value.trim()?$('#shN'):$('#shC')).focus();return}
+ let shot=null;const ss=$('#shSave'),untr=!!(o.fulfil&&o.fulfil.ship==='mail'),hasPh=()=>!!(shot||(o.ship&&(o.ship.photo||o.ship.photoLocal)));
+ const gate=()=>{if(!ss)return;const need=!hasPh();ss.disabled=need;if(need){ss.innerHTML=`${I('camera')}Add the dispatch photo to continue`}else ss.innerHTML=`${I('truck')}${o.ship&&o.ship.at?'Update shipping':'Save and mark shipped'}`};
+ if(ss){gate();const th=$('#shThImg');if(th&&CLOUD&&CLOUD.on&&CLOUD.photoUrl)CLOUD.photoUrl(o.ship.photo).then(u=>{if(u&&th.isConnected)th.src=u}).catch(()=>{});
+  $('#shPf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{shot=await shrinkPhoto(f);$('#shTh').className='th ok';$('#shTh').innerHTML=`<img alt="Dispatch photo" src="${shot.url}">`;gate()}catch{shot=null;toast('That photo could not be read. Please try another.','x')}};
+  ss.onclick=async()=>{const c=$('#shC').value.trim(),no=$('#shN').value.trim(),u=$('#shU').value.trim();
+  if(!c||(!no&&!untr)){toast(untr?'Add the courier.':'Add the courier and the tracking number.','x');($('#shC').value.trim()?$('#shN'):$('#shC')).focus();return}
+  if(!hasPh()){toast('Add the dispatch photo first.','x');return}
   if(u&&!/^https:\/\/[^\s]+$/i.test(u)){toast('The tracking link should start with https://','x');$('#shU').focus();return}
-  const first=!(o.ship&&o.ship.at);o.ship=Object.assign({},o.ship,{courier:c.slice(0,40),no:no.slice(0,60),url:u.slice(0,300),at:(o.ship&&o.ship.at)||Date.now()});o.status='collected';save();renderAll();
+  const first=!(o.ship&&o.ship.at),next=Object.assign({},o.ship,{courier:c.slice(0,40),no:no.slice(0,60),url:u.slice(0,300),at:(o.ship&&o.ship.at)||Date.now()});
+  ss.disabled=true;ss.textContent='Saving the photo…';
+  try{if(shot){if(CLOUD&&CLOUD.on&&CLOUD.uploadDispatch){next.photo=await CLOUD.uploadDispatch(o,shot.blob);delete next.photoLocal}else{next.photoLocal=shot.url;delete next.photo}next.photoAt=Date.now();delete next.photoPurged;delete next.photoPurgedAt}}
+  catch(err){toast('The photo could not be uploaded. Check the connection and try again.','x');gate();return}
+  if(!next.token)next.token=rndHex(24);
+  o.ship=next;o.status='collected';save();renderAll();
   let msg=first?`${o.ref} marked shipped.`:`${o.ref}: shipping updated.`;
   if(CLOUD&&CLOUD.on&&o.email&&CLOUD.shipNotify){ss.disabled=true;ss.textContent='Emailing the customer…';const r=await CLOUD.shipNotify(o.id);
    msg+=r==='sent'?' The customer has been emailed.':r==='off'?' Email is not set up yet, so the customer sees it in My account only.':r==='no-email'?' This order has no email address; the customer sees it in My account.':' The email could not be sent; the customer still sees it in My account.'}
-  toast(msg,'truck');openDrawer(id)};
- $$('#dIn [data-s]').forEach(b=>b.onclick=()=>{o.status=b.dataset.s;save();renderAll();openDrawer(id)});
+  toast(msg,'truck');openDrawer(id)}}
+$$('#dIn [data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s==='collected'&&needDispatch(o)){toast('Add the dispatch photo and tracking details, then use Save and mark shipped.','x');const t=$('#shPf');if(t&&t.parentElement)t.parentElement.scrollIntoView({block:'center'});return}o.status=b.dataset.s;save();renderAll();openDrawer(id)});
  const pd=$('#dIn [data-pd]');if(pd)pd.onclick=()=>{o.paid=!o.paid;save();renderAll();openDrawer(id)};
  const dp=$('#dPdf');if(dp)dp.onclick=async()=>{dp.disabled=true;try{await ordersPdf([o])}finally{if(dp.isConnected)dp.disabled=false}openDrawer(id)};
  $$('#dIn [data-re]').forEach(b=>b.onclick=()=>{delete o.printed[b.dataset.re];if(o.status!=='new')o.status='new';save();renderAll();openDrawer(id);toast(b.dataset.re+' is back in the print queue.','printer')})}
@@ -3903,7 +3937,7 @@ function renderAll(){renderCtx();setTimeout(checkPlanExpiry,0);setTimeout(labelS
 function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=location.hash.slice(1);if(h==='pricing')h='shop';if(h in SITE_PATH){history.replaceState(history.state,'',SITE_PATH[h]+location.search);h=''}if(!h)h=pathPage()||'';_lastR=location.href;if(!h&&/^\/admin\/?$/.test(location.pathname))h='staff';if(CLOUD.authFlow){CLOUD.showLogin('setpw');return}CLOUD.hideLogin();
  if(h.startsWith('tv-')){hideSite();startTV(h.slice(3));return}stopTV();
  if(h.startsWith('kiosk-')){hideSite();startKiosk(h.slice(6));return}if(isPubKiosk()){document.body.classList.remove('kiosk','kioskpub','guestmode');keepAwake(false)}
- const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info'};if(h in SITE){showSite(SITE[h],h);return}
+ const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info',track:'track'};if(h in SITE){showSite(SITE[h],h);return}
  if(/^(paid|unpaid)-[a-z0-9]{4,32}$/.test(h)){const k=h.indexOf('-');ACCT_FOCUS={mode:h.slice(0,k),id:h.slice(k+1)};showSite('account');return}
  if(h==='plan-ok'||h==='plan-cancel'){history.replaceState(null,'','/admin#staff');if(h==='plan-ok')planReturn();else setTimeout(()=>toast('Payment cancelled. Your plan has not changed.','x'),300);h='staff'}
  if(h.startsWith('order-')){location.replace('#shop');return}if(h==='order'||h.startsWith('bundle-')){CLOUD.hideLogin();hideSite();startOnline(h.startsWith('bundle-')?h.slice(7):'');return}
@@ -4384,6 +4418,14 @@ var CLOUD = (() => {
   }
   C.loadPlans = loadPlans;
   // HQ: shop funnel and site errors (first-party, see supabase/migrations/20261213000000_site_events.sql).
+  // Staff: store the parcel photo for a shipped Shop order. Returns the storage path (dispatch/<outlet>/<order id>/<time>.jpg).
+  C.uploadDispatch = async (o, blob) => {
+    const path = `dispatch/${o.outlet}/${o.id}/${Date.now()}.jpg`;
+    const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw new Error('UPLOAD:' + error.message);
+    return path;
+  };
+  C.photoUrl = async path => { try { await getImg(path); return C.img[path] || '' } catch (e) { return '' } };
   // Staff: email the customer their tracking details (api/ship-notify). Saves pending changes first.
   // Returns 'sent', 'off' (email not set up), 'no-email' or 'error'.
   C.shipNotify = async id => {

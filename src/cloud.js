@@ -74,14 +74,28 @@ var CLOUD = (() => {
   C.cleanStart();
 
   // ---------- config: public part (outlets, events, prices) and staff-only part
-  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff'];
-  const sig = { pub: null, priv: null, hq: null };
+  // Private fields: kept out of the public settings. Each outlet's go to its own outlet_private row (that outlet's staff + HQ only).
+  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff', 'pin'];
+  const sig = { pub: null, priv: null, hq: null, op: {} };
   function split() {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate }, hq: { coupons: S.coupons || [], costs: S.costs || {}, crmOptOut: S.crmOptOut || [] } };
+    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, opriv: outletPriv(evPrivate, outPrivate), hq: { coupons: S.coupons || [], costs: S.costs || {}, crmOptOut: S.crmOptOut || [] } };
   }
+  // { <outlet id>: { out: {...}, ev: { <event id>: {...} } } } for every outlet, from the split-off private fields.
+  function outletPriv(evPrivate, outPrivate) {
+    const rows = {};
+    S.outlets.forEach(o => { rows[o.id] = { out: { ...(outPrivate[o.id] || {}) }, ev: {} } });
+    S.events.forEach(e => { if (e.outlet && rows[e.outlet] && evPrivate[e.id]) rows[e.outlet].ev[e.id] = evPrivate[e.id] });
+    return rows;
+  }
+  function applyOutletPriv(id, d) {
+    if (!d) return;
+    const o = S.outlets.find(x => x.id === id); if (o) Object.assign(o, d.out || {});
+    S.events.forEach(e => { if (e.outlet === id && d.ev && d.ev[e.id]) Object.assign(e, d.ev[e.id]) });
+  }
+  const myOutlets = () => C.me && C.me.role === 'hq' ? S.outlets.map(o => o.id) : (C.me && C.me.outlet_id ? [C.me.outlet_id] : []);
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
     const keep = (arr, keys) => Object.fromEntries(arr.map(x => [x.id, Object.fromEntries(keys.filter(k => x[k] !== undefined).map(k => [k, x[k]]))]));
@@ -107,12 +121,7 @@ var CLOUD = (() => {
     if (Array.isArray(p.crmOptOut)) S.crmOptOut = p.crmOptOut;
   }
   const isHqMe = () => !!(C.me && C.me.role === 'hq');
-  function applyPriv(p) {
-    if (!p) return;
-    if (p.pin) S.pin = p.pin;
-    S.events.forEach(e => Object.assign(e, (p.evPrivate || {})[e.id] || {}));
-    S.outlets.forEach(o => Object.assign(o, (p.outPrivate || {})[o.id] || {}));
-  }
+
 
   // ---------- orders: photos go to Storage, everything else to the orders table
   const snap = new Map(), sheetIds = new Set();
@@ -210,9 +219,13 @@ var CLOUD = (() => {
     if (pushing) { again = true; return }
     pushing = true; clearTimeout(retry);
     try {
-      const { pub, priv, hq } = split(), ps = JSON.stringify(pub), qs = JSON.stringify(priv), hs = JSON.stringify(hq);
+      const { pub, opriv, hq } = split(), ps = JSON.stringify(pub), hs = JSON.stringify(hq);
       if (ps !== sig.pub) { const { error } = await sb.from('app_config').upsert({ id: 'main', data: pub }); if (error) throw error; sig.pub = ps }
-      if (qs !== sig.priv) { const { error } = await sb.from('app_private').upsert({ id: 'main', data: priv }); if (error) throw error; sig.priv = qs }
+      for (const id of myOutlets()) {
+        const row = opriv[id]; if (!row || !(id in sig.op)) continue;   // only rows we have loaded, so we never overwrite blindly
+        const s = JSON.stringify(row); if (s === sig.op[id]) continue;
+        const { error } = await sb.from('outlet_private').upsert({ outlet_id: id, data: row, updated_at: new Date().toISOString() }); if (error) throw error; sig.op[id] = s;
+      }
       if (isHqMe() && sig.hq !== null && hs !== sig.hq) { const { error } = await sb.from('hq_private').upsert({ id: 'main', data: hq, updated_at: new Date().toISOString() }); if (error) throw error; sig.hq = hs }
       const ids = new Set(), ups = [];
       for (const o of S.orders) {
@@ -253,11 +266,17 @@ var CLOUD = (() => {
   }
   async function loadStaff() {
     const [pv, od, sh, eq, hp] = await Promise.all([
-      sb.from('app_private').select('data').eq('id', 'main').maybeSingle(),
+      sb.from('outlet_private').select('outlet_id,data'),
       fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'),
       isHqMe() ? sb.from('hq_private').select('data').eq('id', 'main').maybeSingle() : Promise.resolve({ data: null }),
     ]);
-    if (pv.data && pv.data.data) { applyPriv(pv.data.data); sig.priv = JSON.stringify(pv.data.data) }
+    // Each outlet row we may see (RLS: our own outlet; HQ: all). An outlet with no row yet can be created by saving.
+    if (!pv.error) {
+      const got = new Map((pv.data || []).map(r => [r.outlet_id, r.data]));
+      got.forEach((d, id) => applyOutletPriv(id, d));
+      const rows = split().opriv;
+      myOutlets().forEach(id => { sig.op[id] = got.has(id) ? JSON.stringify(rows[id]) : '' });
+    }
     // HQ: hq_private loaded (or empty). sig.hq stays null if it could not be read, so we never overwrite it blindly.
     if (isHqMe()) { if (hp && !hp.error) { applyHq(hp.data && hp.data.data); sig.hq = JSON.stringify(split().hq) } }
     S.orders = od.map(fromRow); snap.clear(); S.orders.forEach(o => snap.set(o.id, rsig(o)));
@@ -277,9 +296,10 @@ var CLOUD = (() => {
       if (s === sig.pub) return; sig.pub = s; applyPub(p.new.data); refresh();
     });
     if (C.me) {
-      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'app_private' }, p => {
-        if (!p.new || !p.new.data) return; const s = JSON.stringify(p.new.data);
-        if (s === sig.priv) return; sig.priv = s; applyPriv(p.new.data); refresh();
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'outlet_private' }, p => {
+        if (!p.new || !p.new.data || !p.new.outlet_id) return; const id = p.new.outlet_id;
+        applyOutletPriv(id, p.new.data); const s = JSON.stringify(split().opriv[id]);
+        if (s === sig.op[id]) return; sig.op[id] = s; refresh();
       });
       if (isHqMe()) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'hq_private' }, p => {
         if (!p.new || !p.new.data) return; applyHq(p.new.data); const s = JSON.stringify(split().hq);

@@ -2452,6 +2452,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'S$'+(+n).toFixed(2);const pad=(n,l=3)=>String(n).padStart(l,'0');
 const outlet=()=>S.outlets.find(o=>o.id===S.cur)||S.outlets[0];
+// The kiosk PIN belongs to the outlet (each vendor sets its own); S.pin is the fallback for a device that is not signed in.
+const curPin=()=>{const o=outlet();return (o&&o.pin)||S.pin||'1234'};
 const evOf=id=>S.events.find(e=>e.id===id);
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
 function ensureWalkins(){S.outlets.forEach(o=>{if(!S.events.find(e=>e.outlet===o.id&&e.walkin))S.events.unshift({id:'w-'+o.id,outlet:o.id,code:'W',type:'bazaar',walkin:true,name:'Walk-in shop',date:'',start:'',end:'',venue:'',details:'Used automatically whenever no event is running.',mode:'booth',claim:'',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null,products:null})});
@@ -4129,13 +4131,13 @@ function renderHQ(){renderBundles();renderCheckoutRules();renderRewardsAdmin();r
   <button class="btn sm block" data-go="${esc(x.id)}">${I('store')}Open this outlet</button></div>`}).join('');
  $$('[data-go]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.go;if(!S.ev[S.cur])S.ev[S.cur]='auto';save();resetGuest();renderAll();toast('Switched to '+outlet().name,'store')});
  $('#enqt').innerHTML=(S.enquiries||[]).length?S.enquiries.slice().reverse().map(q=>`<tr><td>${fmtT(q.t)}</td><td><b>${esc(q.name)}</b></td><td>${esc(q.company||'—')}</td><td>${esc([q.email,q.mobile].filter(Boolean).join(' · '))}</td><td>${esc(q.type)}${q.date?' · '+esc(q.date):''}</td><td class="n">${q.guests||'—'}</td><td class="n">${q.hours||'—'}</td><td>${esc(q.msg||'')}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty">${I('cal')}<span>No enquiries yet.</span></div></td></tr>`;
- $('#pin').value=S.pin;$('#ret').value=S.retention||30;const old=oldOrders();$('#purgeMsg').textContent=old.length?`${old.length} order${old.length>1?'s are':' is'} older than ${S.retention} days. Download any proof packs first.`:'Nothing older than '+(S.retention||30)+' days.'}
+ $('#pin').value=curPin();$('#ret').value=S.retention||30;const old=oldOrders();$('#purgeMsg').textContent=old.length?`${old.length} order${old.length>1?'s are':' is'} older than ${S.retention} days. Download any proof packs first.`:'Nothing older than '+(S.retention||30)+' days.'}
 const oldOrders=()=>S.orders.filter(o=>!o.purged&&Date.now()-o.t>(S.retention||30)*864e5);
 $('#addo').onsubmit=e=>{e.preventDefault();const n=$('#on').value.trim();if(!n)return;const code=($('#ocode').value.trim()||n.replace(/[^A-Za-z]/g,'').slice(0,3)).toUpperCase();
  S.outlets.push({id:'o'+Date.now().toString(36),code,name:n,domain:$('#od').value.trim(),royalty:+$('#or').value||0,staff:1,prices:{}});ensureWalkins();save();e.target.reset();renderAll();toast('Outlet created with all master specs and products.','store')};
 $('#ret').onchange=e=>{S.retention=Math.max(1,+e.target.value||30);save();renderHQ()};
 $('#purge').onclick=()=>{const old=oldOrders();if(!old.length){toast('Nothing to delete.','check');return}old.forEach(o=>{o.items.forEach(i=>i.img=null);o.phone='';o.purged=true});save();renderAll();toast(`Deleted photos and mobiles from ${old.length} order${old.length>1?'s':''}.`,'trash')};
-$('#pin').onchange=e=>{if(/^\d{4,6}$/.test(e.target.value)){S.pin=e.target.value;save();toast('PIN updated.','lock')}else toast('PIN must be 4 to 6 digits.','x')};
+$('#pin').onchange=e=>{if(/^\d{4,6}$/.test(e.target.value)){const o=outlet();if(o)o.pin=e.target.value;S.pin=e.target.value;save();toast('PIN updated for this outlet.','lock')}else toast('PIN must be 4 to 6 digits.','x')};
 $('#kiosk').onclick=()=>{document.body.classList.add('kiosk','guestmode');g.staff=false;resetGuest();go('guest')};
 function guestMode(preview){document.body.classList.add('guestmode');document.body.classList.toggle('preview',!!preview);resetGuest();go('guest')}
 $('#prevBtn').onclick=()=>{g.staff=false;guestMode(true)};$('#exitPrev').onclick=()=>{document.body.classList.remove('guestmode','preview');g.staff=false;resetGuest();renderAll()};
@@ -4143,7 +4145,7 @@ function staffCapture(){g.staff=true;guestMode(true);step('item')}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 $('#lock').onclick=()=>{$('#pinIn').value='';$('#pinMsg').textContent='';$('#pinpad').classList.add('on');$('#pinIn').focus()};
 $('#pinCancel').onclick=()=>$('#pinpad').classList.remove('on');
-$('#pinOk').onclick=()=>{if($('#pinIn').value===S.pin){document.body.classList.remove('kiosk','guestmode');$('#pinpad').classList.remove('on')}else $('#pinMsg').textContent='Wrong PIN.'};
+$('#pinOk').onclick=()=>{if($('#pinIn').value===curPin()){document.body.classList.remove('kiosk','guestmode');$('#pinpad').classList.remove('on')}else $('#pinMsg').textContent='Wrong PIN.'};
 $('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
 
 // Stacked (mobile) tables show each cell's column name. Fill it in from the header wherever a cell has none.
@@ -4249,14 +4251,28 @@ var CLOUD = (() => {
   C.cleanStart();
 
   // ---------- config: public part (outlets, events, prices) and staff-only part
-  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff'];
-  const sig = { pub: null, priv: null, hq: null };
+  // Private fields: kept out of the public settings. Each outlet's go to its own outlet_private row (that outlet's staff + HQ only).
+  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff', 'pin'];
+  const sig = { pub: null, priv: null, hq: null, op: {} };
   function split() {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate }, hq: { coupons: S.coupons || [], costs: S.costs || {}, crmOptOut: S.crmOptOut || [] } };
+    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, opriv: outletPriv(evPrivate, outPrivate), hq: { coupons: S.coupons || [], costs: S.costs || {}, crmOptOut: S.crmOptOut || [] } };
   }
+  // { <outlet id>: { out: {...}, ev: { <event id>: {...} } } } for every outlet, from the split-off private fields.
+  function outletPriv(evPrivate, outPrivate) {
+    const rows = {};
+    S.outlets.forEach(o => { rows[o.id] = { out: { ...(outPrivate[o.id] || {}) }, ev: {} } });
+    S.events.forEach(e => { if (e.outlet && rows[e.outlet] && evPrivate[e.id]) rows[e.outlet].ev[e.id] = evPrivate[e.id] });
+    return rows;
+  }
+  function applyOutletPriv(id, d) {
+    if (!d) return;
+    const o = S.outlets.find(x => x.id === id); if (o) Object.assign(o, d.out || {});
+    S.events.forEach(e => { if (e.outlet === id && d.ev && d.ev[e.id]) Object.assign(e, d.ev[e.id]) });
+  }
+  const myOutlets = () => C.me && C.me.role === 'hq' ? S.outlets.map(o => o.id) : (C.me && C.me.outlet_id ? [C.me.outlet_id] : []);
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
     const keep = (arr, keys) => Object.fromEntries(arr.map(x => [x.id, Object.fromEntries(keys.filter(k => x[k] !== undefined).map(k => [k, x[k]]))]));
@@ -4282,12 +4298,7 @@ var CLOUD = (() => {
     if (Array.isArray(p.crmOptOut)) S.crmOptOut = p.crmOptOut;
   }
   const isHqMe = () => !!(C.me && C.me.role === 'hq');
-  function applyPriv(p) {
-    if (!p) return;
-    if (p.pin) S.pin = p.pin;
-    S.events.forEach(e => Object.assign(e, (p.evPrivate || {})[e.id] || {}));
-    S.outlets.forEach(o => Object.assign(o, (p.outPrivate || {})[o.id] || {}));
-  }
+
 
   // ---------- orders: photos go to Storage, everything else to the orders table
   const snap = new Map(), sheetIds = new Set();
@@ -4385,9 +4396,13 @@ var CLOUD = (() => {
     if (pushing) { again = true; return }
     pushing = true; clearTimeout(retry);
     try {
-      const { pub, priv, hq } = split(), ps = JSON.stringify(pub), qs = JSON.stringify(priv), hs = JSON.stringify(hq);
+      const { pub, opriv, hq } = split(), ps = JSON.stringify(pub), hs = JSON.stringify(hq);
       if (ps !== sig.pub) { const { error } = await sb.from('app_config').upsert({ id: 'main', data: pub }); if (error) throw error; sig.pub = ps }
-      if (qs !== sig.priv) { const { error } = await sb.from('app_private').upsert({ id: 'main', data: priv }); if (error) throw error; sig.priv = qs }
+      for (const id of myOutlets()) {
+        const row = opriv[id]; if (!row || !(id in sig.op)) continue;   // only rows we have loaded, so we never overwrite blindly
+        const s = JSON.stringify(row); if (s === sig.op[id]) continue;
+        const { error } = await sb.from('outlet_private').upsert({ outlet_id: id, data: row, updated_at: new Date().toISOString() }); if (error) throw error; sig.op[id] = s;
+      }
       if (isHqMe() && sig.hq !== null && hs !== sig.hq) { const { error } = await sb.from('hq_private').upsert({ id: 'main', data: hq, updated_at: new Date().toISOString() }); if (error) throw error; sig.hq = hs }
       const ids = new Set(), ups = [];
       for (const o of S.orders) {
@@ -4428,11 +4443,17 @@ var CLOUD = (() => {
   }
   async function loadStaff() {
     const [pv, od, sh, eq, hp] = await Promise.all([
-      sb.from('app_private').select('data').eq('id', 'main').maybeSingle(),
+      sb.from('outlet_private').select('outlet_id,data'),
       fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'),
       isHqMe() ? sb.from('hq_private').select('data').eq('id', 'main').maybeSingle() : Promise.resolve({ data: null }),
     ]);
-    if (pv.data && pv.data.data) { applyPriv(pv.data.data); sig.priv = JSON.stringify(pv.data.data) }
+    // Each outlet row we may see (RLS: our own outlet; HQ: all). An outlet with no row yet can be created by saving.
+    if (!pv.error) {
+      const got = new Map((pv.data || []).map(r => [r.outlet_id, r.data]));
+      got.forEach((d, id) => applyOutletPriv(id, d));
+      const rows = split().opriv;
+      myOutlets().forEach(id => { sig.op[id] = got.has(id) ? JSON.stringify(rows[id]) : '' });
+    }
     // HQ: hq_private loaded (or empty). sig.hq stays null if it could not be read, so we never overwrite it blindly.
     if (isHqMe()) { if (hp && !hp.error) { applyHq(hp.data && hp.data.data); sig.hq = JSON.stringify(split().hq) } }
     S.orders = od.map(fromRow); snap.clear(); S.orders.forEach(o => snap.set(o.id, rsig(o)));
@@ -4452,9 +4473,10 @@ var CLOUD = (() => {
       if (s === sig.pub) return; sig.pub = s; applyPub(p.new.data); refresh();
     });
     if (C.me) {
-      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'app_private' }, p => {
-        if (!p.new || !p.new.data) return; const s = JSON.stringify(p.new.data);
-        if (s === sig.priv) return; sig.priv = s; applyPriv(p.new.data); refresh();
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'outlet_private' }, p => {
+        if (!p.new || !p.new.data || !p.new.outlet_id) return; const id = p.new.outlet_id;
+        applyOutletPriv(id, p.new.data); const s = JSON.stringify(split().opriv[id]);
+        if (s === sig.op[id]) return; sig.op[id] = s; refresh();
       });
       if (isHqMe()) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'hq_private' }, p => {
         if (!p.new || !p.new.data) return; applyHq(p.new.data); const s = JSON.stringify(split().hq);

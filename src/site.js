@@ -24,7 +24,7 @@ const ART={
 const PRODUCT_PHOTOS={};
 function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const ph=el.dataset.photo&&PRODUCT_PHOTOS[el.dataset.photo];
  if(ph){el.classList.add('photo-slot');el.innerHTML=`<img src="${esc(ph)}" alt="" loading="lazy">`}else{const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0)}el.dataset.done=1})}
-const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info','track','rewards'];
+const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info','track','rewards','quote'];
 // Title, description and address for search engines and link previews come from src/pages.json (also used by the build).
 function pageMeta(k,title){const m=SPM[k]||SPM.home,url=SITE_ORIGIN+m.path;document.title=title||m.title;
  const set=(sel,attr,v)=>{const e=document.head.querySelector(sel);if(e)e.setAttribute(attr,v)};
@@ -33,11 +33,11 @@ function pageMeta(k,title){const m=SPM[k]||SPM.home,url=SITE_ORIGIN+m.path;docum
 function setLD(obj){let e=document.getElementById('pageLD');if(!obj){if(e)e.remove();return}if(!e){e=document.createElement('script');e.type='application/ld+json';e.id='pageLD';document.head.appendChild(e)}e.textContent=JSON.stringify(obj)}
 function shopLD(){const bs=liveBundles();if(!bs.length)return setLD(null);setLD({'@context':'https://schema.org','@graph':bs.map(b=>({'@type':'Product',name:`${b.name} · ${b.size} photo keepsake${b.size>1?'s':''}`,brand:{'@type':'Brand',name:'Snavvo'},description:`${b.size} photo keepsake${b.size>1?'s':''} made from your own photos, made in Singapore.`,image:SITE_ORIGIN+'/assets/og.png',offers:{'@type':'Offer',price:(+b.price).toFixed(2),priceCurrency:'SGD',availability:'https://schema.org/InStock',url:SITE_ORIGIN+'/shop'}}))})}
 function faqLD(){const qs=$$('#sp-info details').map(d=>({q:(d.querySelector('summary')||{}).textContent||'',a:(d.querySelector('p')||{}).textContent||''})).filter(x=>x.q&&x.a);setLD(qs.length?{'@context':'https://schema.org','@type':'FAQPage',mainEntity:qs.map(x=>({'@type':'Question',name:x.q.trim(),acceptedAnswer:{'@type':'Answer',text:x.a.trim()}}))}:null)}
-function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite','online','navopen');
+function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite','online','navopen','qtp');
  if(pg==='login'&&CLOUD.user){navTo('account');return}
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
- if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='track')renderTrack();if(pg==='rewards')renderRewardsPage();if(pg==='info')renderInfo(sub);renderFootContact();
+ if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='track')renderTrack();if(pg==='quote')renderQuote();if(pg==='rewards')renderRewardsPage();if(pg==='info')renderInfo(sub);renderFootContact();
  track('page_view',{page:pg==='info'?sub:pg});renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
 // Private dispatch page (/track?t=<token>): the parcel photo, courier and tracking number for one order.
 async function renderTrack(){const B=$('#trkBody'),t=new URLSearchParams(location.search).get('t')||'';
@@ -55,6 +55,50 @@ async function renderTrack(){const B=$('#trkBody'),t=new URLSearchParams(locatio
   <p class="mut" style="font-size:13px">Questions about your order? See <a href="/contact">Contact</a>.</p>`;
   const cp=$('#trkCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(j.no);cp.textContent='Copied'}catch{const n=$('#trkNo');if(n){const rg=document.createRange();rg.selectNodeContents(n);const se=getSelection();se.removeAllRanges();se.addRange(rg)}cp.textContent='Select and copy'}setTimeout(()=>{cp.textContent='Copy'},2000)}
  }catch{B.innerHTML=`<h1>We could not load this page</h1><p class="mut">Please check your connection and try again.</p><div class="trkacts"><button class="sbtn teal" onclick="renderTrack()">Try again</button></div>`}}
+// Private booking quote (/quote?t=<token>): the customer reads it, types their name to accept, then pays in full.
+const QERR={QUOTE_CHANGED:'This quote was just updated. Please read it again before accepting.',QUOTE_EXPIRED:'This quote has expired. Please contact us for a new one.',QUOTE_CANCELLED:'This quote is no longer available. Please contact us.',NAME_REQUIRED:'Please type your full name.',AGREE_REQUIRED:'Please tick the box to agree to the terms.',NOT_FOUND:'We could not find this quote.'};
+const qtDay=d=>d?new Date(d+'T12:00:00+08:00').toLocaleDateString('en-SG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+const qtTime=(st,h)=>{if(!st)return '';const [H,M]=st.split(':').map(Number),f=m=>{m=((m%1440)+1440)%1440;const hh=Math.floor(m/60),mm=m%60;return `${hh%12||12}${mm?':'+String(mm).padStart(2,'0'):''}${hh<12?'am':'pm'}`};const a=H*60+M;return h?`${f(a)} to ${f(a+Math.round(h*60))}`:f(a)};
+async function renderQuote(again){const B=$('#qtBody'),sp=new URLSearchParams(location.search),t=sp.get('t')||'';document.body.classList.add('qtp');
+ const bad=(h,m)=>{B.innerHTML=`<h1>${h}</h1><p class="mut">${m}</p><div class="trkacts"><a class="sbtn teal" href="/events">Event packages</a><a class="sbtn line" href="/contact">Contact us</a></div>`};
+ if(!/^[a-f0-9]{48}$/.test(t)){bad('We could not find this quote','The link may be incomplete. Open the link we sent you again, or contact us.');return}
+ if(!(CLOUD&&CLOUD.on)){bad('We could not load this quote','Please try again in a moment.');return}
+ if(!again)B.innerHTML='<p class="mut">Loading your quote…</p>';
+ let j;try{j=await CLOUD.getQuote(t)}catch{B.innerHTML=`<h1>We could not load this quote</h1><p class="mut">Please check your connection and try again.</p><div class="trkacts"><button class="sbtn teal" type="button" id="qtRetry">Try again</button></div>`;$('#qtRetry').onclick=()=>renderQuote();return}
+ if(!j){bad('We could not find this quote','The link may be incomplete or the quote was replaced. Open the latest link we sent you, or contact us.');return}
+ const q=j.quote||{},st=j.status,sel=q.seller||{},paid=st==='paid',acc=st==='accepted',open=st==='sent'&&!j.expired,extra=Math.round((+q.blocks||0)*(+q.blockPrice||0)*100)/100,gst=Math.round((+q.total||0)*(+q.gstRate||0)/(100+(+q.gstRate||0))*100)/100;
+ const back=sp.get('paid')==='1'&&!paid,when=a=>new Date(a).toLocaleString('en-SG',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+ const banner=paid?`<div class="qtban ok">${I('check')}<span>Booking confirmed. Paid on ${esc(when(j.paidAt))}. We'll be in touch before your event.</span></div>`
+  :back?`<div class="qtban">${I('clock')}<span>Thank you. We're confirming your payment; this page updates in a moment.</span></div>`
+  :acc?`<div class="qtban">${I('check')}<span>Accepted by ${esc(j.accepted.name)} on ${esc(when(j.accepted.at))}. Pay below to reserve your date.</span></div>`
+  :st==='cancelled'?`<div class="qtban">${I('x')}<span>This quote has been cancelled. Please contact us if you'd still like to book.</span></div>`
+  :j.expired?`<div class="qtban">${I('clock')}<span>This quote expired on ${esc(qtDay(q.expires))}. Please contact us for a new quote.</span></div>`:'';
+ B.innerHTML=`<div><span class="kick">Quotation ${esc(j.ref)}</span><h1>Your Snavvo live keepsake station</h1><p class="mut" style="margin:6px 0 0">Prepared for ${esc(q.name)}${open?` · valid until ${esc(qtDay(q.expires))}`:''}</p></div>${banner}
+ <div class="trkcard qtev"><div><span>Date</span><b>${esc(qtDay(q.date))}</b></div><div><span>Time</span><b>${esc(qtTime(q.start,+q.hours))}</b></div>${q.venue?`<div><span>Venue</span><b>${esc(q.venue)}</b></div>`:''}</div>
+ <table class="qttab"><thead><tr><th>Item</th><th class="n">Amount</th></tr></thead><tbody><tr><td>${esc(q.desc||'Live keepsake station')}<div class="mut" style="font-size:13px">${+q.comp||0} complimentary magnets</div></td><td class="n">${money(+q.price||0)}</td></tr>
+  ${+q.blocks?`<tr><td>Extra magnets: ${+q.blocks} block${+q.blocks===1?'':'s'} of ${+q.blockSize||50} at ${money(+q.blockPrice||0)}</td><td class="n">${money(extra)}</td></tr>`:''}</tbody>
+  <tfoot><tr><td>Total</td><td class="n">${money(+q.total||0)}</td></tr><tr class="g"><td colspan="2">Includes ${money(gst)} GST (${+q.gstRate||0}%)</td></tr></tfoot></table>
+ ${(q.includes||[]).length?`<div class="trkcard"><h2>What's included</h2><ul class="qtinc">${q.includes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ ${q.note?`<div class="trkcard"><h2>A note from us</h2><p style="margin:0;white-space:pre-line">${esc(q.note)}</p></div>`:''}
+ <div><h2>Booking terms</h2><ol class="qtterms">${(q.terms||[]).map(x=>{const k=x.indexOf(': ');return `<li>${k>0&&k<30?`<b>${esc(x.slice(0,k))}:</b> ${esc(x.slice(k+2))}`:esc(x)}</li>`}).join('')}</ol></div>
+ ${open?`<form class="qtacc qtnp" id="qtAcc" novalidate><h2 style="margin:0">Accept this quote</h2>
+  <label class="qtlbl" for="qtName">Your full name</label><input type="text" id="qtName" autocomplete="name" maxlength="100" required aria-describedby="qtSigHelp">
+  <p class="mut" id="qtSigHelp" style="margin:-4px 0 0;font-size:13px">Typing your name here is your signature.</p>
+  <label class="qtchk"><input type="checkbox" id="qtAgree"><span>I have read and agree to the booking terms above, and I accept this quote for ${money(+q.total||0)}.</span></label>
+  <p class="qterr" id="qtErr" role="alert"></p><button class="sbtn teal wide" type="submit">Accept quote ${I('right')}</button>
+  <p class="mut" style="margin:0;font-size:13px">Next, you'll pay ${money(+q.total||0)} online. Your date is reserved once payment is received.</p></form>`:''}
+ ${acc||paid?`<div class="trkcard"><span class="k">Accepted and signed</span><span class="qtsig">${esc(j.accepted.name)}</span><span class="mut" style="font-size:13px">${esc(when(j.accepted.at))} · quote version ${esc(String(j.accepted.version||'').slice(0,10))}</span></div>`:''}
+ ${acc&&!back?`<div class="qtnp" style="display:grid;gap:8px"><button class="sbtn teal wide" type="button" id="qtPay">Pay ${money(+q.total||0)} to confirm</button><p class="qterr" id="qtPayErr" role="alert"></p></div>`:''}
+ <div class="qtfrom"><b>${esc(sel.name||'Custominations Pte Ltd')}</b>${sel.uen?` · UEN ${esc(sel.uen)}`:''}${sel.gstNo?` · GST Reg. No. ${esc(sel.gstNo)}`:''}<br>${esc(sel.address||'')}<br>${sel.email?`<a href="mailto:${esc(sel.email)}">${esc(sel.email)}</a>`:''}${sel.phone?` · ${esc(sel.phone)}`:''}<br>Snavvo is a brand of Custominations Pte Ltd.</div>
+ ${acc||paid?`<div class="trkacts qtnp"><button class="sbtn line" type="button" id="qtPrint">${I('download')}Save as PDF</button></div>`:''}`;
+ const pr=$('#qtPrint');if(pr)pr.onclick=()=>window.print();
+ const f=$('#qtAcc');if(f)f.onsubmit=async e=>{e.preventDefault();const n=$('#qtName').value.trim(),ag=$('#qtAgree').checked,er=$('#qtErr'),b=f.querySelector('[type=submit]');
+  if(n.replace(/\s+/g,' ').length<3||!/\p{L}/u.test(n)){er.textContent=QERR.NAME_REQUIRED;$('#qtName').focus();return}if(!ag){er.textContent=QERR.AGREE_REQUIRED;$('#qtAgree').focus();return}
+  er.textContent='';b.disabled=true;try{await CLOUD.acceptQuote(t,n,true,j.version);await renderQuote(true);const p=$('#qtPay');if(p)p.focus()}
+  catch(x){const k=Object.keys(QERR).find(k=>String(x&&x.message).includes(k));er.textContent=k?QERR[k]:'Could not accept. Please check your connection and try again.';b.disabled=false;if(k==='QUOTE_CHANGED'||k==='QUOTE_EXPIRED'||k==='QUOTE_CANCELLED')setTimeout(()=>renderQuote(true),2500)}};
+ const pb=$('#qtPay');if(pb)pb.onclick=async()=>{const er=$('#qtPayErr');pb.disabled=true;er.textContent='';try{const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'quote',token:t})}),d=await r.json().catch(()=>({}));
+  if(r.ok&&d.url){location.href=d.url;return}er.textContent=r.status===501?"Online payment isn't switched on yet. We'll contact you with payment details to confirm your date.":(d.error||'Payment could not start. Please try again.');pb.disabled=false}catch{er.textContent='Payment could not start. Please check your connection and try again.';pb.disabled=false}};
+ if(back){const n=(+B.dataset.polls||0)+1;B.dataset.polls=n;if(n<12)setTimeout(()=>{if(!$('#sp-quote').hidden)renderQuote(true)},2500)}}
 // Public Rewards page (/rewards). Every number comes from Settings → Snavvo Rewards, so the page always matches checkout.
 function rwStepText(x){return x.kind==='addon'?'A free add-on':`${money(+x.amount||0)} off${x.freeShip?' + free delivery':''}`}
 function renderRewardsPage(){const B=$('#rwPage');if(!B)return;const R=rwR(),L=(R.ladder||[]).slice().sort((a,b)=>a.n-b.n),u=CLOUD.on&&CLOUD.user&&!CLOUD.customer.isGuest();let ref='';try{ref=localStorage.getItem('snv_ref')||''}catch(e){}
@@ -77,8 +121,9 @@ function renderRewardsPage(){const B=$('#rwPage');if(!B)return;const R=rwR(),L=(
   <li>Rewards have no cash value and can't be exchanged or transferred. We may cancel rewards gained through misuse.</li></ul>`}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
+$$('[name=qWho]').forEach(r=>r.onchange=()=>{const org=$('[name=qWho]:checked').value==='org';$('#corpBox').hidden=!org;$('#enqForm').hidden=org});
 $('#enqForm').onsubmit=e=>{e.preventDefault();const c=$('#qContact').value.trim(),isMail=/@/.test(c),err=(m,f)=>{$('#qErr').textContent=m;if(f)$(f).focus()};
- const v={kind:'check-date',date:$('#qDate').value,guests:+$('#qGuests').value||0,type:$('#qType').value,pkg:$('#qPkg').value,name:$('#qName').value.trim(),email:isMail?c:'',mobile:isMail?'':c,t:Date.now()};
+ const v={kind:'check-date',who:'private',date:$('#qDate').value,guests:+$('#qGuests').value||0,type:$('#qType').value,pkg:$('#qPkg').value,name:$('#qName').value.trim(),email:isMail?c:'',mobile:isMail?'':c,t:Date.now()};
  if(!v.date)return err('Please pick your event date.','#qDate');if(v.date<new Date(Date.now()+288e5).toISOString().slice(0,10))return err('That date has passed. Please pick a date from today.','#qDate');
  if(!v.guests)return err('Please add your guest count.','#qGuests');if(!v.name)return err('Please add your name.','#qName');
  if(isMail?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c):!/^\+?[\d\s-]{8,}$/.test(c))return err('Please add an email or a mobile number so we can reply.','#qContact');
@@ -100,7 +145,7 @@ function updCart(){const n=cartPcs(),c=$('#cartCnt'),a=$('#navCart');if(c){c.hid
 function updSticky(pg){const t=$('#mbarTxt'),go=$('#mbarGo'),R=shopR(),bs=liveBundles();if(!t)return;const each=bs.length?Math.min(...bs.map(b=>b.price/b.size)):0;
  t.textContent=[each?`From ${money(Math.round(each*100)/100)}`:'',+R.freeOver?`Free delivery from ${money(R.freeOver)}`:''].filter(Boolean).join(' · ');
  pg=pg||curPage();const sel=(pg==='shop'||pg==='')&&typeof shopPick==='function'?shopPick():null;if(go)go.href=pg==='shop'&&sel?'/#bundle-'+sel.id:'/shop';
- const bar=$('#mbar');if(bar)bar.hidden=['login','account','track'].includes(pg)}
+ const bar=$('#mbar');if(bar)bar.hidden=['login','account','track','quote'].includes(pg)}
 // Star rating, reviews and events done: only real numbers entered in Settings → Checkout rules are shown.
 function renderProof(){const P=(shopR().proof)||{},r=+P.rating,n=+P.reviews,ev=+P.events;
  $$('[data-proof]').forEach(el=>{const parts=[];if(r>0&&n>0)parts.push(`<span><span class="stars" aria-hidden="true">${I('star').repeat(Math.round(r))}</span>${r.toFixed(1)} from ${n} review${n>1?'s':''}</span>`);if(ev>0)parts.push(`<span>${I('heart')}${ev} event${ev>1?'s':''} done</span>`);el.innerHTML=parts.join('');el.hidden=!parts.length})}

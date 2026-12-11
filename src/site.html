@@ -146,6 +146,24 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .rwhero .sw-in{max-width:980px}.rwlead{max-width:640px}.rwladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0 8px;padding:0;list-style:none}.rwladder li{background:#FFF8EF;border-radius:24px;padding:20px;box-shadow:0 0 0 1px #DEDCDE;display:grid;gap:6px;position:relative}.rwladder .n{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4F6096}.rwladder b{font-size:24px;line-height:1.15}.rwladder small{color:#4F6096;font-size:14px}.rwladder li.hi{background:#142D78;color:#FFF8EF;box-shadow:none}.rwladder li.hi .n,.rwladder li.hi small{color:#FFF8EF;opacity:.85}.rwref{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s}.rwref li{display:grid;gap:4px;padding:18px 20px;border-radius:22px;background:#FFF8EF;box-shadow:0 0 0 1px #DEDCDE;counter-increment:s}.rwref li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:#FFA124;color:#142D78;font-weight:800;display:grid;place-items:center;margin-bottom:6px}.rwfine{margin:10px 0 0;padding-left:20px;color:#4F6096;display:grid;gap:6px;font-size:15px}.rwacts{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.rwnote{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#FFF8EF;box-shadow:0 0 0 2px #FFA124;margin:0 0 18px}.rwnote .i{flex:none;margin-top:2px}
 :root[data-theme=dark] .rwladder li:not(.hi),:root[data-theme=dark] .rwref li,:root[data-theme=dark] .rwnote{background:#0B1942;box-shadow:0 0 0 1px #2A3B6E}:root[data-theme=dark] .rwladder .n,:root[data-theme=dark] .rwladder small,:root[data-theme=dark] .rwfine{color:#C9D1EA}
 .rwcard .rwh{font-size:20px;margin:0}.rwmycode{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rwmycode code{font-size:22px;font-weight:800;letter-spacing:.08em;padding:6px 12px;border-radius:12px;background:#F1ECE8;color:#142D78}.rwprog{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0;padding:0;list-style:none}.rwprog li{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#F1ECE8;color:#4F6096}.rwprog li.done{background:#142D78;color:#FFF8EF}.rwprog li.ms{box-shadow:0 0 0 2px #FFA124}.rwprog li.ms.done{background:#FFA124;color:#142D78}.rwstat{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:15px}.rwstat .i{flex:none;margin-top:3px}
+.whofor{border:0;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:640px){.whofor{grid-template-columns:minmax(0,1fr)}}
+.whofor legend{font-size:13px;font-weight:700;color:#4F6096;margin-bottom:8px;padding:0}.whofor label{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:2px solid #DEDCDE;background:#FFF8EF;color:#142D78;cursor:pointer}
+.whofor label:has(input:checked){border-color:#FFA124;background:#FFEBD1}.whofor input{width:20px;height:20px;margin:2px 0 0;accent-color:#142D78;flex:none}.whofor small{display:block;font-size:13px;color:#4F6096;margin-top:2px}
+:root[data-theme=dark] .whofor label{background:#0B1942;border-color:#0B1942;color:#FFF8EF}:root[data-theme=dark] .whofor label:has(input:checked){border-color:#FFA124}:root[data-theme=dark] .whofor small{color:#DEDCDE}
+.corpbox{padding:20px;border-radius:20px;background:#FFF8EF;color:#142D78}.corpbox h3{margin:0 0 6px;font-size:19px}.corpbox p{margin:0 0 14px;line-height:1.55}.corpbox .sbtn{overflow-wrap:anywhere;white-space:normal;text-align:left;font-size:15px;padding:12px 18px}.eform[hidden]{display:none}.corpbox .corpmail{margin:12px 0 0;font-size:15px}.corpbox .corpmail a{font-weight:700;color:inherit;overflow-wrap:anywhere}
+.ssec.dark .whofor b,.ssec.dark .corpbox h3,.ssec.dark .corpbox p{color:#142D78}.ssec.dark .whofor small{color:#4F6096}
+:root[data-theme=dark] .ssec.dark .whofor b,:root[data-theme=dark] .ssec.dark .corpbox h3,:root[data-theme=dark] .ssec.dark .corpbox p{color:#FFF8EF}:root[data-theme=dark] .ssec.dark .whofor small{color:#DEDCDE}:root[data-theme=dark] .corpbox{background:#0B1942}
+.qtwrap{max-width:720px;margin:0 auto;display:grid;gap:18px}.qtwrap h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.15}.qtwrap h2{margin:0 0 8px;font-size:20px}
+.qtban{padding:14px 18px;border-radius:16px;font-weight:700;background:#FFEBD1;color:#142D78;display:flex;gap:10px;align-items:flex-start}.qtban.ok{background:#142D78;color:#FFF8EF}.qtban svg.i{flex:none;margin-top:2px}
+.qtev{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.qtev div span{display:block;font-size:13px;color:#4F6096}.qtev div b{font-size:16px}
+.qttab{width:100%;border-collapse:collapse;font-size:15px}.qttab th{text-align:left;font-size:13px;color:#4F6096;font-weight:700;padding:0 0 8px;border-bottom:1px solid #DEDCDE}.qttab td{padding:10px 0;border-bottom:1px solid #EFE7DA;vertical-align:top}.qttab .n{text-align:right;white-space:nowrap;padding-left:12px}.qttab tfoot td{border:0;font-weight:800;font-size:18px;padding-top:12px}.qttab tfoot tr.g td{font-weight:400;font-size:13px;color:#4F6096;padding-top:0}
+.qtinc{margin:0;padding-left:20px;line-height:1.7}.qtterms{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.55;font-size:15px}
+.qtfrom{font-size:13px;color:#4F6096;line-height:1.6}.qtacc{display:grid;gap:12px;padding:20px;border-radius:20px;border:2px solid #FFA124;background:#FFF8EF}.qtacc .qtlbl{font-size:13px;font-weight:700;color:#4F6096}
+.qtacc input[type=text]{display:block;margin-top:6px;width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1px solid #DEDCDE;background:#fff;color:#142D78;font:inherit;font-size:18px}
+.qtchk{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;cursor:pointer}.qtchk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#142D78}
+.qterr{margin:0;color:#B3261E;font-weight:700}.qterr:empty{display:none}.qtsig{font-family:"Brush Script MT","Segoe Script",cursive;font-size:26px;color:#142D78}
+:root[data-theme=dark] .qtacc,:root[data-theme=dark] .qtban{background:#0B1942;color:#FFF8EF}:root[data-theme=dark] .qtacc input[type=text]{background:#142D78;color:#FFF8EF;border-color:#0B1942}:root[data-theme=dark] .qtsig{color:#FFF8EF}:root[data-theme=dark] .qttab td{border-color:#0B1942}
+@media print{body.qtp *{visibility:hidden!important}body.qtp #qtBody,body.qtp #qtBody *{visibility:visible!important}body.qtp #qtBody{position:absolute;left:0;top:0;width:100%;max-width:none;color:#000}body.qtp .qtnp{display:none!important}}
 .trackwrap{max-width:560px;margin:0 auto;display:grid;gap:16px}.trackwrap h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.15}.trkcard{background:#FFF8EF;border:1px solid var(--line,#E7DECF);border-radius:20px;padding:18px 20px;display:grid;gap:6px}.trkcard .k{font-size:13px;color:#4F6096}.trkcard .v{font-size:19px;font-weight:800;overflow-wrap:anywhere}.trkno{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.trkphoto{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line,#E7DECF);background:#fff}.trkphoto img{display:block;width:100%;height:auto}.trkphoto figcaption{padding:10px 14px;font-size:13px;color:#4F6096}.trkacts{display:flex;gap:10px;flex-wrap:wrap}
 .oship{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:14px}.oship .i{flex:none;margin-top:2px}.oship a{color:inherit;font-weight:700}
 .oacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.oacts .linkbtn{display:inline-flex;gap:5px;align-items:center;font-size:13px}.oacts .linkbtn svg{width:14px;height:14px}.orow.focus{box-shadow:inset 0 0 0 2px #142D78}
@@ -394,7 +412,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
    <span class="kick">Packages</span><h2>Pick the size of your event.</h2>
    <p class="sub">Every package includes the station, our crew, set-up and pack-down, guest ordering by QR code and a proof pack after the event. Prices before any extras.</p>
    <div class="plans pk" id="pkgGrid"></div>
-   <div class="pkx"><div><b>Need more?</b><p>Extra hour <b>S$150</b> · extra keepsakes <b>S$4</b> each</p></div><div><b>Pop-up option</b><p>Free for the organiser. Guests pay <b>S$8</b> a piece at the booth.</p></div></div>
+   <div class="pkx"><div><b>Need more?</b><p>Extra hour <b>S$150</b> · extra magnets <b>S$50</b> per 50</p></div><div><b>Pop-up option</b><p>Free for the organiser. Guests pay <b>S$8</b> a piece at the booth.</p></div></div>
   </div></section>
 
   <section class="ssec" id="a-how"><div class="sw-in">
@@ -416,18 +434,27 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 
   <section class="ssec dark" id="a-quote"><div class="sw-in">
    <span class="kick">Check my date</span><h2>Is your date free?</h2>
-   <p class="sub">Tell us four things and we'll confirm availability and the right package, usually within one working day.</p>
+   <p class="sub">Tell us a few details and we'll confirm availability and the right package, usually within one working day.</p>
    <div class="qbox">
+   <fieldset class="whofor"><legend>Who is the event for?</legend>
+    <label><input type="radio" name="qWho" value="private" checked><span><b>A private celebration</b><small>Birthday, wedding, family gathering</small></span></label>
+    <label><input type="radio" name="qWho" value="org"><span><b>A company or organisation</b><small>Corporate, school or community event</small></span></label>
+   </fieldset>
+   <div class="corpbox" id="corpBox" hidden>
+    <h3>Corporate, school and community events</h3>
+    <p>Every organisation receives a formal quotation and contract, so these bookings are arranged by email rather than online. Email us your event date, venue and expected guest count, and we'll reply within one working day.</p>
+    <div class="trkacts"><a class="sbtn teal" href="mailto:eugene@custominations.com?subject=Corporate%20event%20enquiry&amp;body=Hi Snavvo,%0D%0A%0D%0AWe would like a quotation for a live keepsake station.%0D%0A%0D%0ACompany or organisation:%0D%0AEvent date and time:%0D%0AVenue:%0D%0AExpected number of guests:%0D%0AContact person and mobile:%0D%0A%0D%0AThank you.">%%I:mail%%Email us</a></div><p class="corpmail">or write to <a href="mailto:eugene@custominations.com?subject=Corporate%20event%20enquiry&amp;body=Hi Snavvo,%0D%0A%0D%0AWe would like a quotation for a live keepsake station.%0D%0A%0D%0ACompany or organisation:%0D%0AEvent date and time:%0D%0AVenue:%0D%0AExpected number of guests:%0D%0AContact person and mobile:%0D%0A%0D%0AThank you.">eugene@custominations.com</a></p>
+   </div>
    <form class="eform" id="enqForm" novalidate>
     <label>Event date<input id="qDate" type="date" required></label>
     <label>Guest count<input id="qGuests" type="number" min="1" inputmode="numeric" required></label>
-    <label>Type of event<select id="qType"><option>Dinner &amp; dance</option><option>Family day</option><option>Product launch or roadshow</option><option>Wedding</option><option>School or community event</option><option>Bazaar or pop-up</option><option>Other</option></select></label>
+    <label>Type of celebration<select id="qType"><option>Birthday party</option><option>Wedding or solemnisation</option><option>Anniversary</option><option>Baby shower or full month</option><option>Family gathering</option><option>Other celebration</option></select></label>
     <label>Package <span class="opt">(optional)</span><select id="qPkg"><option value="">Not sure yet</option><option>Essential</option><option>Signature</option><option>Premium</option><option>Pop-up</option></select></label>
     <label>Your name<input id="qName" required autocomplete="name"></label>
     <label>Email or mobile<input id="qContact" required autocomplete="email" placeholder="you@company.sg or 8123 4567"></label>
     <p class="full qerr" id="qErr" role="alert"></p>
     <div class="full qacts"><button class="sbtn teal" type="submit">Check my date %%I:right%%</button><a class="sbtn line wa" id="waBtn" data-wa hidden target="_blank" rel="noopener">%%I:chat%%WhatsApp us</a></div>
-   </form><div class="thanks" id="enqThanks" tabindex="-1">Thank you. We've got your date and will confirm availability soon.</div></div>
+   </form><div class="thanks" id="enqThanks" tabindex="-1">Thank you. We'll check your date and send you a quote, usually within one working day. You can accept it and pay online to confirm your booking.</div></div>
   </div></section>
 
   <section class="ssec faq"><div class="sw-in">
@@ -435,6 +462,8 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
    <details><summary>How many keepsakes can you make in an hour?</summary><p>It depends on the keepsakes you choose and how guests take their photos. Tell us your guest count and we'll recommend the hours and allowance so nobody leaves empty-handed.</p></details>
    <details><summary>What do you need from the venue?</summary><p>A table-sized space and a standard power point near it. We bring everything else.</p></details>
    <details><summary>Can our logo go on every keepsake?</summary><p>Yes. We design an event banner with your logo and colours, send it for approval, and print it on every piece.</p></details>
+   <details><summary>How do I book?</summary><p>For a private celebration, check your date above. We'll send you a quote by email or WhatsApp. Accept it online by typing your name, then pay in full to reserve your date. Corporate, school and community events are arranged by email with a formal contract.</p></details>
+   <details><summary>What if I need to cancel or change the date?</summary><p>Email us. Cancellations are subject to approval. If we hear from you 7 days or more before the event, we refund 70% of what you paid; less than 7 days before, no refund is given. You can move your event to a new date once at no charge with at least 7 days' notice, if we're free on the new date.</p></details>
    <details><summary>Do guests need to download an app?</summary><p>No. They scan one QR code and order in their phone's browser.</p></details>
    <details><summary>What happens to guests' photos?</summary><p>Guests agree before ordering, only they can see their own orders, and photos are deleted after the event. As the organiser you receive a proof pack with the keepsake photos as a record.</p></details>
   </div></section>
@@ -562,6 +591,10 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 
  <main class="spage" id="sp-track" hidden>
   <section class="ssec"><div class="sw-in"><div class="trackwrap" id="trkBody" aria-live="polite"><p class="mut">Loading your tracking details…</p></div></div></section>
+ </main>
+
+ <main class="spage" id="sp-quote" hidden>
+  <section class="ssec"><div class="sw-in"><div class="qtwrap" id="qtBody" aria-live="polite"><p class="mut">Loading your quote…</p></div></div></section>
  </main>
 
  <main class="spage" id="sp-account" hidden>

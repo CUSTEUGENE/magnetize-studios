@@ -2,6 +2,7 @@
 //   { kind: 'order', orderId }            a customer (signed in, or a guest session) pays for their own Shop order
 //   { kind: 'plan', plan, outlet }         an event business buys Pro: 'pass24' | 'pass48' | 'monthly' | 'yearly'
 //   { kind: 'fees', outlet }               a business on the Free plan pays its keepsake fees (S$0.40 a keepsake)
+//   { kind: 'quote', token }               a customer pays an accepted private booking quote in full (no sign-in: the private link is the key)
 // Amounts always come from the database and config, never from the browser.
 // Needs STRIPE_SECRET_KEY (and SUPABASE_SERVICE_ROLE_KEY) in Vercel.
 const L = require('./_lib/common');
@@ -13,12 +14,38 @@ const PLANS = {
   yearly: { name: 'Snavvo Pro · yearly', every: 'year' },
 };
 
+// ---------- Private booking quote: only once accepted, for the amount on the accepted version.
+async function quoteCheckout(e, req, res, token) {
+  if (!/^[a-f0-9]{48}$/.test(token)) return L.send(res, 400, { error: 'Bad link.' });
+  const q = (await L.sbGet(e, `quotes?token=eq.${token}&select=id,status,version,accepted,data`))[0];
+  if (!q) return L.send(res, 404, { error: 'Quote not found.' });
+  if (q.status === 'paid') return L.send(res, 409, { error: 'This booking is already paid.' });
+  if (q.status !== 'accepted' || !q.accepted || q.accepted.version !== q.version) return L.send(res, 409, { error: 'Please accept the quote first.' });
+  const d = q.data || {}, amount = L.cents(d.total);
+  if (amount < 50) return L.send(res, 400, { error: 'This quote has no amount to pay.' });
+  const today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+  if (d.date && d.date < today) return L.send(res, 409, { error: 'The event date has passed. Please contact us.' });
+  const site = L.origin(req), meta = { kind: 'quote', quote_id: q.id, ref: d.ref || '' };
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '')) ? String(d.email) : undefined;
+  const s = await L.stripe(e, 'POST', 'checkout/sessions', {
+    mode: 'payment', ...(email ? { customer_email: email } : {}), client_reference_id: q.id,
+    line_items: [{ quantity: 1, price_data: { currency: 'sgd', unit_amount: amount, product_data: { name: `Snavvo live keepsake station · ${d.date || ''}`.trim(), description: `Quote ${d.ref || ''}${d.blocks ? ` · includes ${d.blocks} extra block${d.blocks === 1 ? '' : 's'} of magnets` : ''} · price includes GST` } } }],
+    success_url: `${site}/quote?t=${token}&paid=1`, cancel_url: `${site}/quote?t=${token}`,
+    metadata: meta, payment_intent_data: { metadata: meta, description: `Snavvo booking ${d.ref || ''}` },
+  });
+  return L.send(res, 200, { url: s.url });
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return L.send(res, 405, { error: 'Use POST.' });
   const e = L.env();
   if (!e.url || !e.service) return L.send(res, 501, { error: 'NOT_CONFIGURED' });
   if (!e.stripeKey) return L.send(res, 501, { error: 'STRIPE_NOT_CONFIGURED' });
   let body; try { body = await L.readJson(req) } catch { return L.send(res, 400, { error: 'Bad request.' }) }
+  if (body.kind === 'quote') {
+    try { return await quoteCheckout(e, req, res, String(body.token || '')) }
+    catch (err) { return L.send(res, 502, { error: 'Payment could not start: ' + (err.message || 'try again') }) }
+  }
   const user = await L.whoIs(e, req);
   if (!user) return L.send(res, 401, { error: 'Please sign in again.' });
   const site = L.origin(req);

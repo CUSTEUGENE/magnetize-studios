@@ -111,7 +111,7 @@ function mailShell(inner, rules) {
 <div style="max-width:520px;margin:0 auto;padding:0 0 28px">
 <div style="background:${B.blue};padding:18px 20px;border-radius:0 0 18px 18px"><span style="font-size:24px;font-weight:800;color:${B.orange};letter-spacing:-.02em">Snavvo</span><span style="color:${B.ivory};font-size:13px;margin-left:10px">Snap it. Keep it.</span></div>
 <div style="padding:22px 20px 0">${inner}
-<p style="font-size:12px;color:${B.mut};margin:18px 0 0">${escH(rules.seller || 'Custominations Pte. Ltd.')}${rules.gstNo ? ` · GST Reg. No. ${escH(rules.gstNo)}` : ''}<br>Track your order any time in My account on snavvo.com.<br>Powered by Custominations</p>
+<p style="font-size:12px;color:${B.mut};margin:18px 0 0">${escH(rules.seller || 'Custominations Pte. Ltd.')}${rules.gstNo ? ` · GST Reg. No. ${escH(rules.gstNo)}` : ''}<br>${rules.foot ?? 'Track your order any time in My account on snavvo.com.'}<br>Powered by Custominations</p>
 </div></div></body></html>`;
 }
 const card = html => `<div style="background:${B.card};border-radius:16px;padding:16px 20px;margin-top:14px;font-size:14px;line-height:1.5">${html}</div>`;
@@ -175,6 +175,20 @@ ${card(untracked
 <div style="font-size:13px;color:${B.mut};margin-top:10px">Tracking number</div><div style="font-size:18px;font-weight:800;letter-spacing:.02em">${escH(sh.no || '')}</div>${btn}`)}
 ${deliverTo(d)}`, rules);
 }
+// Private booking paid: confirmation with the event details and a link back to the signed quote.
+function quotePaidHtml(d, link) {
+  const day = d.date ? new Date(d.date + 'T12:00:00+08:00').toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const sel = d.seller || {};
+  return mailShell(`<h1 style="font-size:24px;margin:0 0 6px">Your booking is confirmed</h1>
+<p style="margin:0;color:${B.mut}">Quote ${escH(d.ref || '')} · paid in full</p>
+${card(`<div style="font-size:13px;color:${B.mut}">Event</div><div style="font-size:18px;font-weight:800">${escH(day)}${d.start ? ' · ' + escH(d.start) : ''}</div>${d.venue ? `<div>${escH(d.venue)}</div>` : ''}
+<div style="font-size:13px;color:${B.mut};margin-top:10px">Booked</div><div>${escH(d.desc || 'Live keepsake station')} · ${+d.comp || 0} complimentary magnets${d.blocks ? ` · ${+d.blocks} extra block${+d.blocks === 1 ? '' : 's'} of ${+d.blockSize || 50}` : ''}</div>
+<div style="font-size:13px;color:${B.mut};margin-top:10px">Paid</div><div style="font-size:18px;font-weight:800">${money(d.total)} <span style="font-size:13px;font-weight:400;color:${B.mut}">incl. GST</span></div>`)}
+<p style="margin:16px 0 0;line-height:1.5">Your signed quote and the booking terms are here any time:</p>
+<p style="margin:12px 0 0"><a href="${escH(link)}" style="display:inline-block;background:${B.blue};color:${B.ivory};text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">View your quote</a></p>
+<p style="margin:16px 0 0;line-height:1.5">To cancel or change the date, email <a href="mailto:${escH(sel.email || 'eugene@custominations.com')}" style="color:${B.blue}">${escH(sel.email || 'eugene@custominations.com')}</a>. We'll be in touch before your event.</p>`,
+    { seller: sel.name || 'Custominations Pte Ltd', gstNo: sel.gstNo, foot: 'Snavvo live keepsake stations, made in Singapore.' });
+}
 async function sendEmail(e, to, subject, html) {
   if (!e.resendKey || !to) return { skipped: true };
   const r = await fetch(`${e.resendBase}/emails`, { method: 'POST', headers: { Authorization: `Bearer ${e.resendKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: e.mailFrom, to: [to], subject, html }) });
@@ -182,4 +196,4 @@ async function sendEmail(e, to, subject, html) {
   return r.json();
 }
 
-module.exports = { env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, trackInfo, rwRows, sendEmail };
+module.exports = { quotePaidHtml, env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, trackInfo, rwRows, sendEmail };

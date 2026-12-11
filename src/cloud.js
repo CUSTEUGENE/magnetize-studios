@@ -68,7 +68,7 @@ var CLOUD = (() => {
   // ---------- a clean start (no sample data) for a live site
   C.cleanStart = () => {
     S.outlets = [{ id: 'hq', code: 'SNV', name: 'Snavvo', domain: location.host, royalty: 0, staff: 1, prices: {} }];
-    S.events = []; S.orders = []; S.sheets = []; S.enquiries = []; S.cur = 'hq'; S.ev = { hq: 'auto' };
+    S.events = []; S.orders = []; S.sheets = []; S.enquiries = []; S.quotes = []; S.cur = 'hq'; S.ev = { hq: 'auto' };
     ensureWalkins();
   };
   C.cleanStart();
@@ -211,6 +211,20 @@ var CLOUD = (() => {
   C.previewRewards = async (sub, items, code, contact) => { const { data, error } = await sb.rpc('preview_rewards', { p_sub: sub, p_items: items, p_code: code || '', p_contact: contact || {} }); if (error) throw error; return data };
   C.myRewards = async () => { const { data, error } = await sb.rpc('my_rewards'); if (error) throw error; return data };
   C.enquiry = async v => { const { error } = await sb.from('enquiries').insert({ data: v }); if (error) throw error };
+  // Private booking quotes. Customers read and accept by the private link only; HQ creates and manages them.
+  C.getQuote = async t => { const { data, error } = await sb.rpc('get_quote', { p_token: t }); if (error) throw error; return data };
+  C.acceptQuote = async (t, name, agree, version) => { const { data, error } = await sb.rpc('accept_quote', { p_token: t, p_name: name, p_agree: agree, p_version: version }); if (error) throw error; return data };
+  const quoteRow = r => ({ id: r.id, token: r.token, enquiry: r.enquiry_id, status: r.status, version: r.version, accepted: r.accepted, payment: r.payment, paidAt: r.paid_at ? Date.parse(r.paid_at) : 0, t: Date.parse(r.created_at), ...r.data });
+  const QFIELDS = ['ref', 'name', 'email', 'mobile', 'date', 'start', 'hours', 'venue', 'pkg', 'desc', 'price', 'comp', 'blocks', 'blockPrice', 'blockSize', 'total', 'gstRate', 'expires', 'includes', 'client', 'note', 'terms', 'termsVersion', 'seller', 'internal'];
+  C.saveQuote = async q => {
+    const data = {}; QFIELDS.forEach(k => { if (q[k] !== undefined) data[k] = q[k] });
+    const ex = (S.quotes || []).find(x => x.id === q.id);
+    const { error } = ex ? await sb.from('quotes').update({ data }).eq('id', q.id)
+      : await sb.from('quotes').insert({ id: q.id, token: q.token, enquiry_id: q.enquiry || null, data });
+    if (error) throw error; await C.loadQuotes();
+  };
+  C.setQuoteStatus = async (id, status) => { const { error } = await sb.from('quotes').update({ status, ...(status === 'paid' ? { payment: { method: 'manual', at: new Date().toISOString(), by: C.user && C.user.email } } : {}) }).eq('id', id); if (error) throw error; await C.loadQuotes() };
+  C.loadQuotes = async () => { if (!isHqMe()) { S.quotes = []; return } const { data, error } = await sb.from('quotes').select('*').order('created_at'); if (!error) S.quotes = (data || []).map(quoteRow) };
 
   // ---------- staff: push local changes (called from save())
   let pushing = false, again = false, retry;
@@ -265,9 +279,9 @@ var CLOUD = (() => {
     C.me = data || null;
   }
   async function loadStaff() {
-    const [pv, od, sh, eq, hp] = await Promise.all([
+    const [pv, od, sh, eq, , hp] = await Promise.all([
       sb.from('outlet_private').select('outlet_id,data'),
-      fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'),
+      fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'), C.loadQuotes(),
       isHqMe() ? sb.from('hq_private').select('data').eq('id', 'main').maybeSingle() : Promise.resolve({ data: null }),
     ]);
     // Each outlet row we may see (RLS: our own outlet; HQ: all). An outlet with no row yet can be created by saving.
@@ -281,7 +295,7 @@ var CLOUD = (() => {
     if (isHqMe()) { if (hp && !hp.error) { applyHq(hp.data && hp.data.data); sig.hq = JSON.stringify(split().hq) } }
     S.orders = od.map(fromRow); snap.clear(); S.orders.forEach(o => snap.set(o.id, rsig(o)));
     S.sheets = sh.map(r => r.data); sheetIds.clear(); sh.forEach(r => sheetIds.add(r.id));
-    S.enquiries = eq.map(r => ({ ...r.data, t: Date.parse(r.created_at) }));
+    S.enquiries = eq.map(r => ({ ...r.data, id: r.id, t: Date.parse(r.created_at) }));
     if (C.me.outlet_id && S.outlets.find(o => o.id === C.me.outlet_id)) S.cur = C.me.outlet_id;
     C.ensureImgs(recent());
   }
@@ -304,6 +318,13 @@ var CLOUD = (() => {
       if (isHqMe()) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'hq_private' }, p => {
         if (!p.new || !p.new.data) return; applyHq(p.new.data); const s = JSON.stringify(split().hq);
         if (s === sig.hq) return; sig.hq = s; refresh();
+      });
+      if (isHqMe()) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'quotes' }, p => {
+        if (!p.new || !p.new.id) return; const q = quoteRow(p.new), i = (S.quotes || []).findIndex(x => x.id === q.id);
+        const was = i >= 0 ? S.quotes[i].status : '';
+        if (i < 0) (S.quotes = S.quotes || []).push(q); else S.quotes[i] = q;
+        if (was && was !== q.status && (q.status === 'accepted' || q.status === 'paid')) toast(`Quote ${q.ref} ${q.status === 'paid' ? 'paid' : 'accepted by ' + ((q.accepted && q.accepted.name) || 'the customer')}`, 'check');
+        rerender();
       });
       ch.on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => {
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; S.orders = S.orders.filter(o => o.id !== id); snap.delete(id); return rerender() }

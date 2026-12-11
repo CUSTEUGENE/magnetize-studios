@@ -2305,7 +2305,7 @@ const LOGO=document.querySelector('.side .logo img').src;
 // PDF and ZIP libraries load the first time someone prints or downloads (served from snavvo.com, exact versions).
 // Public pages have real addresses (snavvo.com/shop). Old #links and printed QR codes keep working:
 // a page name in the hash (snavvo.com/#shop) is moved into the address. App states (#order, #kiosk-…, #tv-…) stay in the hash.
-const SPM={"home":{"path":"/","title":"Snavvo · Photo keepsakes made in Singapore","desc":"Turn your photos into magnets, keychains, badges and more, made in Singapore. Order online, or book a live keepsake station for your event."},"activations":{"path":"/events","title":"Event packages · Snavvo","desc":"A live photo keepsake station for your event in Singapore. Essential from S$688, Signature from S$1,288, Premium from S$2,188, or a free pop-up where guests pay. Check your date."},"story":{"path":"/story","title":"Our story · Snavvo","desc":"Snavvo is the keepsake studio by Custominations, a Singapore gifts and apparel company. Snap it. Keep it."},"shop":{"path":"/shop","title":"Shop photo keepsakes · Snavvo","desc":"Photo keepsakes from S$4.50 each: magnets, badges, mirrors, bottle openers and keychains, made in Singapore. Free delivery from S$40."},"how":{"path":"/how-it-works","title":"How it works · Snavvo","desc":"Order photo keepsakes online and we deliver in Singapore, or make one on the spot at an event. Here is how both work."},"login":{"path":"/login","title":"Login · Snavvo","desc":"Sign in to see your Snavvo orders.","noindex":true},"account":{"path":"/account","title":"My account · Snavvo","desc":"Your Snavvo orders and receipts.","noindex":true},"delivery":{"path":"/delivery","title":"Delivery · Snavvo","desc":"How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore."},"reprints":{"path":"/reprints","title":"Reprints · Snavvo","desc":"If a keepsake arrives damaged, misprinted or faulty, tell us within 7 days of delivery and we reprint it at no cost to you."},"terms":{"path":"/terms","title":"Terms of sale · Snavvo","desc":"The terms for orders placed on snavvo.com."},"contact":{"path":"/contact","title":"Contact · Snavvo","desc":"Get in touch with the Snavvo team at Custominations, Singapore."},"faq":{"path":"/faq","title":"Questions and answers · Snavvo","desc":"Quick answers about ordering photo keepsakes online from Snavvo."},"operators":{"path":"/operators","title":"For vendors: plans and pricing · Snavvo","desc":"Run Snavvo keepsake stations at your events. Free plan, Event Pass for 24 or 48 hours, or Pro monthly or yearly."},"track":{"path":"/track","title":"Your dispatch details · Snavvo","desc":"Your Snavvo order has been dispatched. See the dispatch photo and tracking details.","noindex":true},"rewards":{"path":"/rewards","title":"Snavvo Rewards · Loyalty and referrals","desc":"S$5 off your 3rd order, a free add-on on your 5th and S$10 off plus free delivery on your 9th. Give a friend S$3 off and get S$3 credit."}},SITE_ORIGIN='https://www.snavvo.com';
+const SPM={"home":{"path":"/","title":"Snavvo · Photo keepsakes made in Singapore","desc":"Turn your photos into magnets, keychains, badges and more, made in Singapore. Order online, or book a live keepsake station for your event."},"activations":{"path":"/events","title":"Event packages · Snavvo","desc":"A live photo keepsake station for your event in Singapore. Essential from S$688, Signature from S$1,288, Premium from S$2,188, or a free pop-up where guests pay. Check your date."},"story":{"path":"/story","title":"Our story · Snavvo","desc":"Snavvo is the keepsake studio by Custominations, a Singapore gifts and apparel company. Snap it. Keep it."},"shop":{"path":"/shop","title":"Shop photo keepsakes · Snavvo","desc":"Photo keepsakes from S$4.50 each: magnets, badges, mirrors, bottle openers and keychains, made in Singapore. Free delivery from S$40."},"how":{"path":"/how-it-works","title":"How it works · Snavvo","desc":"Order photo keepsakes online and we deliver in Singapore, or make one on the spot at an event. Here is how both work."},"login":{"path":"/login","title":"Login · Snavvo","desc":"Sign in to see your Snavvo orders.","noindex":true},"account":{"path":"/account","title":"My account · Snavvo","desc":"Your Snavvo orders and receipts.","noindex":true},"delivery":{"path":"/delivery","title":"Delivery · Snavvo","desc":"How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore."},"reprints":{"path":"/reprints","title":"Reprints · Snavvo","desc":"If a keepsake arrives damaged, misprinted or faulty, tell us within 7 days of delivery and we reprint it at no cost to you."},"terms":{"path":"/terms","title":"Terms of sale · Snavvo","desc":"The terms for orders placed on snavvo.com."},"contact":{"path":"/contact","title":"Contact · Snavvo","desc":"Get in touch with the Snavvo team at Custominations, Singapore."},"faq":{"path":"/faq","title":"Questions and answers · Snavvo","desc":"Quick answers about ordering photo keepsakes online from Snavvo."},"operators":{"path":"/operators","title":"For vendors: plans and pricing · Snavvo","desc":"Run Snavvo keepsake stations at your events. Free plan, Event Pass for 24 or 48 hours, or Pro monthly or yearly."},"track":{"path":"/track","title":"Your dispatch details · Snavvo","desc":"Your Snavvo order has been dispatched. See the dispatch photo and tracking details.","noindex":true},"rewards":{"path":"/rewards","title":"Snavvo Rewards · Loyalty and referrals","desc":"S$5 off your 3rd order, a free add-on on your 5th and S$10 off plus free delivery on your 9th. Give a friend S$3 off and get S$3 credit."},"quote":{"path":"/quote","title":"Your booking quote · Snavvo","desc":"Your Snavvo live keepsake station quote. Read the terms, accept online and pay to confirm your date.","noindex":true}},SITE_ORIGIN='https://www.snavvo.com';
 // A friend's referral link (?ref=CODE) is remembered on this device and filled in at checkout.
 try{const rp=new URLSearchParams(location.search).get('ref');if(rp&&/^[A-Za-z0-9]{4,24}$/.test(rp))localStorage.setItem('snv_ref',rp.toUpperCase())}catch(x){}
 const SITE_PATH=Object.fromEntries(Object.entries(SPM).map(([k,v])=>[k,v.path]));
@@ -2720,7 +2720,7 @@ const ART={
 const PRODUCT_PHOTOS={};
 function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const ph=el.dataset.photo&&PRODUCT_PHOTOS[el.dataset.photo];
  if(ph){el.classList.add('photo-slot');el.innerHTML=`<img src="${esc(ph)}" alt="" loading="lazy">`}else{const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0)}el.dataset.done=1})}
-const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info','track','rewards'];
+const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info','track','rewards','quote'];
 // Title, description and address for search engines and link previews come from src/pages.json (also used by the build).
 function pageMeta(k,title){const m=SPM[k]||SPM.home,url=SITE_ORIGIN+m.path;document.title=title||m.title;
  const set=(sel,attr,v)=>{const e=document.head.querySelector(sel);if(e)e.setAttribute(attr,v)};
@@ -2729,11 +2729,11 @@ function pageMeta(k,title){const m=SPM[k]||SPM.home,url=SITE_ORIGIN+m.path;docum
 function setLD(obj){let e=document.getElementById('pageLD');if(!obj){if(e)e.remove();return}if(!e){e=document.createElement('script');e.type='application/ld+json';e.id='pageLD';document.head.appendChild(e)}e.textContent=JSON.stringify(obj)}
 function shopLD(){const bs=liveBundles();if(!bs.length)return setLD(null);setLD({'@context':'https://schema.org','@graph':bs.map(b=>({'@type':'Product',name:`${b.name} · ${b.size} photo keepsake${b.size>1?'s':''}`,brand:{'@type':'Brand',name:'Snavvo'},description:`${b.size} photo keepsake${b.size>1?'s':''} made from your own photos, made in Singapore.`,image:SITE_ORIGIN+'/assets/og.png',offers:{'@type':'Offer',price:(+b.price).toFixed(2),priceCurrency:'SGD',availability:'https://schema.org/InStock',url:SITE_ORIGIN+'/shop'}}))})}
 function faqLD(){const qs=$$('#sp-info details').map(d=>({q:(d.querySelector('summary')||{}).textContent||'',a:(d.querySelector('p')||{}).textContent||''})).filter(x=>x.q&&x.a);setLD(qs.length?{'@context':'https://schema.org','@type':'FAQPage',mainEntity:qs.map(x=>({'@type':'Question',name:x.q.trim(),acceptedAnswer:{'@type':'Answer',text:x.a.trim()}}))}:null)}
-function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite','online','navopen');
+function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}document.body.classList.add('sitemode');document.body.classList.remove('guestmode','preview','kiosk','fromsite','online','navopen','qtp');
  if(pg==='login'&&CLOUD.user){navTo('account');return}
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
- if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='track')renderTrack();if(pg==='rewards')renderRewardsPage();if(pg==='info')renderInfo(sub);renderFootContact();
+ if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='track')renderTrack();if(pg==='quote')renderQuote();if(pg==='rewards')renderRewardsPage();if(pg==='info')renderInfo(sub);renderFootContact();
  track('page_view',{page:pg==='info'?sub:pg});renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
 // Private dispatch page (/track?t=<token>): the parcel photo, courier and tracking number for one order.
 async function renderTrack(){const B=$('#trkBody'),t=new URLSearchParams(location.search).get('t')||'';
@@ -2751,6 +2751,50 @@ async function renderTrack(){const B=$('#trkBody'),t=new URLSearchParams(locatio
   <p class="mut" style="font-size:13px">Questions about your order? See <a href="/contact">Contact</a>.</p>`;
   const cp=$('#trkCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(j.no);cp.textContent='Copied'}catch{const n=$('#trkNo');if(n){const rg=document.createRange();rg.selectNodeContents(n);const se=getSelection();se.removeAllRanges();se.addRange(rg)}cp.textContent='Select and copy'}setTimeout(()=>{cp.textContent='Copy'},2000)}
  }catch{B.innerHTML=`<h1>We could not load this page</h1><p class="mut">Please check your connection and try again.</p><div class="trkacts"><button class="sbtn teal" onclick="renderTrack()">Try again</button></div>`}}
+// Private booking quote (/quote?t=<token>): the customer reads it, types their name to accept, then pays in full.
+const QERR={QUOTE_CHANGED:'This quote was just updated. Please read it again before accepting.',QUOTE_EXPIRED:'This quote has expired. Please contact us for a new one.',QUOTE_CANCELLED:'This quote is no longer available. Please contact us.',NAME_REQUIRED:'Please type your full name.',AGREE_REQUIRED:'Please tick the box to agree to the terms.',NOT_FOUND:'We could not find this quote.'};
+const qtDay=d=>d?new Date(d+'T12:00:00+08:00').toLocaleDateString('en-SG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+const qtTime=(st,h)=>{if(!st)return '';const [H,M]=st.split(':').map(Number),f=m=>{m=((m%1440)+1440)%1440;const hh=Math.floor(m/60),mm=m%60;return `${hh%12||12}${mm?':'+String(mm).padStart(2,'0'):''}${hh<12?'am':'pm'}`};const a=H*60+M;return h?`${f(a)} to ${f(a+Math.round(h*60))}`:f(a)};
+async function renderQuote(again){const B=$('#qtBody'),sp=new URLSearchParams(location.search),t=sp.get('t')||'';document.body.classList.add('qtp');
+ const bad=(h,m)=>{B.innerHTML=`<h1>${h}</h1><p class="mut">${m}</p><div class="trkacts"><a class="sbtn teal" href="/events">Event packages</a><a class="sbtn line" href="/contact">Contact us</a></div>`};
+ if(!/^[a-f0-9]{48}$/.test(t)){bad('We could not find this quote','The link may be incomplete. Open the link we sent you again, or contact us.');return}
+ if(!(CLOUD&&CLOUD.on)){bad('We could not load this quote','Please try again in a moment.');return}
+ if(!again)B.innerHTML='<p class="mut">Loading your quote…</p>';
+ let j;try{j=await CLOUD.getQuote(t)}catch{B.innerHTML=`<h1>We could not load this quote</h1><p class="mut">Please check your connection and try again.</p><div class="trkacts"><button class="sbtn teal" type="button" id="qtRetry">Try again</button></div>`;$('#qtRetry').onclick=()=>renderQuote();return}
+ if(!j){bad('We could not find this quote','The link may be incomplete or the quote was replaced. Open the latest link we sent you, or contact us.');return}
+ const q=j.quote||{},st=j.status,sel=q.seller||{},paid=st==='paid',acc=st==='accepted',open=st==='sent'&&!j.expired,extra=Math.round((+q.blocks||0)*(+q.blockPrice||0)*100)/100,gst=Math.round((+q.total||0)*(+q.gstRate||0)/(100+(+q.gstRate||0))*100)/100;
+ const back=sp.get('paid')==='1'&&!paid,when=a=>new Date(a).toLocaleString('en-SG',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+ const banner=paid?`<div class="qtban ok">${I('check')}<span>Booking confirmed. Paid on ${esc(when(j.paidAt))}. We'll be in touch before your event.</span></div>`
+  :back?`<div class="qtban">${I('clock')}<span>Thank you. We're confirming your payment; this page updates in a moment.</span></div>`
+  :acc?`<div class="qtban">${I('check')}<span>Accepted by ${esc(j.accepted.name)} on ${esc(when(j.accepted.at))}. Pay below to reserve your date.</span></div>`
+  :st==='cancelled'?`<div class="qtban">${I('x')}<span>This quote has been cancelled. Please contact us if you'd still like to book.</span></div>`
+  :j.expired?`<div class="qtban">${I('clock')}<span>This quote expired on ${esc(qtDay(q.expires))}. Please contact us for a new quote.</span></div>`:'';
+ B.innerHTML=`<div><span class="kick">Quotation ${esc(j.ref)}</span><h1>Your Snavvo live keepsake station</h1><p class="mut" style="margin:6px 0 0">Prepared for ${esc(q.name)}${open?` · valid until ${esc(qtDay(q.expires))}`:''}</p></div>${banner}
+ <div class="trkcard qtev"><div><span>Date</span><b>${esc(qtDay(q.date))}</b></div><div><span>Time</span><b>${esc(qtTime(q.start,+q.hours))}</b></div>${q.venue?`<div><span>Venue</span><b>${esc(q.venue)}</b></div>`:''}</div>
+ <table class="qttab"><thead><tr><th>Item</th><th class="n">Amount</th></tr></thead><tbody><tr><td>${esc(q.desc||'Live keepsake station')}<div class="mut" style="font-size:13px">${+q.comp||0} complimentary magnets</div></td><td class="n">${money(+q.price||0)}</td></tr>
+  ${+q.blocks?`<tr><td>Extra magnets: ${+q.blocks} block${+q.blocks===1?'':'s'} of ${+q.blockSize||50} at ${money(+q.blockPrice||0)}</td><td class="n">${money(extra)}</td></tr>`:''}</tbody>
+  <tfoot><tr><td>Total</td><td class="n">${money(+q.total||0)}</td></tr><tr class="g"><td colspan="2">Includes ${money(gst)} GST (${+q.gstRate||0}%)</td></tr></tfoot></table>
+ ${(q.includes||[]).length?`<div class="trkcard"><h2>What's included</h2><ul class="qtinc">${q.includes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ ${q.note?`<div class="trkcard"><h2>A note from us</h2><p style="margin:0;white-space:pre-line">${esc(q.note)}</p></div>`:''}
+ <div><h2>Booking terms</h2><ol class="qtterms">${(q.terms||[]).map(x=>{const k=x.indexOf(': ');return `<li>${k>0&&k<30?`<b>${esc(x.slice(0,k))}:</b> ${esc(x.slice(k+2))}`:esc(x)}</li>`}).join('')}</ol></div>
+ ${open?`<form class="qtacc qtnp" id="qtAcc" novalidate><h2 style="margin:0">Accept this quote</h2>
+  <label class="qtlbl" for="qtName">Your full name</label><input type="text" id="qtName" autocomplete="name" maxlength="100" required aria-describedby="qtSigHelp">
+  <p class="mut" id="qtSigHelp" style="margin:-4px 0 0;font-size:13px">Typing your name here is your signature.</p>
+  <label class="qtchk"><input type="checkbox" id="qtAgree"><span>I have read and agree to the booking terms above, and I accept this quote for ${money(+q.total||0)}.</span></label>
+  <p class="qterr" id="qtErr" role="alert"></p><button class="sbtn teal wide" type="submit">Accept quote ${I('right')}</button>
+  <p class="mut" style="margin:0;font-size:13px">Next, you'll pay ${money(+q.total||0)} online. Your date is reserved once payment is received.</p></form>`:''}
+ ${acc||paid?`<div class="trkcard"><span class="k">Accepted and signed</span><span class="qtsig">${esc(j.accepted.name)}</span><span class="mut" style="font-size:13px">${esc(when(j.accepted.at))} · quote version ${esc(String(j.accepted.version||'').slice(0,10))}</span></div>`:''}
+ ${acc&&!back?`<div class="qtnp" style="display:grid;gap:8px"><button class="sbtn teal wide" type="button" id="qtPay">Pay ${money(+q.total||0)} to confirm</button><p class="qterr" id="qtPayErr" role="alert"></p></div>`:''}
+ <div class="qtfrom"><b>${esc(sel.name||'Custominations Pte Ltd')}</b>${sel.uen?` · UEN ${esc(sel.uen)}`:''}${sel.gstNo?` · GST Reg. No. ${esc(sel.gstNo)}`:''}<br>${esc(sel.address||'')}<br>${sel.email?`<a href="mailto:${esc(sel.email)}">${esc(sel.email)}</a>`:''}${sel.phone?` · ${esc(sel.phone)}`:''}<br>Snavvo is a brand of Custominations Pte Ltd.</div>
+ ${acc||paid?`<div class="trkacts qtnp"><button class="sbtn line" type="button" id="qtPrint">${I('download')}Save as PDF</button></div>`:''}`;
+ const pr=$('#qtPrint');if(pr)pr.onclick=()=>window.print();
+ const f=$('#qtAcc');if(f)f.onsubmit=async e=>{e.preventDefault();const n=$('#qtName').value.trim(),ag=$('#qtAgree').checked,er=$('#qtErr'),b=f.querySelector('[type=submit]');
+  if(n.replace(/\s+/g,' ').length<3||!/\p{L}/u.test(n)){er.textContent=QERR.NAME_REQUIRED;$('#qtName').focus();return}if(!ag){er.textContent=QERR.AGREE_REQUIRED;$('#qtAgree').focus();return}
+  er.textContent='';b.disabled=true;try{await CLOUD.acceptQuote(t,n,true,j.version);await renderQuote(true);const p=$('#qtPay');if(p)p.focus()}
+  catch(x){const k=Object.keys(QERR).find(k=>String(x&&x.message).includes(k));er.textContent=k?QERR[k]:'Could not accept. Please check your connection and try again.';b.disabled=false;if(k==='QUOTE_CHANGED'||k==='QUOTE_EXPIRED'||k==='QUOTE_CANCELLED')setTimeout(()=>renderQuote(true),2500)}};
+ const pb=$('#qtPay');if(pb)pb.onclick=async()=>{const er=$('#qtPayErr');pb.disabled=true;er.textContent='';try{const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'quote',token:t})}),d=await r.json().catch(()=>({}));
+  if(r.ok&&d.url){location.href=d.url;return}er.textContent=r.status===501?"Online payment isn't switched on yet. We'll contact you with payment details to confirm your date.":(d.error||'Payment could not start. Please try again.');pb.disabled=false}catch{er.textContent='Payment could not start. Please check your connection and try again.';pb.disabled=false}};
+ if(back){const n=(+B.dataset.polls||0)+1;B.dataset.polls=n;if(n<12)setTimeout(()=>{if(!$('#sp-quote').hidden)renderQuote(true)},2500)}}
 // Public Rewards page (/rewards). Every number comes from Settings → Snavvo Rewards, so the page always matches checkout.
 function rwStepText(x){return x.kind==='addon'?'A free add-on':`${money(+x.amount||0)} off${x.freeShip?' + free delivery':''}`}
 function renderRewardsPage(){const B=$('#rwPage');if(!B)return;const R=rwR(),L=(R.ladder||[]).slice().sort((a,b)=>a.n-b.n),u=CLOUD.on&&CLOUD.user&&!CLOUD.customer.isGuest();let ref='';try{ref=localStorage.getItem('snv_ref')||''}catch(e){}
@@ -2773,8 +2817,9 @@ function renderRewardsPage(){const B=$('#rwPage');if(!B)return;const R=rwR(),L=(
   <li>Rewards have no cash value and can't be exchanged or transferred. We may cancel rewards gained through misuse.</li></ul>`}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
+$$('[name=qWho]').forEach(r=>r.onchange=()=>{const org=$('[name=qWho]:checked').value==='org';$('#corpBox').hidden=!org;$('#enqForm').hidden=org});
 $('#enqForm').onsubmit=e=>{e.preventDefault();const c=$('#qContact').value.trim(),isMail=/@/.test(c),err=(m,f)=>{$('#qErr').textContent=m;if(f)$(f).focus()};
- const v={kind:'check-date',date:$('#qDate').value,guests:+$('#qGuests').value||0,type:$('#qType').value,pkg:$('#qPkg').value,name:$('#qName').value.trim(),email:isMail?c:'',mobile:isMail?'':c,t:Date.now()};
+ const v={kind:'check-date',who:'private',date:$('#qDate').value,guests:+$('#qGuests').value||0,type:$('#qType').value,pkg:$('#qPkg').value,name:$('#qName').value.trim(),email:isMail?c:'',mobile:isMail?'':c,t:Date.now()};
  if(!v.date)return err('Please pick your event date.','#qDate');if(v.date<new Date(Date.now()+288e5).toISOString().slice(0,10))return err('That date has passed. Please pick a date from today.','#qDate');
  if(!v.guests)return err('Please add your guest count.','#qGuests');if(!v.name)return err('Please add your name.','#qName');
  if(isMail?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c):!/^\+?[\d\s-]{8,}$/.test(c))return err('Please add an email or a mobile number so we can reply.','#qContact');
@@ -2796,7 +2841,7 @@ function updCart(){const n=cartPcs(),c=$('#cartCnt'),a=$('#navCart');if(c){c.hid
 function updSticky(pg){const t=$('#mbarTxt'),go=$('#mbarGo'),R=shopR(),bs=liveBundles();if(!t)return;const each=bs.length?Math.min(...bs.map(b=>b.price/b.size)):0;
  t.textContent=[each?`From ${money(Math.round(each*100)/100)}`:'',+R.freeOver?`Free delivery from ${money(R.freeOver)}`:''].filter(Boolean).join(' · ');
  pg=pg||curPage();const sel=(pg==='shop'||pg==='')&&typeof shopPick==='function'?shopPick():null;if(go)go.href=pg==='shop'&&sel?'/#bundle-'+sel.id:'/shop';
- const bar=$('#mbar');if(bar)bar.hidden=['login','account','track'].includes(pg)}
+ const bar=$('#mbar');if(bar)bar.hidden=['login','account','track','quote'].includes(pg)}
 // Star rating, reviews and events done: only real numbers entered in Settings → Checkout rules are shown.
 function renderProof(){const P=(shopR().proof)||{},r=+P.rating,n=+P.reviews,ev=+P.events;
  $$('[data-proof]').forEach(el=>{const parts=[];if(r>0&&n>0)parts.push(`<span><span class="stars" aria-hidden="true">${I('star').repeat(Math.round(r))}</span>${r.toFixed(1)} from ${n} review${n>1?'s':''}</span>`);if(ev>0)parts.push(`<span>${I('heart')}${ev} event${ev>1?'s':''} done</span>`);el.innerHTML=parts.join('');el.hidden=!parts.length})}
@@ -4121,6 +4166,91 @@ function renderBundles(){const t=$('#bunt');if(!t)return;S.bundles=S.bundles||[]
  $$('#bunt [data-bpk]').forEach(cb=>cb.onchange=()=>{const b=S.bundles[+cb.closest('tr').dataset.bi],id=cb.dataset.bpk;if(cb.checked){if(!b.prods.includes(id))b.prods.push(id)}else{if(b.prods.length<=1){toast('Allow at least one keepsake.','x');return renderBundles()}b.prods=b.prods.filter(x=>x!==id)}done()});
  $$('#bunt [data-bdel]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.armed){const b=S.bundles.splice(+btn.dataset.bdel,1)[0];done(`${b.name} deleted.`);return}btn.dataset.armed=1;btn.classList.add('armed');btn.innerHTML=I('check');btn.title='Tap again to delete';toast('Tap the tick to delete this bundle.','trash');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.classList.remove('armed');btn.innerHTML=I('trash')}},4000)})}
 $('#bunAdd').onclick=()=>{S.bundles=S.bundles||[];const big=S.bundles.reduce((m,b)=>Math.max(m,b.size),0),size=big?Math.min(60,big+3):1;S.bundles.push({id:'b'+Date.now().toString(36),name:`${size} pack`,size,price:size*6,prods:PRODUCTS.slice(0,3).map(p=>p.id),active:false,badge:''});save();renderBundles();toast('Bundle added. Set its price, then switch it on.','plus');const r=$$('#bunt tr');const last=r[r.length-1];if(last){const n=last.querySelector('[data-bk=name]');if(n){n.focus();n.select()}}};
+// ---------- Private bookings: enquiry -> quote -> customer accepts online (types name + ticks) -> pays in full.
+// Corporate events never go through here: they email in and get a formal contract.
+const CO={seller:'Custominations Pte Ltd',uen:'202201089M',gstNo:'202201089M',address:'421 Tagore Industrial Avenue, Tagore 8, #03-30, Singapore 787805',email:'eugene@custominations.com',phone:'+65 8881 6821'};
+const QT={blockSize:50,blockPrice:50,validDays:14,refundPct:70,refundDays:7,termsVersion:'private-2026-12'};
+const QPKG={Essential:{hours:2,comp:100,price:688},Signature:{hours:3,comp:200,price:1288},Premium:{hours:4,comp:350,price:2188}};
+const qSeller=()=>{const R=shopR();return {name:R.seller||CO.seller,uen:R.uen||CO.uen,gstNo:R.gstNo||CO.gstNo,address:R.address||CO.address,email:CO.email,phone:R.whatsapp||CO.phone}};
+const qLink=q=>`${location.origin}/quote?t=${q.token}`;
+const qDay=d=>d?new Date(d+'T12:00:00+08:00').toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'';
+const qTerms=q=>{const bs=q.blockSize,bp=q.blockPrice,em=CO.email;return [
+ `Payment: the full amount is paid online when you accept this quote. Your date is reserved only once payment is received.`,
+ `Complimentary magnets: the ${q.comp} complimentary magnets are for this event only. Any that are not used are not refunded, exchanged, carried forward to another event or converted to cash.`,
+ `Extra magnets: sold in blocks of ${bs} at S$${bp} a block. Blocks bought before the event must be confirmed at least 3 working days before it. Blocks added on the day are subject to availability. Each block is charged in full, even if not all ${bs} magnets are used.`,
+ `Extra time: must be confirmed at least 30 minutes before the session ends. It is charged separately and does not include extra complimentary magnets.`,
+ `Cancellation: email your request to ${em}. Cancellations are subject to our approval. If we receive your request ${QT.refundDays} days or more before the event date, we refund ${QT.refundPct}% of the amount paid. If we receive it less than ${QT.refundDays} days before, no refund is given.`,
+ `Change of date: you may move your event to a new date once at no charge, if you email us at least ${QT.refundDays} days before the original date and we are available on the new date. Any other change of date is treated as a cancellation.`,
+ `At the venue: please provide a power point near the station and a table and chairs. A backdrop is not included unless it is listed in this quote.`,
+ `Prices include ${q.gstRate}% GST. This quote is valid until ${qDay(q.expires)}.`,
+ `Events outside our control: Custominations Pte Ltd is not responsible for delays or for being unable to attend because of events outside its reasonable control, such as severe weather, government restrictions, venue closure or power failure. If this happens, we will contact you to arrange a new date.`,
+ `Photos: guests' photos are used only to make their keepsakes and are deleted after the event.`,
+ `Acceptance: by typing your full name and ticking the box, you accept this quote and these terms. Your typed name counts as your signature.`]};
+const qCalc=q=>{const extra=Math.round((+q.blocks||0)*(+q.blockPrice||0)*100)/100,total=Math.round(((+q.price||0)+extra)*100)/100;return {extra,total,gst:gstOf(total,q.gstRate)}};
+const qState=q=>q.status==='paid'?['Paid','st-ready']:q.status==='accepted'?['Accepted, awaiting payment','st-printing']:q.status==='cancelled'?['Cancelled','st-collected']:q.expires&&q.expires<new Date(Date.now()+288e5).toISOString().slice(0,10)?['Expired','st-collected']:['Sent','st-new'];
+const qMsg=q=>`Hi ${q.name},\n\nThank you for your enquiry. Here is your Snavvo quote ${q.ref} for ${qDay(q.date)}:\n${qLink(q)}\n\nTo confirm your booking, open the link, read the terms, type your name to accept and pay online. The quote is valid until ${qDay(q.expires)}.\n\nThank you,\nSnavvo`;
+function nextQRef(){const yy=String(new Date().getFullYear()).slice(2),n=(S.quotes||[]).reduce((m,q)=>{const x=/^SNQ(\d\d)-(\d+)$/.exec(q.ref||'');return x&&x[1]===yy?Math.max(m,+x[2]):m},0)+1;return `SNQ${yy}-${String(n).padStart(4,'0')}`}
+function renderBookings(){const P=$('#bkPanel');if(!P)return;P.hidden=!isHQ();if(!isHQ())return;
+ const Q=(S.quotes||[]).slice().reverse();
+ $('#qList').innerHTML=Q.length?Q.map(q=>{const [lb,cl]=qState(q),open=q.status==='sent'&&lb==='Sent';return `<tr><td><b style="white-space:nowrap">${esc(q.ref)}</b><div class="mut">${fmtT(q.t)}</div></td><td>${esc(q.name)}<div class="mut">${esc([q.email,q.mobile].filter(Boolean).join(' · '))}</div></td><td>${esc(qDay(q.date))}${q.start?' · '+esc(q.start):''}<div class="mut">${esc(q.pkg||'')}${q.venue?' · '+esc(q.venue):''}</div></td><td class="n">${money(q.total)}</td>
+  <td><span class="chip ${cl}">${lb}</span>${q.accepted?`<div class="mut" style="margin-top:4px">Signed by ${esc(q.accepted.name)}, ${fmtT(Date.parse(q.accepted.at))}</div>`:''}${q.paidAt?`<div class="mut">Paid ${fmtT(q.paidAt)}${q.payment&&q.payment.method==='manual'?' (marked by you)':''}</div>`:''}</td>
+  <td><div class="row" style="gap:6px;flex-wrap:wrap">${q.status!=='cancelled'?`<button class="btn sm" data-qcopy="${q.id}" type="button">${I('copy')}Copy link</button>`:''}${open?`${q.email?`<a class="btn sm" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Your Snavvo quote '+q.ref)}&body=${encodeURIComponent(qMsg(q))}">${I('mail')}Email</a>`:''}${q.mobile?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${(q.mobile.replace(/\D/g,'').length===8?'65':'')+q.mobile.replace(/\D/g,'')}?text=${encodeURIComponent(qMsg(q))}">${I('chat')}WhatsApp</a>`:''}<button class="btn sm" data-qedit="${q.id}" type="button">${I('pen')}Edit</button>`:''}${q.status==='accepted'?`<button class="btn sm" data-qpaid="${q.id}" type="button">${I('check')}Mark paid</button>`:''}${q.status==='sent'||q.status==='accepted'?`<button class="btn sm ghost" data-qcancel="${q.id}" type="button">${I('x')}Cancel</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty">${I('send')}<span>No quotes yet. Make one from an enquiry below, or press New quote.</span></div></td></tr>`;
+ const E=(S.enquiries||[]).slice().reverse();
+ $('#enqt').innerHTML=E.length?E.map(q=>{const made=(S.quotes||[]).find(x=>x.enquiry&&x.enquiry===q.id&&x.status!=='cancelled');return `<tr><td>${fmtT(q.t)}</td><td><b>${esc(q.name)}</b>${q.company?`<div class="mut">${esc(q.company)}</div>`:''}</td><td>${esc([q.email,q.mobile].filter(Boolean).join(' · '))}</td><td>${q.kind==='plan'?'Vendor plan: '+esc(q.plan||''):esc(q.type||'')+(q.date?' · '+esc(qDay(q.date)):'')}${q.pkg?`<div class="mut">${esc(q.pkg)}</div>`:''}</td><td class="n">${q.guests||'—'}</td><td>${esc(q.msg||'')}</td>
+  <td>${q.kind==='plan'?'':made?`<span class="chip">${esc(made.ref)}</span>`:q.id?`<button class="btn sm p" data-qfrom="${q.id}" type="button">${I('send')}Make quote</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty">${I('cal')}<span>No enquiries yet.</span></div></td></tr>`;
+ $$('[data-qcopy]').forEach(b=>b.onclick=async()=>{const q=S.quotes.find(x=>x.id===b.dataset.qcopy);try{await navigator.clipboard.writeText(qLink(q));toast('Quote link copied.','copy')}catch{toast('Copy failed: '+qLink(q),'x')}});
+ $$('[data-qedit]').forEach(b=>b.onclick=()=>openQuoteForm(S.quotes.find(x=>x.id===b.dataset.qedit)));
+ $$('[data-qfrom]').forEach(b=>b.onclick=()=>{const e=S.enquiries.find(x=>String(x.id)===b.dataset.qfrom);openQuoteForm(null,e)});
+ const twice=(b,label,go)=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed='1';const t=b.innerHTML;b.textContent=label;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.innerHTML=t}},4000);return}b.disabled=true;try{await go()}catch(x){toast(x.message||'Could not save.','x');b.disabled=false}};
+ $$('[data-qcancel]').forEach(b=>twice(b,'Press again to cancel',async()=>{await CLOUD.setQuoteStatus(b.dataset.qcancel,'cancelled');toast('Quote cancelled. The link no longer works.','x');renderBookings()}));
+ $$('[data-qpaid]').forEach(b=>twice(b,'Press again: paid outside Stripe',async()=>{await CLOUD.setQuoteStatus(b.dataset.qpaid,'paid');toast('Marked as paid.','check');renderBookings()}));
+ $('#qNew').onclick=()=>openQuoteForm();
+}
+function openQuoteForm(q,enq){const F=$('#qForm');if(!(CLOUD&&CLOUD.on)){toast('Sign in to the cloud to send quotes.','x');return}
+ const plus14=new Date(Date.now()+288e5+QT.validDays*864e5).toISOString().slice(0,10),e=enq||{},pk=QPKG[e.pkg]||QPKG.Premium;
+ const v=q?{...q}:{name:e.name||'',email:e.email||'',mobile:e.mobile||'',date:e.date||'',start:'',hours:pk.hours,venue:'',pkg:QPKG[e.pkg]?e.pkg:'Premium',comp:pk.comp,price:pk.price,blocks:0,expires:plus14,note:'',internal:'',client:'',
+  desc:''};
+ const inc=q&&q.includes?q.includes.join('\n'):'';
+ F.innerHTML=`<form class="form qform" id="qf" novalidate><h3 class="full" style="margin:0">${q?'Edit quote '+esc(q.ref):'New quote'}${enq?` <span class="mut" style="font-weight:400">from ${esc(enq.name)}'s enquiry</span>`:''}</h3>
+  <label class="fld">Customer name<input id="qfName" required autocomplete="off" value="${esc(v.name)}"></label>
+  <label class="fld">Email<input id="qfEmail" type="email" value="${esc(v.email)}"></label>
+  <label class="fld">Mobile<input id="qfMobile" inputmode="tel" value="${esc(v.mobile)}"></label>
+  <label class="fld">Event date<input id="qfDate" type="date" required value="${esc(v.date)}"></label>
+  <label class="fld">Start time<input id="qfStart" type="time" required value="${esc(v.start)}"></label>
+  <label class="fld">Hours on site<input id="qfHours" type="number" min="1" max="12" step="0.5" value="${+v.hours||4}"></label>
+  <label class="fld full">Venue<input id="qfVenue" value="${esc(v.venue)}" placeholder="e.g. 12 Jalan Bukit, function room"></label>
+  <label class="fld">Package<select id="qfPkg">${[...Object.keys(QPKG),'Custom'].map(n=>`<option ${v.pkg===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="fld">Complimentary magnets<input id="qfComp" type="number" min="0" step="10" value="${+v.comp||0}"></label>
+  <label class="fld">Package price, incl. GST (S$)<input id="qfPrice" type="number" min="0" step="1" value="${+v.price||0}"></label>
+  <label class="fld">Extra magnets bought now (blocks of ${QT.blockSize})<input id="qfBlocks" type="number" min="0" max="40" step="1" value="${+v.blocks||0}"></label>
+  <label class="fld">Valid until<input id="qfExp" type="date" value="${esc(v.expires||plus14)}"></label>
+  <label class="fld full">What's included <span class="mut">(one per line)</span><textarea id="qfInc" rows="5">${esc(inc)}</textarea></label>
+  <label class="fld full">Note to the customer <span class="mut">(optional)</span><textarea id="qfNote" rows="2">${esc(v.note||'')}</textarea></label>
+  <label class="fld full">Internal note <span class="mut">(only HQ sees this)</span><input id="qfInt" value="${esc(v.internal||'')}"></label>
+  <p class="full qtot" id="qfTot" aria-live="polite"></p><p class="full qerr" id="qfErr" role="alert"></p>
+  <div class="full row" style="gap:8px"><button class="btn p" type="submit">${I('check')}${q?'Save changes':'Create quote'}</button><button class="btn ghost" type="button" id="qfX">Close</button></div></form>`;
+ const g=id=>$('#'+id),defInc=()=>[`Live keepsake station for ${+g('qfHours').value||0} hours`,`${+g('qfComp').value||0} complimentary magnets`,'Set-up and pack-down','Our crew on site','All materials','We arrive 30 minutes before your start time'];
+ let incTouched=!!inc;if(!inc)g('qfInc').value=defInc().join('\n');g('qfInc').oninput=()=>{incTouched=true};
+ const tot=()=>{const c=qCalc({price:+g('qfPrice').value,blocks:+g('qfBlocks').value,blockPrice:QT.blockPrice,gstRate:shopR().gstRate});g('qfTot').innerHTML=`Total <b>${money(c.total)}</b>${c.extra?` (package ${money(+g('qfPrice').value||0)} + ${+g('qfBlocks').value} block${+g('qfBlocks').value===1?'':'s'} ${money(c.extra)})`:''} · includes ${money(c.gst)} GST`;if(!incTouched)g('qfInc').value=defInc().join('\n')};
+ ['qfPrice','qfBlocks','qfHours','qfComp'].forEach(id=>g(id).oninput=tot);
+ g('qfPkg').onchange=()=>{const p=QPKG[g('qfPkg').value];if(p){g('qfHours').value=p.hours;g('qfComp').value=p.comp;g('qfPrice').value=p.price}tot()};tot();
+ g('qfX').onclick=()=>{F.innerHTML=''};
+ g('qf').onsubmit=async ev=>{ev.preventDefault();const err=(m,f)=>{g('qfErr').textContent=m;if(f)g(f).focus()};
+  const name=g('qfName').value.trim(),email=g('qfEmail').value.trim(),mobile=g('qfMobile').value.trim(),date=g('qfDate').value,start=g('qfStart').value,price=+g('qfPrice').value;
+  if(!name)return err('Add the customer\'s name.','qfName');if(!email&&!mobile)return err('Add an email or mobile so you can send the link.','qfEmail');
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return err('That email does not look right.','qfEmail');
+  if(!date||date<new Date(Date.now()+288e5).toISOString().slice(0,10))return err('Pick an event date from today.','qfDate');if(!start)return err('Add the start time.','qfStart');
+  if(!(price>0))return err('Add the package price.','qfPrice');
+  const base={name,email,mobile,date,start,hours:+g('qfHours').value||0,venue:g('qfVenue').value.trim(),pkg:g('qfPkg').value,desc:`${g('qfPkg').value==='Custom'?'Live keepsake station':'Live keepsake station, '+g('qfPkg').value+' package'}, ${+g('qfHours').value||0} hours`,
+   comp:+g('qfComp').value||0,price,blocks:Math.max(0,Math.floor(+g('qfBlocks').value||0)),blockSize:QT.blockSize,blockPrice:QT.blockPrice,gstRate:+shopR().gstRate||0,expires:g('qfExp').value||plus14,
+   includes:g('qfInc').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),note:g('qfNote').value.trim(),internal:g('qfInt').value.trim(),seller:qSeller(),termsVersion:QT.termsVersion};
+  const c=qCalc(base);base.total=c.total;base.terms=qTerms(base);
+  const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+  const row=q?{...q,...base}:{...base,id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),token:rnd(),ref:nextQRef(),enquiry:enq&&enq.id||null};
+  const btn=g('qf').querySelector('[type=submit]');btn.disabled=true;g('qfErr').textContent='';
+  try{await CLOUD.saveQuote(row);F.innerHTML='';renderBookings();toast(q?`Quote ${row.ref} updated. The customer sees the new version.`:`Quote ${row.ref} created. Copy the link or email it.`,'check')}
+  catch(x){btn.disabled=false;err(/QUOTE_LOCKED/.test(x.message)?'This quote has been accepted, so it can no longer be changed. Cancel it and make a new one.':'Could not save: '+(x.message||'try again'))}};
+ F.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>g('qfName').focus({preventScroll:true}),300)}
 function renderHQ(){renderBundles();renderCheckoutRules();renderRewardsAdmin();renderCosts();renderPricingModel();renderMachines();renderAutoDel();const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
  $('#hqstats').innerHTML=(FEATURES.franchise?kpi('store','Outlets',S.outlets.length):'')+kpi('cal','Events',S.events.length)+kpi('heart','Pieces made',all.reduce((s,x)=>s+pcsCount(x),0))+kpi('money',FEATURES.franchise?'Network revenue':'Revenue',money(rev))+(FEATURES.franchise?kpi('tag','Royalty due',money(S.outlets.reduce((s,ou)=>s+all.filter(x=>x.outlet===ou.id).reduce((a,x)=>a+x.total,0)*ou.royalty/100,0))):'');
  $('#spect').innerHTML=Object.values(SPECS).map(s=>`<tr><td><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="flex:none">${shapeArt(s,40)}</span><span><b>${esc(s.name)}</b><div class="mut">${s.shape==='circle'?'Circle':'Rounded square, '+s.radius+' mm corners'}</div></span></div></td><td class="n">${s.print} mm</td><td class="n">${s.cut} mm</td><td class="n">${s.face} mm ${s.wraps?'wraps':'flat'}</td><td class="n">${s.safe} mm</td><td class="n">${s.per}</td></tr>`).join('');
@@ -4130,7 +4260,7 @@ function renderHQ(){renderBundles();renderCheckoutRules();renderRewardsAdmin();r
   <div class="nums" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"><div><span class="mut">Events</span><b style="display:block;font-size:20px">${S.events.filter(e=>e.outlet===x.id).length}</b></div><div><span class="mut">Staff seats</span><b style="display:block;font-size:20px">${x.staff}</b></div><div><span class="mut">Sales</span><b style="display:block;font-size:20px">${money(s)}</b></div><div><span class="mut">Royalty ${x.royalty}%</span><b style="display:block;font-size:20px">${money(s*x.royalty/100)}</b></div></div>
   <button class="btn sm block" data-go="${esc(x.id)}">${I('store')}Open this outlet</button></div>`}).join('');
  $$('[data-go]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.go;if(!S.ev[S.cur])S.ev[S.cur]='auto';save();resetGuest();renderAll();toast('Switched to '+outlet().name,'store')});
- $('#enqt').innerHTML=(S.enquiries||[]).length?S.enquiries.slice().reverse().map(q=>`<tr><td>${fmtT(q.t)}</td><td><b>${esc(q.name)}</b></td><td>${esc(q.company||'—')}</td><td>${esc([q.email,q.mobile].filter(Boolean).join(' · '))}</td><td>${esc(q.type)}${q.date?' · '+esc(q.date):''}</td><td class="n">${q.guests||'—'}</td><td class="n">${q.hours||'—'}</td><td>${esc(q.msg||'')}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty">${I('cal')}<span>No enquiries yet.</span></div></td></tr>`;
+ renderBookings();
  $('#pin').value=curPin();$('#ret').value=S.retention||30;const old=oldOrders();$('#purgeMsg').textContent=old.length?`${old.length} order${old.length>1?'s are':' is'} older than ${S.retention} days. Download any proof packs first.`:'Nothing older than '+(S.retention||30)+' days.'}
 const oldOrders=()=>S.orders.filter(o=>!o.purged&&Date.now()-o.t>(S.retention||30)*864e5);
 $('#addo').onsubmit=e=>{e.preventDefault();const n=$('#on').value.trim();if(!n)return;const code=($('#ocode').value.trim()||n.replace(/[^A-Za-z]/g,'').slice(0,3)).toUpperCase();
@@ -4154,7 +4284,7 @@ function renderAll(){renderCtx();setTimeout(checkPlanExpiry,0);setTimeout(labelS
 function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=location.hash.slice(1);if(h==='pricing')h='shop';if(h in SITE_PATH){history.replaceState(history.state,'',SITE_PATH[h]+location.search);h=''}if(!h)h=pathPage()||'';_lastR=location.href;if(!h&&/^\/admin\/?$/.test(location.pathname))h='staff';if(CLOUD.authFlow){CLOUD.showLogin('setpw');return}CLOUD.hideLogin();
  if(h.startsWith('tv-')){hideSite();startTV(h.slice(3));return}stopTV();
  if(h.startsWith('kiosk-')){hideSite();startKiosk(h.slice(6));return}if(isPubKiosk()){document.body.classList.remove('kiosk','kioskpub','guestmode');keepAwake(false)}
- const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info',track:'track',rewards:'rewards'};if(h in SITE){showSite(SITE[h],h);return}
+ const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info',track:'track',rewards:'rewards',quote:'quote'};if(h in SITE){showSite(SITE[h],h);return}
  if(/^(paid|unpaid)-[a-z0-9]{4,32}$/.test(h)){const k=h.indexOf('-');ACCT_FOCUS={mode:h.slice(0,k),id:h.slice(k+1)};showSite('account');return}
  if(h==='plan-ok'||h==='plan-cancel'){history.replaceState(null,'','/admin#staff');if(h==='plan-ok')planReturn();else setTimeout(()=>toast('Payment cancelled. Your plan has not changed.','x'),300);h='staff'}
  if(h.startsWith('order-')){location.replace('#shop');return}if(h==='order'||h.startsWith('bundle-')){CLOUD.hideLogin();hideSite();startOnline(h.startsWith('bundle-')?h.slice(7):'');return}
@@ -4245,7 +4375,7 @@ var CLOUD = (() => {
   // ---------- a clean start (no sample data) for a live site
   C.cleanStart = () => {
     S.outlets = [{ id: 'hq', code: 'SNV', name: 'Snavvo', domain: location.host, royalty: 0, staff: 1, prices: {} }];
-    S.events = []; S.orders = []; S.sheets = []; S.enquiries = []; S.cur = 'hq'; S.ev = { hq: 'auto' };
+    S.events = []; S.orders = []; S.sheets = []; S.enquiries = []; S.quotes = []; S.cur = 'hq'; S.ev = { hq: 'auto' };
     ensureWalkins();
   };
   C.cleanStart();
@@ -4388,6 +4518,20 @@ var CLOUD = (() => {
   C.previewRewards = async (sub, items, code, contact) => { const { data, error } = await sb.rpc('preview_rewards', { p_sub: sub, p_items: items, p_code: code || '', p_contact: contact || {} }); if (error) throw error; return data };
   C.myRewards = async () => { const { data, error } = await sb.rpc('my_rewards'); if (error) throw error; return data };
   C.enquiry = async v => { const { error } = await sb.from('enquiries').insert({ data: v }); if (error) throw error };
+  // Private booking quotes. Customers read and accept by the private link only; HQ creates and manages them.
+  C.getQuote = async t => { const { data, error } = await sb.rpc('get_quote', { p_token: t }); if (error) throw error; return data };
+  C.acceptQuote = async (t, name, agree, version) => { const { data, error } = await sb.rpc('accept_quote', { p_token: t, p_name: name, p_agree: agree, p_version: version }); if (error) throw error; return data };
+  const quoteRow = r => ({ id: r.id, token: r.token, enquiry: r.enquiry_id, status: r.status, version: r.version, accepted: r.accepted, payment: r.payment, paidAt: r.paid_at ? Date.parse(r.paid_at) : 0, t: Date.parse(r.created_at), ...r.data });
+  const QFIELDS = ['ref', 'name', 'email', 'mobile', 'date', 'start', 'hours', 'venue', 'pkg', 'desc', 'price', 'comp', 'blocks', 'blockPrice', 'blockSize', 'total', 'gstRate', 'expires', 'includes', 'client', 'note', 'terms', 'termsVersion', 'seller', 'internal'];
+  C.saveQuote = async q => {
+    const data = {}; QFIELDS.forEach(k => { if (q[k] !== undefined) data[k] = q[k] });
+    const ex = (S.quotes || []).find(x => x.id === q.id);
+    const { error } = ex ? await sb.from('quotes').update({ data }).eq('id', q.id)
+      : await sb.from('quotes').insert({ id: q.id, token: q.token, enquiry_id: q.enquiry || null, data });
+    if (error) throw error; await C.loadQuotes();
+  };
+  C.setQuoteStatus = async (id, status) => { const { error } = await sb.from('quotes').update({ status, ...(status === 'paid' ? { payment: { method: 'manual', at: new Date().toISOString(), by: C.user && C.user.email } } : {}) }).eq('id', id); if (error) throw error; await C.loadQuotes() };
+  C.loadQuotes = async () => { if (!isHqMe()) { S.quotes = []; return } const { data, error } = await sb.from('quotes').select('*').order('created_at'); if (!error) S.quotes = (data || []).map(quoteRow) };
 
   // ---------- staff: push local changes (called from save())
   let pushing = false, again = false, retry;
@@ -4442,9 +4586,9 @@ var CLOUD = (() => {
     C.me = data || null;
   }
   async function loadStaff() {
-    const [pv, od, sh, eq, hp] = await Promise.all([
+    const [pv, od, sh, eq, , hp] = await Promise.all([
       sb.from('outlet_private').select('outlet_id,data'),
-      fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'),
+      fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'), C.loadQuotes(),
       isHqMe() ? sb.from('hq_private').select('data').eq('id', 'main').maybeSingle() : Promise.resolve({ data: null }),
     ]);
     // Each outlet row we may see (RLS: our own outlet; HQ: all). An outlet with no row yet can be created by saving.
@@ -4458,7 +4602,7 @@ var CLOUD = (() => {
     if (isHqMe()) { if (hp && !hp.error) { applyHq(hp.data && hp.data.data); sig.hq = JSON.stringify(split().hq) } }
     S.orders = od.map(fromRow); snap.clear(); S.orders.forEach(o => snap.set(o.id, rsig(o)));
     S.sheets = sh.map(r => r.data); sheetIds.clear(); sh.forEach(r => sheetIds.add(r.id));
-    S.enquiries = eq.map(r => ({ ...r.data, t: Date.parse(r.created_at) }));
+    S.enquiries = eq.map(r => ({ ...r.data, id: r.id, t: Date.parse(r.created_at) }));
     if (C.me.outlet_id && S.outlets.find(o => o.id === C.me.outlet_id)) S.cur = C.me.outlet_id;
     C.ensureImgs(recent());
   }
@@ -4481,6 +4625,13 @@ var CLOUD = (() => {
       if (isHqMe()) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'hq_private' }, p => {
         if (!p.new || !p.new.data) return; applyHq(p.new.data); const s = JSON.stringify(split().hq);
         if (s === sig.hq) return; sig.hq = s; refresh();
+      });
+      if (isHqMe()) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'quotes' }, p => {
+        if (!p.new || !p.new.id) return; const q = quoteRow(p.new), i = (S.quotes || []).findIndex(x => x.id === q.id);
+        const was = i >= 0 ? S.quotes[i].status : '';
+        if (i < 0) (S.quotes = S.quotes || []).push(q); else S.quotes[i] = q;
+        if (was && was !== q.status && (q.status === 'accepted' || q.status === 'paid')) toast(`Quote ${q.ref} ${q.status === 'paid' ? 'paid' : 'accepted by ' + ((q.accepted && q.accepted.name) || 'the customer')}`, 'check');
+        rerender();
       });
       ch.on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => {
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; S.orders = S.orders.filter(o => o.id !== id); snap.delete(id); return rerender() }

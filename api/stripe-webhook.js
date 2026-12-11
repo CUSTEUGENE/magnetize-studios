@@ -7,6 +7,34 @@ const L = require('./_lib/common');
 
 const HOURS = { pass24: 24, pass48: 48 };
 
+// How they paid (card, international card or PayNow) and Stripe's actual fee, when Stripe has it.
+async function payInfo(e, s) {
+  const out = {};
+  if (!s.payment_intent || !e.stripeKey) return out;
+  try {
+    const pi = await L.stripe(e, 'GET', `payment_intents/${encodeURIComponent(s.payment_intent)}?expand[]=latest_charge.balance_transaction`);
+    const ch = (pi && pi.latest_charge) || {}, pm = ch.payment_method_details || {};
+    if (pm.type) out.payMethod = pm.type === 'card' ? (pm.card && pm.card.country && pm.card.country !== 'SG' ? 'card_intl' : 'card') : pm.type;
+    const bt = ch.balance_transaction;
+    if (bt && typeof bt === 'object' && Number.isFinite(+bt.fee)) out.stripeFee = Math.round(+bt.fee) / 100;
+  } catch { /* not needed to record the payment */ }
+  return out;
+}
+
+// Private booking quote paid in full: mark it paid and email the customer a confirmation with their quote link.
+async function quotePaid(e, s, site) {
+  const id = s.metadata && s.metadata.quote_id; if (!id) return 'no quote';
+  const q = (await L.sbGet(e, `quotes?id=eq.${encodeURIComponent(id)}&select=id,token,status,data`))[0];
+  if (!q) return 'quote missing';
+  if (q.status === 'paid') return 'already paid';
+  const d = q.data || {}, expected = L.cents(d.total), got = +s.amount_total || 0;
+  const payment = { method: 'stripe', session: s.id, payment_intent: s.payment_intent || null, amount: got, currency: s.currency, ...(await payInfo(e, s)), ...(got !== expected ? { mismatch: { expected, got } } : {}) };
+  await L.sbPatch(e, `quotes?id=eq.${encodeURIComponent(id)}`, { status: 'paid', payment });
+  const to = d.email || (s.customer_details && s.customer_details.email) || s.customer_email;
+  try { await L.sendEmail(e, to, `Your Snavvo booking ${d.ref || ''} is confirmed`, L.quotePaidHtml(d, `${site}/quote?t=${q.token}`)) } catch { /* the booking is recorded; the email can be resent */ }
+  return 'quote paid';
+}
+
 async function orderPaid(e, s) {
   const id = s.metadata && s.metadata.order_id; if (!id) return 'no order';
   const o = (await L.sbGet(e, `orders?id=eq.${encodeURIComponent(id)}&select=id,ref,created_at,data`))[0];
@@ -16,16 +44,8 @@ async function orderPaid(e, s) {
   const upd = { ...d, paid: true, pay: 'stripe', paidAt: Date.now(),
     stripe: { ...(d.stripe || {}), session: s.id, payment_intent: s.payment_intent || null, amount_total: got, currency: s.currency },
     ...(got !== expected ? { payMismatch: { expected, got } } : {}) };
-  // For the profit report: how they paid (card, international card or PayNow) and Stripe's actual fee, when Stripe has it.
-  if (s.payment_intent && e.stripeKey) {
-    try {
-      const pi = await L.stripe(e, 'GET', `payment_intents/${encodeURIComponent(s.payment_intent)}?expand[]=latest_charge.balance_transaction`);
-      const ch = (pi && pi.latest_charge) || {}, pm = ch.payment_method_details || {};
-      if (pm.type) upd.payMethod = pm.type === 'card' ? (pm.card && pm.card.country && pm.card.country !== 'SG' ? 'card_intl' : 'card') : pm.type;
-      const bt = ch.balance_transaction;
-      if (bt && typeof bt === 'object' && Number.isFinite(+bt.fee)) upd.stripeFee = Math.round(+bt.fee) / 100;
-    } catch { /* not needed to record the payment */ }
-  }
+  // For the profit report: how they paid and Stripe's actual fee.
+  Object.assign(upd, await payInfo(e, s));
   await L.sbPatch(e, `orders?id=eq.${encodeURIComponent(id)}`, { data: upd });
   if (!d.emailedAt) {
     const cfg = await L.config(e).catch(() => ({}));
@@ -85,7 +105,7 @@ module.exports = async (req, res) => {
     let result = 'ignored';
     if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {
       const paid = o.payment_status === 'paid' || o.payment_status === 'no_payment_required' || o.mode === 'subscription';
-      if (paid) { const k = o.metadata && o.metadata.kind; result = k === 'plan' ? await planBought(e, o) : k === 'fees' ? await feesPaid(e, o) : await orderPaid(e, o) }
+      if (paid) { const k = o.metadata && o.metadata.kind; result = k === 'plan' ? await planBought(e, o) : k === 'fees' ? await feesPaid(e, o) : k === 'quote' ? await quotePaid(e, o, L.origin(req)) : await orderPaid(e, o) }
       else result = 'waiting for payment';
     } else if (ev.type === 'customer.subscription.updated') result = await subscriptionChanged(e, o, false);
     else if (ev.type === 'customer.subscription.deleted') result = await subscriptionChanged(e, o, true);

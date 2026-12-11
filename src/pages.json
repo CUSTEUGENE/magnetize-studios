@@ -76,5 +76,11 @@
   "path": "/rewards",
   "title": "Snavvo Rewards · Loyalty and referrals",
   "desc": "S$5 off your 3rd order, a free add-on on your 5th and S$10 off plus free delivery on your 9th. Give a friend S$3 off and get S$3 credit."
+ },
+ "quote": {
+  "path": "/quote",
+  "title": "Your booking quote · Snavvo",
+  "desc": "Your Snavvo live keepsake station quote. Read the terms, accept online and pay to confirm your date.",
+  "noindex": true
  }
 }

@@ -3244,6 +3244,7 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
    <h2 class="rvh" style="margin:22px 0 8px">Order summary</h2><div class="sumtab" id="sumtab">${sumRows(t)}</div>
    <div class="deal" style="margin-top:12px">${I('lock')} Pay securely by card or PayNow with Stripe. We email your receipt and start printing straight away.</div>
    <label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photos and details are used only to make and deliver my order.</span></label>
+   <label class="chk"><input type="checkbox" id="mk" ${g.mkt?'checked':''}><span>Email me Snavvo offers and rewards news. <span class="mut">Optional. You can stop any time.</span></span></label>
    ${guest&&!u?`<p class="mut" style="margin:12px 0 0;font-size:14px">No account needed. Already have one? <button class="lnk" id="gLogin">Sign in</button> to use your saved address.</p>`:''}${needLogin?`<div class="deal" style="margin-top:14px">${I('lock')} Sign in or create a free account to pay. Your keepsakes stay in your cart.</div>`:''}<p class="err" id="ferr"></p>`;
    foot=`<div class="tot"><span class="mut">Total</span><b>${money(t.total)}</b></div>${needLogin?`<button class="btn p" id="gLogin">${I('lock')}Sign in to pay</button>`:`<button class="btn p paybtn" id="gNext" ${g.cart.length&&(!bm||t.pcs>=B.size)?'':'disabled'}>${I('lock')}<span><b>Pay ${money(t.total)}</b><small>Card or PayNow · secured by Stripe</small></span></button>`}`;
   }else{
@@ -3272,7 +3273,7 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
  if(g.step==='photo'){const f=$('#file');if(f)f.onchange=e=>{const fl=e.target.files;if(bm&&fl&&fl.length>1)return queueFiles(fl);load(fl[0])};if(g.img)buildEditor();nx.onclick=addToCart;
   const sk=$('#gSkip');if(sk)sk.onclick=()=>{g.img=null;if(g.queue&&g.queue.length)load(g.queue.shift());else step('bundle')}}
  if(g.step==='review'){$$('[data-dq]').forEach(b=>b.onclick=()=>{const c=g.cart[+b.dataset.dq];c.qty--;if(!c.qty)g.cart.splice(+b.dataset.dq,1);if(!g.cart.length)return step('item','back');renderGuest()});
-  $$('[data-iq]').forEach(b=>b.onclick=()=>{const lim=guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest.`,'x');return}g.cart[+b.dataset.iq].qty++;renderGuest()});$('#more').onclick=()=>{const lim=!bm&&guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest. Orders are just for you.`,'x');return}step(bm?'bundle':'item','back')};$('#nm').oninput=e=>g.name=e.target.value;$('#mb').oninput=e=>g.phone=e.target.value;const csb=$('#cs');if(csb)csb.onchange=e=>g.consent=e.target.checked;
+  $$('[data-iq]').forEach(b=>b.onclick=()=>{const lim=guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest.`,'x');return}g.cart[+b.dataset.iq].qty++;renderGuest()});$('#more').onclick=()=>{const lim=!bm&&guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest. Orders are just for you.`,'x');return}step(bm?'bundle':'item','back')};$('#nm').oninput=e=>g.name=e.target.value;$('#mb').oninput=e=>g.phone=e.target.value;const csb=$('#cs');if(csb)csb.onchange=e=>g.consent=e.target.checked;const mkb=$('#mk');if(mkb)mkb.onchange=e=>g.mkt=e.target.checked;
   const cc=$('#cc');if(cc)cc.oninput=e=>g.code=e.target.value;$$('[data-pay]').forEach(b=>b.onclick=()=>{g.pay=b.dataset.pay;g.dir='';renderGuest()});
   $$('[data-ful]').forEach(b=>b.onclick=()=>{g.ful=b.dataset.ful;g.dir='';renderGuest()});const ad=$('#ad');if(ad)ad.oninput=e=>{g.addr=e.target.value;g.addrAuto=false};const pcI=$('#pc');if(pcI)pcI.oninput=async e=>{g.postal=e.target.value.replace(/\D/g,'').slice(0,6);if(g.postal.length===6&&(!g.addr||g.addrAuto)){const hint=$('#pcHint'),pc=g.postal;if(hint)hint.textContent='Looking up your address…';const a=await postalLookup(pc);if(pc!==g.postal)return;if(a){g.addr=a;g.addrAuto=true;const ai=$('#ad');if(ai)ai.value=a;if(hint)hint.textContent='Found it. Add your unit number if you have one.'}else if(hint)hint.textContent="We couldn't find that postal code. Please type your address."}};const un=$('#un');if(un)un.oninput=e=>g.unit=e.target.value;const dn=$('#dn');if(dn)dn.oninput=e=>g.dnote=e.target.value;const sv=$('#svA');if(sv)sv.onchange=e=>g.saveAddr=e.target.checked;const emI=$('#em');if(emI)emI.oninput=e=>g.email=e.target.value;$$('input[name=ship]').forEach(r=>r.onchange=()=>{g.ship=r.value;saveCart();renderGuest()});wireNfc();const gf=$('#gf');if(gf)gf.onchange=e=>{const on=e.target.checked,cur={name:g.name,phone:g.phone,addr:g.addr,unit:g.unit,postal:g.postal,dnote:g.dnote};
    if(on){g.selfAddr=cur;Object.assign(g,g.giftAddr||{name:'',phone:'',addr:'',unit:'',postal:'',dnote:''});if(!g.gfrom){const pf=CLOUD&&CLOUD.profile;g.gfrom=(g.selfAddr.name||(pf&&pf.full_name)||'').split(' ')[0]||''}}
@@ -3492,7 +3493,7 @@ function place(e){if(g.imgLoad){const b0=e&&e.currentTarget;return g.imgLoad.the
  const od={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ref:`${o.code}-${ev?ev.code:'E00'}-${pad(no)}`,no,outlet:S.cur,event:ev&&ev.id,name:g.name.trim()||'Walk-in',phone:g.phone.trim(),consent:true,staff:!!g.staff,pay:t.pay,paid:t.pay==='prepaid'||t.pay==='comp',status:'new',t:Date.now(),
   items:g.cart.map(c=>({prod:c.prod,pname:PROD(c.prod).name,spec:c.spec,qty:c.qty,unit:t.quote?Math.round(t.quote.total/t.quote.n*100)/100:price(PROD(c.prod)),img:c.img,...(t.quote&&c.prod==='key'&&c.nfc?{nfc:true,nfcUrl:(c.nfcUrl||'').trim().slice(0,300)}:{})})),sub:t.sub,deal:t.deal,total:t.total,printed:{}};
  if(t.quote){const q=t.quote;od.bundle={id:q.tier.id,name:q.tier.name,size:q.tier.size,price:q.tier.price,chosen:q.chosen.id,extra:q.extra,each:q.each,capped:q.capped}}
- if(isOnline(ev)){od.email=(CLOUD.user&&CLOUD.user.email)||(g.email||'').trim();try{if(od.email)sessionStorage.setItem('snv_gmail',JSON.stringify(od.email))}catch(x){}od.fulfil={method:'delivery',name:g.name.trim(),phone:g.phone.trim(),address:g.addr.trim(),unit:(g.unit||'').trim(),postal:g.postal.trim(),notes:(g.dnote||'').trim(),ship:t.ship};od.delivery_fee=t.fee;od.gst=t.gst;od.addons=t.add;od.bundle_total=t.bundleTotal;if(normCode(g.promo))od.promo=normCode(g.promo);if(t.disc)od.discount=t.disc;
+ if(isOnline(ev)){od.email=(CLOUD.user&&CLOUD.user.email)||(g.email||'').trim();try{if(od.email)sessionStorage.setItem('snv_gmail',JSON.stringify(od.email))}catch(x){}od.fulfil={method:'delivery',name:g.name.trim(),phone:g.phone.trim(),address:g.addr.trim(),unit:(g.unit||'').trim(),postal:g.postal.trim(),notes:(g.dnote||'').trim(),ship:t.ship};od.delivery_fee=t.fee;od.gst=t.gst;od.addons=t.add;od.bundle_total=t.bundleTotal;if(normCode(g.promo))od.promo=normCode(g.promo);if(t.disc)od.discount=t.disc;od.marketing=!!g.mkt;od.marketingAt=Date.now();
   if(g.gift)od.gift={note:(g.gnote||'').trim().slice(0,200),from:(g.gfrom||'').trim().slice(0,60)}}
  if(CLOUD&&CLOUD.on){if(g.busy)return;g.busy=true;if(btn){btn.disabled=true;btn.dataset.l=btn.innerHTML;btn.textContent='Sending…'}
   (async()=>{if(isOnline(ev)&&!CLOUD.user){if(btn)btn.textContent='Starting checkout…';const ok=await CLOUD.customer.guest();if(!ok){g.busy=false;saveCart();toast('Please sign in or create a free account to pay. Your keepsakes stay in your cart.','lock');navTo('login');return false}}return true})().then(go=>go&&CLOUD.placeOrder(od,`${o.code}-${ev?ev.code:'W'}`,g.code.trim()).then(async()=>{if(!isOnline(ev))track('event_order_placed',{type:(ev&&ev.type)||'walkin',pcs:t.pcs,staff:!!g.staff});if(isOnline(ev)){if(g.saveAddr&&!od.gift&&CLOUD.customer.saveDelivery)CLOUD.customer.saveDelivery(od.fulfil).catch(()=>{});if(btn)btn.textContent='Opening secure payment…';track('checkout_started',{bundle:od.bundle&&od.bundle.id,pcs:t.pcs,total:od.total});try{const url=await CLOUD.checkout({kind:'order',orderId:od.id});if(od.promo){try{localStorage.removeItem('snv_ref')}catch(x){}}cartClear();S.orders.push(od);MINE.add(od.id);location.href=url;return}catch(x){if(x.code!=='NOT_CONFIGURED')toast(x.message,'x')}}g.busy=false;finish()})).catch(x=>{g.busy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=btn.dataset.l}err(CLOUD.errMsg(x))});return}
@@ -3850,7 +3851,68 @@ function renderPricingModel(){const box=$('#pmBody');if(!box)return;const R=plan
  $$('#pmBody [data-pr2]').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.pr2;let v=inp.type==='checkbox'?inp.checked:Math.round(+inp.value*100)/100;if(inp.type!=='checkbox'&&!(k==='freeEvents'||k==='freeFee'?v>=0:v>=1)){toast(k==='freeEvents'||k==='freeFee'?'Enter 0 or more.':'Enter a price of at least S$1.','x');return renderPricingModel()}
   S.planRules={...planR(),[k]:v};if(!S.planRules.monthlyOn&&!S.planRules.passesOn)toast('Nothing is on sale now. Businesses cannot upgrade.','x');else toast('Pricing model saved.','tag');save();renderPricingModel();renderPlans()})}
 // ===== Users and plans: team logins (HQ), customer accounts and tiers, business plans =====
-function renderUsers(){renderPlans();const ul=$('#usersLocal');if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers();const hq=!!(CLOUD.me&&CLOUD.me.role==='hq');ul.hidden=hq;if(!hq)ul.innerHTML='<h2>Team logins</h2><p class="mut">Only HQ admins can add or remove team logins. Ask HQ if someone needs access.</p>'}else ul.hidden=false}
+function renderUsers(){renderPlans();renderCRM();const ul=$('#usersLocal');if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers();const hq=!!(CLOUD.me&&CLOUD.me.role==='hq');ul.hidden=hq;if(!hq)ul.innerHTML='<h2>Team logins</h2><p class="mut">Only HQ admins can add or remove team logins. Ask HQ if someone needs access.</p>'}else ul.hidden=false}
+// ===== Costs (HQ only, stored in hq_private). Empty means "not known yet": reports say what's missing rather than guess.
+// Payment fees default to Stripe's published Singapore rates (cards 3.4% + S$0.50, +0.5% international; PayNow 1.3%).
+const COST_DEF={prod:{},nfc:null,pack:null,shipTracked:null,shipMail:null,cardPct:3.4,cardFix:0.5,intlPct:0.5,paynowPct:1.3};
+const costR=()=>{const c=S.costs||{};return {...COST_DEF,...c,prod:{...(c.prod||{})}}};
+const hasCost=v=>v!==null&&v!==undefined&&v!==''&&isFinite(+v);
+function orderCost(o,C){C=C||costR();const out={items:0,nfc:0,pack:0,ship:0,fee:0,missing:new Set()};
+ (o.items||[]).forEach(i=>{const c=C.prod[i.prod];if(hasCost(c))out.items+=(+c)*(+i.qty||0);else out.missing.add((PROD(i.prod)||{}).name||i.prod);
+  if(i.nfc){if(hasCost(C.nfc))out.nfc+=(+C.nfc)*(+i.qty||0);else out.missing.add('NFC tag')}});
+ if(isShopOrder(o)){if(hasCost(C.pack))out.pack=+C.pack;const mail=o.fulfil&&o.fulfil.ship==='mail',sc=mail?C.shipMail:C.shipTracked;if(hasCost(sc))out.ship=+sc;else out.missing.add(mail?'Untracked mail':'Tracked delivery');
+  if(isRev(o)){const T=+o.total||0;out.fee=hasCost(o.stripeFee)?+o.stripeFee:o.payMethod==='paynow'?T*(+C.paynowPct||0)/100:T*((+C.cardPct||0)+(o.payMethod==='card_intl'?+C.intlPct||0:0))/100+(+C.cardFix||0);out.feeEst=!hasCost(o.stripeFee)}}
+ out.total=out.items+out.nfc+out.pack+out.ship+out.fee;return out}
+function renderCosts(){const P=$('#costPanel'),F=$('#costForm');if(!P||!F)return;const hq=isHQ()&&!!(CLOUD&&CLOUD.on?CLOUD.me&&CLOUD.me.role==='hq':true);P.hidden=!hq;if(!hq)return;const C=costR();
+ const box=(key,label,val,step,hint)=>`<label class="fld">${label}${hint?` <span class="mut" style="font-weight:400">${hint}</span>`:''}<input type="number" min="0" step="${step||0.01}" inputmode="decimal" data-cost="${key}" value="${hasCost(val)?val:''}" placeholder="Not set"></label>`;
+ F.innerHTML=`<h3 class="full" style="margin:0;font-size:15px">Each keepsake</h3>${PRODUCTS.map(p=>box('prod.'+p.id,`${esc(p.name)} (S$)`,C.prod[p.id])).join('')}
+  ${box('nfc','NFC tag, each (S$)',C.nfc)}
+  <h3 class="full" style="margin:8px 0 0;font-size:15px">Shop parcels</h3>${box('shipTracked','Tracked delivery, per parcel (S$)',C.shipTracked)}${box('shipMail','Untracked mail, per parcel (S$)',C.shipMail)}${box('pack','Packaging, per order (S$)',C.pack,0.01,'(optional)')}
+  <h3 class="full" style="margin:8px 0 0;font-size:15px">Payment fees (Stripe)</h3>${box('cardPct','Cards (%)',C.cardPct,0.1)}${box('cardFix','Cards, fixed per payment (S$)',C.cardFix)}${box('intlPct','Extra for international cards (%)',C.intlPct,0.1)}${box('paynowPct','PayNow (%)',C.paynowPct,0.1)}
+  <p class="mut full" style="margin:0;font-size:13px">Paid Shop orders use the actual Stripe fee when Stripe reports it, otherwise these rates. Event orders paid at the booth have no payment fee here.</p>`;
+ $$('#costForm [data-cost]').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.cost,v=inp.value.trim()===''?null:Math.round(+inp.value*10000)/10000;if(v!==null&&!(v>=0)){toast('Enter a cost of 0 or more, or leave it empty.','x');return renderCosts()}
+  const c={...(S.costs||{}),prod:{...((S.costs||{}).prod||{})}};if(k.startsWith('prod.'))c.prod[k.slice(5)]=v;else c[k]=v;S.costs=c;save();toast('Cost saved.','tag')})}
+
+// ===== Dashboard: profit, keepsakes, rewards (HQ only; other staff never receive costs)
+function renderDashExtra(list,paid){const P=$('#dProfit'),M=$('#dMore');const hq=!!S.costs||(isHQ()&&!(CLOUD&&CLOUD.on));const show=isHQ()&&(!CLOUD||!CLOUD.on||(CLOUD.me&&CLOUD.me.role==='hq'));if(P)P.hidden=!show;if(M)M.hidden=!show;if(!show)return;
+ const C=costR(),miss=new Set();let rev=0,items=0,nfc=0,pack=0,ship=0,fee=0,feeEst=false,delivCharged=0,disc=0,shopPaid=0;
+ paid.forEach(o=>{const c=orderCost(o,C);rev+=+o.total||0;items+=c.items;nfc+=c.nfc;pack+=c.pack;ship+=c.ship;fee+=c.fee;if(c.feeEst)feeEst=true;c.missing.forEach(m=>miss.add(m));if(isShopOrder(o)){shopPaid++;delivCharged+=+o.delivery_fee||0;disc+=+o.discount||0}});
+ const freeL=list.filter(o=>o.pay==='prepaid'||o.pay==='comp');let freeCost=0;freeL.forEach(o=>{const c=orderCost(o,C);freeCost+=c.items+c.nfc;c.missing.forEach(m=>miss.add(m))});
+ const cost=items+nfc+pack+ship+fee,profit=rev-cost,mp=rev?Math.round(profit/rev*1000)/10:0,line=(l,v,neg,b)=>`<div class="${b?'tt':''}"><span>${l}</span><b>${neg&&v?'−':''}${money(Math.abs(v))}</b></div>`;
+ $('#dProfitBody').innerHTML=!paid.length?`<div class="empty">${I('chart')}<span>No paid orders in this period.</span></div>`:`<div class="pfgrid"><div class="sumtab">${line('Paid revenue (after discounts)',rev)}${line('Keepsakes',items,1)}${nfc?line('NFC tags',nfc,1):''}${pack?line('Packaging',pack,1):''}${line('Delivery',ship,1)}${line(`Payment fees${feeEst?' (estimated)':''}`,fee,1)}${line(`Profit before overheads · ${mp}%`,profit,profit<0,1)}</div>
+  <div class="pfnotes">${shopPaid?`<p class="rwstat">${I('truck')}<span>Delivery: customers paid <b>${money(delivCharged)}</b>, parcels cost <b>${money(ship)}</b>${ship>delivCharged?` · you covered <b>${money(ship-delivCharged)}</b>, mostly free delivery on bigger orders`:''}.</span></p>`:''}
+  ${disc?`<p class="rwstat">${I('tag')}<span>Rewards and codes took <b>${money(disc)}</b> off Shop orders. See the breakdown below.</span></p>`:''}
+  ${freeL.length?`<p class="rwstat">${I('gift')}<span>${freeL.length} prepaid or complimentary event order${freeL.length>1?'s':''} used <b>${money(freeCost)}</b> of keepsakes. Those are paid through event packages, so they're not in the profit figure.</span></p>`:''}
+  ${miss.size?`<p class="rwstat bad">${I('x')}<span><b>Costs missing:</b> ${[...miss].map(esc).join(', ')}. Profit leaves these out until you add them in Settings → Costs.</span></p>`:''}
+  ${!hasCost(C.pack)?`<p class="rwstat mut">${I('gift')}<span>Packaging isn't set, so it's not included.</span></p>`:''}</div></div>`;
+ // by keepsake
+ const by={};list.forEach(o=>(o.items||[]).forEach(i=>{const b=by[i.prod]=by[i.prod]||{n:0,nfc:0};b.n+=+i.qty||0;if(i.nfc)b.nfc+=+i.qty||0}));
+ const rows=Object.entries(by).sort((a,b)=>b[1].n-a[1].n);let nfcN=rows.reduce((a,[,b])=>a+b.nfc,0);
+ $('#dProd').innerHTML=rows.length?rows.map(([id,b])=>{const c=C.prod[id];return `<tr><td data-l="Keepsake"><b>${esc((PROD(id)||{}).name||id)}</b></td><td class="n" data-l="Pieces">${b.n}</td><td class="n" data-l="Cost each">${hasCost(c)?money(+c):'<span class="mut">Not set</span>'}</td><td class="n" data-l="Total cost">${hasCost(c)?money(+c*b.n):'—'}</td></tr>`}).join('')+(nfcN?`<tr><td data-l="Keepsake">NFC tags</td><td class="n" data-l="Pieces">${nfcN}</td><td class="n" data-l="Cost each">${hasCost(C.nfc)?money(+C.nfc):'<span class="mut">Not set</span>'}</td><td class="n" data-l="Total cost">${hasCost(C.nfc)?money(+C.nfc*nfcN):'—'}</td></tr>`:''):`<tr><td colspan="4"><div class="empty">${I('chart')}<span>No orders in this period.</span></div></td></tr>`;
+ // rewards and codes
+ const R={L:{n:0,d:0,r:0},C:{n:0,d:0,r:0},F:{n:0,d:0,r:0}},cps={};
+ paid.filter(isShopOrder).forEach(o=>{const w=o.rewards||{},T=+o.total||0;if(w.reward){R.L.n++;R.L.d+=+w.reward.amount||0;R.L.r+=T}if(w.credits){R.C.n++;R.C.d+=+w.credits.amount||0;R.C.r+=T}if(w.referral){R.F.n++;R.F.d+=+w.referral.amount||0;R.F.r+=T}if(w.coupon){const k=normCode(w.coupon.code),c=cps[k]=cps[k]||{n:0,d:0,r:0};c.n++;c.d+=+w.coupon.amount||0;c.r+=T}});
+ const rr=[['Loyalty rewards',R.L],['Referral credits used',R.C],["Friends' first orders (referral code)",R.F],...Object.entries(cps).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>[`Coupon ${esc(k)}`,v])].filter(([,v])=>v.n);
+ $('#dRw').innerHTML=rr.length?rr.map(([l,v])=>`<tr><td data-l="Type"><b>${l}</b></td><td class="n" data-l="Orders">${v.n}</td><td class="n" data-l="Discount">−${money(v.d)}</td><td class="n" data-l="Order revenue">${money(v.r)}</td></tr>`).join(''):`<tr><td colspan="4"><div class="empty">${I('tag')}<span>No rewards or codes used in this period.</span></div></td></tr>`}
+
+// ===== Shop customers (HQ only). Grouped by email (or account, or mobile). Marketing = their most recent order's choice, minus opt-outs.
+const CRM={q:''};
+function crmRows(){const m=new Map(),opt=new Set((S.crmOptOut||[]).map(x=>String(x).toLowerCase()));
+ S.orders.filter(isShopOrder).sort((a,b)=>a.t-b.t).forEach(o=>{const em=String(o.email||'').trim().toLowerCase(),f=o.fulfil||{},ph=String(f.phone||o.phone||'').replace(/\D/g,'').slice(-8),k=em||(o.user_id?'u:'+o.user_id:'')||(ph?'p:'+ph:'')||'o:'+o.id;
+  const r=m.get(k)||{key:k,email:em,name:'',phone:'',orders:0,paid:0,spend:0,first:o.t,last:0,mkt:false,mktAt:0};r.orders++;if(isRev(o)){r.paid++;r.spend+=+o.total||0}
+  r.name=f.name||o.name||r.name;r.phone=f.phone||o.phone||r.phone;if(o.t>=r.last){r.last=o.t;if('marketing' in o){r.mkt=!!o.marketing;r.mktAt=o.marketingAt||o.t}}m.set(k,r)});
+ return [...m.values()].map(r=>({...r,optedOut:!!r.email&&opt.has(r.email),offers:r.mkt&&!(r.email&&opt.has(r.email))})).sort((a,b)=>b.last-a.last)}
+function renderCRM(){const P=$('#crmPanel');if(!P)return;const show=isHQ()&&(!CLOUD||!CLOUD.on||(CLOUD.me&&CLOUD.me.role==='hq'));P.hidden=!show;if(!show)return;
+ const all=crmRows(),q=CRM.q.trim().toLowerCase(),rows=q?all.filter(r=>[r.name,r.email,r.phone].some(v=>String(v||'').toLowerCase().includes(q))):all,mk=all.filter(r=>r.offers&&r.email).length;
+ $('#crmSum').textContent=`${all.length} customer${all.length===1?'':'s'} · ${mk} said yes to offers${q?` · ${rows.length} match "${CRM.q.trim()}"`:''}`;
+ $('#crmBody').innerHTML=rows.length?rows.slice(0,300).map(r=>`<tr><td data-l="Customer"><b>${esc(r.name||'—')}</b></td><td data-l="Contact">${r.email?esc(r.email):'<span class="mut">No email</span>'}${r.phone?`<div class="mut">${esc(r.phone)}</div>`:''}</td><td class="n" data-l="Paid orders">${r.paid}${r.orders>r.paid?` <span class="mut">(+${r.orders-r.paid} unpaid)</span>`:''}</td><td class="n" data-l="Spend">${money(r.spend)}</td><td data-l="Last order">${esc(fmtDay(r.last))}</td>
+  <td data-l="Offers">${r.optedOut?`<span class="cpst">Opted out</span> <button class="lnk" data-crmin="${esc(r.email)}">Undo</button>`:r.offers?`<span class="cpst live">Yes</span>${r.email?` <button class="lnk" data-crmout="${esc(r.email)}">Opt out</button>`:''}`:'<span class="cpst">No</span>'}</td></tr>`).join('')+(rows.length>300?`<tr><td colspan="6" class="mut">Showing the 300 most recent. Search or export to see everyone.</td></tr>`:''):`<tr><td colspan="6"><div class="empty">${I('user')}<span>${all.length?'No customers match that search.':'No Shop customers yet.'}</span></div></td></tr>`;
+ const qi=$('#crmQ');if(qi&&qi.value!==CRM.q)qi.value=CRM.q;if(qi)qi.oninput=e=>{CRM.q=e.target.value;renderCRM();const x=$('#crmQ');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}};
+ $$('#crmBody [data-crmout]').forEach(b=>b.onclick=()=>{S.crmOptOut=[...new Set([...(S.crmOptOut||[]),b.dataset.crmout.toLowerCase()])];save();renderCRM();toast('Marked as opted out. They are left out of marketing exports.','tag')});
+ $$('#crmBody [data-crmin]').forEach(b=>b.onclick=()=>{S.crmOptOut=(S.crmOptOut||[]).filter(x=>x!==b.dataset.crmin.toLowerCase());save();renderCRM();toast('Opt-out removed.','tag')});
+ const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'}),fmtIso=t=>t?new Date(t+288e5).toISOString().slice(0,10):'';
+ $('#crmAll').onclick=()=>download(`snavvo_customers_${day}.csv`,csvOut([['name','email','mobile','paid_orders','all_orders','spend_sgd','first_order','last_order','offers_consent','opted_out'],...all.map(r=>[r.name,r.email,r.phone,r.paid,r.orders,r.spend.toFixed(2),fmtIso(r.first),fmtIso(r.last),r.mkt?'yes':'no',r.optedOut?'yes':'no'])]));
+ $('#crmMkt').onclick=()=>{const L=all.filter(r=>r.offers&&r.email);if(!L.length){toast('Nobody has said yes to offers yet.','x');return}download(`snavvo_marketing_list_${day}.csv`,csvOut([['name','email','consent_given','last_order'],...L.map(r=>[r.name,r.email,fmtIso(r.mktAt),fmtIso(r.last)])]))}}
 // ===== Sales dashboard. Revenue = paid orders (prepaid and complimentary event orders are counted as orders, not revenue).
 const DASH={r:'30'};const sgStart=d=>Date.parse(d+'T00:00:00+08:00');
 const isRev=o=>!!o.paid&&o.pay!=='prepaid'&&o.pay!=='comp';const sumT=l=>l.reduce((a,o)=>a+(+o.total||0),0);
@@ -3885,7 +3947,7 @@ function renderDash(){const now=Date.now(),td=sgDay(now),r=DASH.r,start=r==='all
  const by={};list.forEach(o=>{const k=isShopOrder(o)?'__shop':o.event||'__none';const b=by[k]=by[k]||{n:0,p:0,r:0,u:0};b.n++;b.p+=pcsCount(o);if(isRev(o))b.r+=+o.total||0;else if(!o.paid&&(o.pay==='booth'||o.pay==='paynow'))b.u+=+o.total||0});
  const rows=Object.entries(by).sort((a,b)=>b[1].r-a[1].r||b[1].n-a[1].n);
  $('#dEv').innerHTML=rows.length?rows.map(([k,b])=>{const ev=evOf(k);return `<tr><td><b>${k==='__shop'?'Online Shop':esc(ev?ev.name:'No event')}</b>${ev&&ev.date&&k!=='__shop'?`<div class="mut">${esc(fmtDay(sgStart(ev.date)))}</div>`:''}</td><td>${k==='__shop'?'Shop · delivery':ev?(isStation(ev)?'Live station':'Bazaar booth'):'—'}</td><td class="n">${b.n}</td><td class="n">${b.p}</td><td class="n">${money(b.r)}</td><td class="n">${b.u?money(b.u):'—'}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty">${I('chart')}<span>No orders in this period.</span></div></td></tr>`;
- renderSiteStats(r==='today'?1:r==='all'?90:+r)}
+ renderDashExtra(list,paid);renderSiteStats(r==='today'?1:r==='all'?90:+r)}
 $$('.setnav [data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#'+a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 // HQ only: the shop funnel and recent site errors from first-party measurement (site_events in Supabase).
 let SITESTATS={k:'',at:0};
@@ -4007,7 +4069,8 @@ function renderRewardsAdmin(){const f=$('#rwForm'),cl=$('#cpList');if(!f||!cl)re
   if(k==='n'||k==='amount'){v=Math.round(+v*100)/100;if(!(v>=0)||(k==='n'&&(v<1||v%1))){toast('Enter a valid number.','x');return renderRewardsAdmin()}}
   lad[i]={...lad[i],[k]:v};if(k==='kind'&&v==='addon')delete lad[i].amount;const ns=lad.map(x=>x.n);if(new Set(ns).size!==ns.length){toast('Each reward needs a different order number.','x');return renderRewardsAdmin()}
   save1({ladder:lad.sort((a,b)=>a.n-b.n)})});
- // Coupons
+ // Coupons (HQ only: other staff never receive them)
+ if(!hq||(CLOUD&&CLOUD.on&&!(CLOUD.me&&CLOUD.me.role==='hq'))){cl.innerHTML='<p class="mut" style="margin:0">Only HQ admins can see and create coupon codes.</p>';return}
  S.coupons=S.coupons||[];const P=PRODUCTS.map(p=>[p.id,p.name]);const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'});
  // Uses so far: paid orders with the code, plus unpaid ones placed in the last 2 hours (they hold a use while the customer pays). Same rule as the database.
  const usedOf=c=>S.orders.filter(o=>o.rewards&&o.rewards.coupon&&normCode(o.rewards.coupon.code)===normCode(c.code)&&(o.paid||Date.now()-(o.t||0)<72e5)).length;
@@ -4056,7 +4119,7 @@ function renderBundles(){const t=$('#bunt');if(!t)return;S.bundles=S.bundles||[]
  $$('#bunt [data-bpk]').forEach(cb=>cb.onchange=()=>{const b=S.bundles[+cb.closest('tr').dataset.bi],id=cb.dataset.bpk;if(cb.checked){if(!b.prods.includes(id))b.prods.push(id)}else{if(b.prods.length<=1){toast('Allow at least one keepsake.','x');return renderBundles()}b.prods=b.prods.filter(x=>x!==id)}done()});
  $$('#bunt [data-bdel]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.armed){const b=S.bundles.splice(+btn.dataset.bdel,1)[0];done(`${b.name} deleted.`);return}btn.dataset.armed=1;btn.classList.add('armed');btn.innerHTML=I('check');btn.title='Tap again to delete';toast('Tap the tick to delete this bundle.','trash');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.classList.remove('armed');btn.innerHTML=I('trash')}},4000)})}
 $('#bunAdd').onclick=()=>{S.bundles=S.bundles||[];const big=S.bundles.reduce((m,b)=>Math.max(m,b.size),0),size=big?Math.min(60,big+3):1;S.bundles.push({id:'b'+Date.now().toString(36),name:`${size} pack`,size,price:size*6,prods:PRODUCTS.slice(0,3).map(p=>p.id),active:false,badge:''});save();renderBundles();toast('Bundle added. Set its price, then switch it on.','plus');const r=$$('#bunt tr');const last=r[r.length-1];if(last){const n=last.querySelector('[data-bk=name]');if(n){n.focus();n.select()}}};
-function renderHQ(){renderBundles();renderCheckoutRules();renderRewardsAdmin();renderPricingModel();renderMachines();renderAutoDel();const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
+function renderHQ(){renderBundles();renderCheckoutRules();renderRewardsAdmin();renderCosts();renderPricingModel();renderMachines();renderAutoDel();const o=outlet(),all=S.orders,rev=all.reduce((s,x)=>s+x.total,0);
  $('#hqstats').innerHTML=(FEATURES.franchise?kpi('store','Outlets',S.outlets.length):'')+kpi('cal','Events',S.events.length)+kpi('heart','Pieces made',all.reduce((s,x)=>s+pcsCount(x),0))+kpi('money',FEATURES.franchise?'Network revenue':'Revenue',money(rev))+(FEATURES.franchise?kpi('tag','Royalty due',money(S.outlets.reduce((s,ou)=>s+all.filter(x=>x.outlet===ou.id).reduce((a,x)=>a+x.total,0)*ou.royalty/100,0))):'');
  $('#spect').innerHTML=Object.values(SPECS).map(s=>`<tr><td><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="flex:none">${shapeArt(s,40)}</span><span><b>${esc(s.name)}</b><div class="mut">${s.shape==='circle'?'Circle':'Rounded square, '+s.radius+' mm corners'}</div></span></div></td><td class="n">${s.print} mm</td><td class="n">${s.cut} mm</td><td class="n">${s.face} mm ${s.wraps?'wraps':'flat'}</td><td class="n">${s.safe} mm</td><td class="n">${s.per}</td></tr>`).join('');
  $('#prodt').innerHTML=PRODUCTS.filter(p=>!p.custom).map(p=>`<tr><td><b>${esc(p.name)}</b><div class="mut">${esc(p.sub)}</div></td><td>${esc(SPECS[p.spec].name)}</td><td class="n">${money(p.price)}</td><td><input type="number" min="0" step="0.5" data-pr="${p.id}" value="${price(p,o)}" aria-label="${esc(p.name)} price" style="max-width:130px"></td></tr>`).join('');
@@ -4187,12 +4250,12 @@ var CLOUD = (() => {
 
   // ---------- config: public part (outlets, events, prices) and staff-only part
   const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff'];
-  const sig = { pub: null, priv: null };
+  const sig = { pub: null, priv: null, hq: null };
   function split() {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate, coupons: S.coupons || [] } };
+    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate }, hq: { coupons: S.coupons || [], costs: S.costs || {}, crmOptOut: S.crmOptOut || [] } };
   }
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
@@ -4211,10 +4274,17 @@ var CLOUD = (() => {
     if (!S.outlets.find(o => o.id === S.cur)) S.cur = S.outlets[0].id;
     if (!S.ev[S.cur]) S.ev[S.cur] = 'auto';
   }
+  // HQ-only settings (hq_private): coupons, costs, marketing opt-outs. Other staff never receive these.
+  function applyHq(p) {
+    if (!p) return;
+    if (Array.isArray(p.coupons)) S.coupons = p.coupons;
+    if (p.costs && typeof p.costs === 'object') S.costs = p.costs;
+    if (Array.isArray(p.crmOptOut)) S.crmOptOut = p.crmOptOut;
+  }
+  const isHqMe = () => !!(C.me && C.me.role === 'hq');
   function applyPriv(p) {
     if (!p) return;
     if (p.pin) S.pin = p.pin;
-    if (Array.isArray(p.coupons)) S.coupons = p.coupons;
     S.events.forEach(e => Object.assign(e, (p.evPrivate || {})[e.id] || {}));
     S.outlets.forEach(o => Object.assign(o, (p.outPrivate || {})[o.id] || {}));
   }
@@ -4315,9 +4385,10 @@ var CLOUD = (() => {
     if (pushing) { again = true; return }
     pushing = true; clearTimeout(retry);
     try {
-      const { pub, priv } = split(), ps = JSON.stringify(pub), qs = JSON.stringify(priv);
+      const { pub, priv, hq } = split(), ps = JSON.stringify(pub), qs = JSON.stringify(priv), hs = JSON.stringify(hq);
       if (ps !== sig.pub) { const { error } = await sb.from('app_config').upsert({ id: 'main', data: pub }); if (error) throw error; sig.pub = ps }
       if (qs !== sig.priv) { const { error } = await sb.from('app_private').upsert({ id: 'main', data: priv }); if (error) throw error; sig.priv = qs }
+      if (isHqMe() && sig.hq !== null && hs !== sig.hq) { const { error } = await sb.from('hq_private').upsert({ id: 'main', data: hq, updated_at: new Date().toISOString() }); if (error) throw error; sig.hq = hs }
       const ids = new Set(), ups = [];
       for (const o of S.orders) {
         ids.add(o.id);
@@ -4356,11 +4427,14 @@ var CLOUD = (() => {
     C.me = data || null;
   }
   async function loadStaff() {
-    const [pv, od, sh, eq] = await Promise.all([
+    const [pv, od, sh, eq, hp] = await Promise.all([
       sb.from('app_private').select('data').eq('id', 'main').maybeSingle(),
       fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'),
+      isHqMe() ? sb.from('hq_private').select('data').eq('id', 'main').maybeSingle() : Promise.resolve({ data: null }),
     ]);
     if (pv.data && pv.data.data) { applyPriv(pv.data.data); sig.priv = JSON.stringify(pv.data.data) }
+    // HQ: hq_private loaded (or empty). sig.hq stays null if it could not be read, so we never overwrite it blindly.
+    if (isHqMe()) { if (hp && !hp.error) { applyHq(hp.data && hp.data.data); sig.hq = JSON.stringify(split().hq) } }
     S.orders = od.map(fromRow); snap.clear(); S.orders.forEach(o => snap.set(o.id, rsig(o)));
     S.sheets = sh.map(r => r.data); sheetIds.clear(); sh.forEach(r => sheetIds.add(r.id));
     S.enquiries = eq.map(r => ({ ...r.data, t: Date.parse(r.created_at) }));
@@ -4381,6 +4455,10 @@ var CLOUD = (() => {
       ch.on('postgres_changes', { event: '*', schema: 'public', table: 'app_private' }, p => {
         if (!p.new || !p.new.data) return; const s = JSON.stringify(p.new.data);
         if (s === sig.priv) return; sig.priv = s; applyPriv(p.new.data); refresh();
+      });
+      if (isHqMe()) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'hq_private' }, p => {
+        if (!p.new || !p.new.data) return; applyHq(p.new.data); const s = JSON.stringify(split().hq);
+        if (s === sig.hq) return; sig.hq = s; refresh();
       });
       ch.on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => {
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; S.orders = S.orders.filter(o => o.id !== id); snap.delete(id); return rerender() }

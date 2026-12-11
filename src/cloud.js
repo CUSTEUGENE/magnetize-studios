@@ -75,12 +75,12 @@ var CLOUD = (() => {
 
   // ---------- config: public part (outlets, events, prices) and staff-only part
   const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff'];
-  const sig = { pub: null, priv: null };
+  const sig = { pub: null, priv: null, hq: null };
   function split() {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate, coupons: S.coupons || [] } };
+    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate }, hq: { coupons: S.coupons || [], costs: S.costs || {}, crmOptOut: S.crmOptOut || [] } };
   }
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
@@ -99,10 +99,17 @@ var CLOUD = (() => {
     if (!S.outlets.find(o => o.id === S.cur)) S.cur = S.outlets[0].id;
     if (!S.ev[S.cur]) S.ev[S.cur] = 'auto';
   }
+  // HQ-only settings (hq_private): coupons, costs, marketing opt-outs. Other staff never receive these.
+  function applyHq(p) {
+    if (!p) return;
+    if (Array.isArray(p.coupons)) S.coupons = p.coupons;
+    if (p.costs && typeof p.costs === 'object') S.costs = p.costs;
+    if (Array.isArray(p.crmOptOut)) S.crmOptOut = p.crmOptOut;
+  }
+  const isHqMe = () => !!(C.me && C.me.role === 'hq');
   function applyPriv(p) {
     if (!p) return;
     if (p.pin) S.pin = p.pin;
-    if (Array.isArray(p.coupons)) S.coupons = p.coupons;
     S.events.forEach(e => Object.assign(e, (p.evPrivate || {})[e.id] || {}));
     S.outlets.forEach(o => Object.assign(o, (p.outPrivate || {})[o.id] || {}));
   }
@@ -203,9 +210,10 @@ var CLOUD = (() => {
     if (pushing) { again = true; return }
     pushing = true; clearTimeout(retry);
     try {
-      const { pub, priv } = split(), ps = JSON.stringify(pub), qs = JSON.stringify(priv);
+      const { pub, priv, hq } = split(), ps = JSON.stringify(pub), qs = JSON.stringify(priv), hs = JSON.stringify(hq);
       if (ps !== sig.pub) { const { error } = await sb.from('app_config').upsert({ id: 'main', data: pub }); if (error) throw error; sig.pub = ps }
       if (qs !== sig.priv) { const { error } = await sb.from('app_private').upsert({ id: 'main', data: priv }); if (error) throw error; sig.priv = qs }
+      if (isHqMe() && sig.hq !== null && hs !== sig.hq) { const { error } = await sb.from('hq_private').upsert({ id: 'main', data: hq, updated_at: new Date().toISOString() }); if (error) throw error; sig.hq = hs }
       const ids = new Set(), ups = [];
       for (const o of S.orders) {
         ids.add(o.id);
@@ -244,11 +252,14 @@ var CLOUD = (() => {
     C.me = data || null;
   }
   async function loadStaff() {
-    const [pv, od, sh, eq] = await Promise.all([
+    const [pv, od, sh, eq, hp] = await Promise.all([
       sb.from('app_private').select('data').eq('id', 'main').maybeSingle(),
       fetchAll('orders'), fetchAll('sheets'), fetchAll('enquiries'),
+      isHqMe() ? sb.from('hq_private').select('data').eq('id', 'main').maybeSingle() : Promise.resolve({ data: null }),
     ]);
     if (pv.data && pv.data.data) { applyPriv(pv.data.data); sig.priv = JSON.stringify(pv.data.data) }
+    // HQ: hq_private loaded (or empty). sig.hq stays null if it could not be read, so we never overwrite it blindly.
+    if (isHqMe()) { if (hp && !hp.error) { applyHq(hp.data && hp.data.data); sig.hq = JSON.stringify(split().hq) } }
     S.orders = od.map(fromRow); snap.clear(); S.orders.forEach(o => snap.set(o.id, rsig(o)));
     S.sheets = sh.map(r => r.data); sheetIds.clear(); sh.forEach(r => sheetIds.add(r.id));
     S.enquiries = eq.map(r => ({ ...r.data, t: Date.parse(r.created_at) }));
@@ -269,6 +280,10 @@ var CLOUD = (() => {
       ch.on('postgres_changes', { event: '*', schema: 'public', table: 'app_private' }, p => {
         if (!p.new || !p.new.data) return; const s = JSON.stringify(p.new.data);
         if (s === sig.priv) return; sig.priv = s; applyPriv(p.new.data); refresh();
+      });
+      if (isHqMe()) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'hq_private' }, p => {
+        if (!p.new || !p.new.data) return; applyHq(p.new.data); const s = JSON.stringify(split().hq);
+        if (s === sig.hq) return; sig.hq = s; refresh();
       });
       ch.on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => {
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; S.orders = S.orders.filter(o => o.id !== id); snap.delete(id); return rerender() }

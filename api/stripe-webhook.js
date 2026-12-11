@@ -16,6 +16,16 @@ async function orderPaid(e, s) {
   const upd = { ...d, paid: true, pay: 'stripe', paidAt: Date.now(),
     stripe: { ...(d.stripe || {}), session: s.id, payment_intent: s.payment_intent || null, amount_total: got, currency: s.currency },
     ...(got !== expected ? { payMismatch: { expected, got } } : {}) };
+  // For the profit report: how they paid (card, international card or PayNow) and Stripe's actual fee, when Stripe has it.
+  if (s.payment_intent && e.stripeKey) {
+    try {
+      const pi = await L.stripe(e, 'GET', `payment_intents/${encodeURIComponent(s.payment_intent)}?expand[]=latest_charge.balance_transaction`);
+      const ch = (pi && pi.latest_charge) || {}, pm = ch.payment_method_details || {};
+      if (pm.type) upd.payMethod = pm.type === 'card' ? (pm.card && pm.card.country && pm.card.country !== 'SG' ? 'card_intl' : 'card') : pm.type;
+      const bt = ch.balance_transaction;
+      if (bt && typeof bt === 'object' && Number.isFinite(+bt.fee)) upd.stripeFee = Math.round(+bt.fee) / 100;
+    } catch { /* not needed to record the payment */ }
+  }
   await L.sbPatch(e, `orders?id=eq.${encodeURIComponent(id)}`, { data: upd });
   if (!d.emailedAt) {
     const cfg = await L.config(e).catch(() => ({}));

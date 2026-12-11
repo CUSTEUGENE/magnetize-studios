@@ -143,6 +143,9 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .resume{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:20px;background:#F1ECE8;color:#142D78;margin-bottom:24px}.resume span{display:inline-flex;align-items:center;gap:8px}.resume svg{width:20px;height:20px}
 .shopgrid.mini{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.shopgrid.mini .sitem h3{font-size:16px}
 /* receipts */
+.rwhero .sw-in{max-width:980px}.rwlead{max-width:640px}.rwladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0 8px;padding:0;list-style:none}.rwladder li{background:#FFF8EF;border-radius:24px;padding:20px;box-shadow:0 0 0 1px #DEDCDE;display:grid;gap:6px;position:relative}.rwladder .n{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4F6096}.rwladder b{font-size:24px;line-height:1.15}.rwladder small{color:#4F6096;font-size:14px}.rwladder li.hi{background:#142D78;color:#FFF8EF;box-shadow:none}.rwladder li.hi .n,.rwladder li.hi small{color:#FFF8EF;opacity:.85}.rwref{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s}.rwref li{display:grid;gap:4px;padding:18px 20px;border-radius:22px;background:#FFF8EF;box-shadow:0 0 0 1px #DEDCDE;counter-increment:s}.rwref li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:#FFA124;color:#142D78;font-weight:800;display:grid;place-items:center;margin-bottom:6px}.rwfine{margin:10px 0 0;padding-left:20px;color:#4F6096;display:grid;gap:6px;font-size:15px}.rwacts{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.rwnote{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#FFF8EF;box-shadow:0 0 0 2px #FFA124;margin:0 0 18px}.rwnote .i{flex:none;margin-top:2px}
+:root[data-theme=dark] .rwladder li:not(.hi),:root[data-theme=dark] .rwref li,:root[data-theme=dark] .rwnote{background:#0B1942;box-shadow:0 0 0 1px #2A3B6E}:root[data-theme=dark] .rwladder .n,:root[data-theme=dark] .rwladder small,:root[data-theme=dark] .rwfine{color:#C9D1EA}
+.rwcard .rwh{font-size:20px;margin:0}.rwmycode{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rwmycode code{font-size:22px;font-weight:800;letter-spacing:.08em;padding:6px 12px;border-radius:12px;background:#F1ECE8;color:#142D78}.rwprog{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0;padding:0;list-style:none}.rwprog li{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#F1ECE8;color:#4F6096}.rwprog li.done{background:#142D78;color:#FFF8EF}.rwprog li.ms{box-shadow:0 0 0 2px #FFA124}.rwprog li.ms.done{background:#FFA124;color:#142D78}.rwstat{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:15px}.rwstat .i{flex:none;margin-top:3px}
 .trackwrap{max-width:560px;margin:0 auto;display:grid;gap:16px}.trackwrap h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.15}.trkcard{background:#FFF8EF;border:1px solid var(--line,#E7DECF);border-radius:20px;padding:18px 20px;display:grid;gap:6px}.trkcard .k{font-size:13px;color:#4F6096}.trkcard .v{font-size:19px;font-weight:800;overflow-wrap:anywhere}.trkno{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.trkphoto{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line,#E7DECF);background:#fff}.trkphoto img{display:block;width:100%;height:auto}.trkphoto figcaption{padding:10px 14px;font-size:13px;color:#4F6096}.trkacts{display:flex;gap:10px;flex-wrap:wrap}
 .oship{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:14px}.oship .i{flex:none;margin-top:2px}.oship a{color:inherit;font-weight:700}
 .oacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.oacts .linkbtn{display:inline-flex;gap:5px;align-items:center;font-size:13px}.oacts .linkbtn svg{width:14px;height:14px}.orow.focus{box-shadow:inset 0 0 0 2px #142D78}
@@ -299,7 +302,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 </style>
 <div id="site">
  <header class="snav"><div class="sw-in"><a class="brandlk" href="/" aria-label="Snavvo home"><img src="%%LOGOH%%" alt="" width="640" height="151"></a>
-  <nav class="lk" id="snavLinks" aria-label="Main"><a href="/shop" data-sl="shop">Shop</a><a href="/events" data-sl="act">Events</a><a href="/how-it-works" data-sl="how">How it works</a></nav>
+  <nav class="lk" id="snavLinks" aria-label="Main"><a href="/shop" data-sl="shop">Shop</a><a href="/events" data-sl="act">Events</a><a href="/how-it-works" data-sl="how">How it works</a><a href="/rewards" data-sl="rewards">Rewards</a></nav>
   <div class="navic"><a class="icbtn" href="/login" id="navAcct" data-sl="login" aria-label="Login">%%I:user%%</a><a class="icbtn" href="/shop" id="navCart" aria-label="Cart is empty">%%I:cart%%<span class="cnt" id="cartCnt" hidden></span></a></div>
   <a class="sbtn teal sm cta mk" href="/shop">Make yours</a>
   <button class="menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="snavLinks">%%I:menu%%</button></div></header>
@@ -553,6 +556,10 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <section class="ssec"><div class="sw-in infopg" id="infoBody"></div></section>
  </main>
 
+ <main class="spage" id="sp-rewards" hidden>
+  <section class="ssec rwhero"><div class="sw-in" id="rwPage"></div></section>
+ </main>
+
  <main class="spage" id="sp-track" hidden>
   <section class="ssec"><div class="sw-in"><div class="trackwrap" id="trkBody" aria-live="polite"><p class="mut">Loading your tracking details…</p></div></div></section>
  </main>
@@ -565,5 +572,5 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <p class="pby" style="text-align:left;margin:12px 0 4px">Powered by <a href="https://custominations.com">Custominations</a></p>
   <p style="margin:0">© 2026 Custominations Pte Ltd, Singapore</p>
   <details><summary>Privacy</summary><p>We use your photo and details only to make and hand over or deliver your keepsakes, and delete event photos 7 days after the event ends. At organised events, a copy of the keepsake photo is shared with the organiser as a record. Only you can see your own orders.</p></details></div>
-  <nav class="links" aria-label="Footer"><a href="/shop">Shop</a><a href="/events">Events</a><a href="/how-it-works">How it works</a><a href="/story">Our story</a><a href="/operators">For vendors</a><a href="/login" data-acct-link>Login</a></nav><div class="links help" id="footHelp"></div><div id="footContact" class="fcontact"></div></div></footer>
+  <nav class="links" aria-label="Footer"><a href="/shop">Shop</a><a href="/events">Events</a><a href="/how-it-works">How it works</a><a href="/rewards">Rewards</a><a href="/story">Our story</a><a href="/operators">For vendors</a><a href="/login" data-acct-link>Login</a></nav><div class="links help" id="footHelp"></div><div id="footContact" class="fcontact"></div></div></footer>
 </div>

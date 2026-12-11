@@ -80,7 +80,7 @@ var CLOUD = (() => {
     const evPrivate = {}, outPrivate = {};
     const events = S.events.map(e => { const o = { ...e }; EV_PRIV.forEach(k => { if (k in o) { (evPrivate[e.id] = evPrivate[e.id] || {})[k] = o[k]; delete o[k] } }); return o });
     const outlets = S.outlets.map(x => { const o = { ...x }; OUT_PRIV.forEach(k => { if (k in o) { (outPrivate[x.id] = outPrivate[x.id] || {})[k] = o[k]; delete o[k] } }); return o });
-    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate } };
+    return { pub: { outlets, events, bundles: S.bundles || [], shopRules: S.shopRules || { cap: true }, planRules: S.planRules || {}, machines: S.machines || { std: {}, custom: [] }, retention: S.retention || 30 }, priv: { pin: S.pin, evPrivate, outPrivate, coupons: S.coupons || [] } };
   }
   function applyPub(p) {
     if (!p || !Array.isArray(p.outlets) || !p.outlets.length) return;
@@ -102,6 +102,7 @@ var CLOUD = (() => {
   function applyPriv(p) {
     if (!p) return;
     if (p.pin) S.pin = p.pin;
+    if (Array.isArray(p.coupons)) S.coupons = p.coupons;
     S.events.forEach(e => Object.assign(e, (p.evPrivate || {})[e.id] || {}));
     S.outlets.forEach(o => Object.assign(o, (p.outPrivate || {})[o.id] || {}));
   }
@@ -186,9 +187,13 @@ var CLOUD = (() => {
     if (m.includes('BUNDLE_SIZE')) { const n = +(m.split('BUNDLE_SIZE:')[1] || 0) || 0; return `This bundle needs ${n || 'more'} photos. Please fill every slot.` }
     if (m.includes('BUNDLE_ITEM')) return 'One of your keepsakes is not part of this bundle. Please remove it and try again.';
     if (m.includes('LOGIN_REQUIRED')) return 'Please sign in to place your order.';
+    { const k = (m.match(/(CODE_INVALID|COUPON_[A-Z_]+(?::[\d.]+)?|REF_[A-Z_]+(?::[\d.]+)?)/) || [])[1]; if (k && typeof RW_ERR === 'function' && RW_ERR(k)) return RW_ERR(k) + ' Remove or change the code to continue.' }
     if (m.includes('BAD_OUTLET') || m.includes('BAD_EVENT')) return 'This shop is not set up yet. Please ask our staff.';
     return 'Your order could not be sent. Check your connection and try again.';
   };
+  // Snavvo Rewards: what the checkout shows before the order (the order itself is priced again in place_order).
+  C.previewRewards = async (sub, items, code, contact) => { const { data, error } = await sb.rpc('preview_rewards', { p_sub: sub, p_items: items, p_code: code || '', p_contact: contact || {} }); if (error) throw error; return data };
+  C.myRewards = async () => { const { data, error } = await sb.rpc('my_rewards'); if (error) throw error; return data };
   C.enquiry = async v => { const { error } = await sb.from('enquiries').insert({ data: v }); if (error) throw error };
 
   // ---------- staff: push local changes (called from save())

@@ -24,7 +24,7 @@ const ART={
 const PRODUCT_PHOTOS={};
 function renderSiteArt(){$$('#site [data-art]').forEach(el=>{if(el.dataset.done)return;const ph=el.dataset.photo&&PRODUCT_PHOTOS[el.dataset.photo];
  if(ph){el.classList.add('photo-slot');el.innerHTML=`<img src="${esc(ph)}" alt="" loading="lazy">`}else{const [k,i]=el.dataset.art.split(':');el.innerHTML=ART[k](+i||0)}el.dataset.done=1})}
-const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info','track'];
+const SITE_PAGES=['home','act','story','shop','how','operators','login','account','info','track','rewards'];
 // Title, description and address for search engines and link previews come from src/pages.json (also used by the build).
 function pageMeta(k,title){const m=SPM[k]||SPM.home,url=SITE_ORIGIN+m.path;document.title=title||m.title;
  const set=(sel,attr,v)=>{const e=document.head.querySelector(sel);if(e)e.setAttribute(attr,v)};
@@ -37,7 +37,7 @@ function showSite(pg,sub){if(pg==='info'&&!infoLive()){pg='home';sub=null}docume
  if(pg==='login'&&CLOUD.user){navTo('account');return}
  SITE_PAGES.forEach(k=>{const e=$('#sp-'+k);if(e)e.hidden=k!==pg});
  $$('[data-sl]').forEach(a=>a.classList.toggle('on',a.dataset.sl===pg));
- if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='track')renderTrack();if(pg==='info')renderInfo(sub);renderFootContact();
+ if(pg==='shop')renderShop();if(pg==='operators')renderOperators();if(pg==='act')renderPackages();if(pg==='how')renderHow();updCart();updSticky(pg);renderProof();$$('[data-nfcfee]').forEach(e=>e.textContent='+'+money(+shopR().nfcFee||10));if(pg==='login')renderLogin();if(pg==='account')renderAccount();if(pg==='track')renderTrack();if(pg==='rewards')renderRewardsPage();if(pg==='info')renderInfo(sub);renderFootContact();
  track('page_view',{page:pg==='info'?sub:pg});renderSiteArt();pageMeta(pg==='info'?sub:pg==='act'?'activations':pg,pg==='info'?((INFO[sub]||{}).title||'Help')+' · Snavvo':null);if(pg==='shop')shopLD();else if(pg==='info'&&sub==='faq')faqLD();else setLD(null);window.scrollTo({top:0})}
 // Private dispatch page (/track?t=<token>): the parcel photo, courier and tracking number for one order.
 async function renderTrack(){const B=$('#trkBody'),t=new URLSearchParams(location.search).get('t')||'';
@@ -55,6 +55,26 @@ async function renderTrack(){const B=$('#trkBody'),t=new URLSearchParams(locatio
   <p class="mut" style="font-size:13px">Questions about your order? See <a href="/contact">Contact</a>.</p>`;
   const cp=$('#trkCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(j.no);cp.textContent='Copied'}catch{const n=$('#trkNo');if(n){const rg=document.createRange();rg.selectNodeContents(n);const se=getSelection();se.removeAllRanges();se.addRange(rg)}cp.textContent='Select and copy'}setTimeout(()=>{cp.textContent='Copy'},2000)}
  }catch{B.innerHTML=`<h1>We could not load this page</h1><p class="mut">Please check your connection and try again.</p><div class="trkacts"><button class="sbtn teal" onclick="renderTrack()">Try again</button></div>`}}
+// Public Rewards page (/rewards). Every number comes from Settings → Snavvo Rewards, so the page always matches checkout.
+function rwStepText(x){return x.kind==='addon'?'A free add-on':`${money(+x.amount||0)} off${x.freeShip?' + free delivery':''}`}
+function renderRewardsPage(){const B=$('#rwPage');if(!B)return;const R=rwR(),L=(R.ladder||[]).slice().sort((a,b)=>a.n-b.n),u=CLOUD.on&&CLOUD.user&&!CLOUD.customer.isGuest();let ref='';try{ref=localStorage.getItem('snv_ref')||''}catch(e){}
+ if(!R.on){B.innerHTML=`<span class="kick">Snavvo Rewards</span><h1>Rewards are taking a short break</h1><p class="lead">Check back soon. Your orders still count.</p><div class="rwacts"><a class="sbtn teal" href="/shop">Shop keepsakes</a></div>`;return}
+ B.innerHTML=`${ref?`<p class="rwnote">${I('gift')}<span><b>Your friend's code ${esc(ref)} is saved.</b> You get ${money(R.refGive)} off your first order from ${money(R.minSpend)}. It's filled in for you at checkout.</span></p>`:''}
+ <span class="kick">Snavvo Rewards</span><h1>A little thank-you for every memory you keep</h1>
+ <p class="lead rwlead">Rewards come automatically with your free account. Keep ordering, and share your code so friends start with a treat too.</p>
+ <h2 style="margin-top:34px">Your loyalty ladder</h2>
+ <ol class="rwladder">${L.map((x,i)=>`<li class="${i===L.length-1?'hi':''}"><span class="n">${ordN(x.n)} order</span><b>${rwStepText(x)}</b><small>${x.kind==='addon'?'One keychain or bottle opener upgrade on us':i===L.length-1?'Our biggest thank-you':'Taken off automatically at checkout'}</small></li>`).join('')}</ol>
+ <p class="mut" style="margin:0">Paid Shop orders count. Rewards apply on orders from ${money(R.minSpend)} before delivery. If an order doesn't qualify, the reward waits for your next one that does.</p>
+ <h2 style="margin-top:38px">Give ${money(R.refGive)}, get ${money(R.refGet)}</h2>
+ <ol class="rwref"><li><b>Share your code</b><span class="mut">Find it in My account, with a link you can send on WhatsApp.</span></li><li><b>Your friend saves ${money(R.refGive)}</b><span class="mut">On their first Snavvo order from ${money(R.minSpend)}.</span></li><li><b>You get ${money(R.refGet)} credit</b><span class="mut">Once their order is paid and on its way. It comes off your next order automatically.</span></li></ol>
+ <div class="rwacts">${u?`<a class="sbtn teal" href="/account">Get my referral code</a>`:`<a class="sbtn teal" href="/login">Create a free account</a>`}<a class="sbtn line" href="/shop">Shop keepsakes</a></div>
+ <h2 style="margin-top:38px;font-size:20px">The fine print</h2>
+ <ul class="rwfine"><li>Rewards and codes apply to Shop orders from ${money(R.minSpend)} (before delivery). Every order leaves at least S$1 to pay.</li>
+  <li>Loyalty rewards and credits need a free Snavvo account. Guests can still use a friend's code or a promo code.</li>
+  <li>One code per order. A promo code replaces loyalty rewards and credits on that order; they don't combine.</li>
+  <li>Referral codes are for a friend's first order only. You can't use your own code, or a code from someone at the same email, mobile number or address.</li>
+  <li>Referral credit is added when your friend's order is paid and dispatched. You can earn up to ${R.refCap} referral credits a year. Credits expire ${R.creditMonths} months after they are added.</li>
+  <li>Rewards have no cash value and can't be exchanged or transferred. We may cancel rewards gained through misuse.</li></ul>`}
 function hideSite(){document.body.classList.remove('sitemode');document.title='Snavvo'}
 $$('#site [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$('#a-'+a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
 $('#enqForm').onsubmit=e=>{e.preventDefault();const c=$('#qContact').value.trim(),isMail=/@/.test(c),err=(m,f)=>{$('#qErr').textContent=m;if(f)$(f).focus()};
@@ -160,7 +180,7 @@ function receiptHTML(o){const d=o.data||{},f=d.fulfil||{},b=d.bundle||{},R=shopR
  return `<div class="rc-head"><img src="${LOGO}" alt="Snavvo"><div><b>${d.paid?(R.gstNo?'Tax invoice / receipt':'Receipt'):'Order summary'}</b><span>${esc(R.seller)}${R.gstNo?` · GST Reg. No. ${esc(R.gstNo)}`:''}</span></div></div>
  <div class="rc-meta"><div><span>Order</span><b>${esc(o.ref)}</b></div><div><span>${d.paid?'Paid':'Placed'}</span><b>${when.toLocaleString('en-SG',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b></div><div><span>Status</span><b>${d.paid?'Paid'+(d.pay==='stripe'?' online':''):'Payment due'}</b></div></div>
  <table class="rc-t"><tr><td>${esc(b.name||'Keepsakes')}${b.extra?` + ${b.extra} extra`:''} · ${n} keepsake${n===1?'':'s'}${Object.entries(counts).map(([k,v])=>`<small>${v} × ${esc(k)}</small>`).join('')}</td><td>${money(d.sub)}</td></tr>
- <tr><td>Delivery</td><td>${+d.delivery_fee?money(d.delivery_fee):'Free'}</td></tr><tr class="tt"><td>Total${d.paid?' paid':''}</td><td>${money(total)}</td></tr>
+ ${rwRowsC(d).map(([l,a])=>`<tr><td>${esc(l)}</td><td>−${money(a)}</td></tr>`).join('')}<tr><td>Delivery</td><td>${+d.delivery_fee?money(d.delivery_fee):'Free'}</td></tr><tr class="tt"><td>Total${d.paid?' paid':''}</td><td>${money(total)}</td></tr>
  <tr class="gl"><td>Includes GST (${rate}%)</td><td>${money(gst)}</td></tr><tr class="gl"><td>Amount before GST</td><td>${money(total-gst)}</td></tr></table>
  ${f.address?`<div class="rc-addr"><b>Delivering to</b><br>${esc(f.name||'')}${f.phone?' · '+esc(f.phone):''}<br>${esc(f.address)}${f.unit?' '+esc(f.unit):''}<br>Singapore ${esc(f.postal||'')}${f.notes?`<br><span class="mut">Note: ${esc(f.notes)}</span>`:''}</div>`:''}
  <p class="rc-foot">Prices include GST. Powered by Custominations.</p>`}
@@ -184,11 +204,24 @@ async function reorder(o,btn){const d=o.data||{},lab=btn.innerHTML;
   history.pushState(null,'','/#bundle-'+b.id);route()}
  catch(e){toast('Sorry, we could not load that order. Please try again.','x')}
  finally{if(btn.isConnected){btn.disabled=false;btn.innerHTML=lab;btn.dataset.sure=''}}}
+function rwRowsC(d){const r=(d&&d.rewards)||{},out=[];if(r.reward)out.push([r.reward.kind==='addon'?`${ordN(r.reward.n)}-order reward: free add-on`:`${ordN(r.reward.n)}-order reward${r.reward.freeShip?' (+ free delivery)':''}`,+r.reward.amount]);if(r.credits)out.push(['Referral credit',+r.credits.amount]);if(r.referral)out.push([`Friend's code ${r.referral.code}`,+r.referral.amount]);if(r.coupon)out.push([`Code ${r.coupon.code} (${r.coupon.label})`,+r.coupon.amount]);return out.filter(x=>x[1]>0)}
 function openReceipt(o){let w=$('#rcpt');if(!w){w=document.createElement('div');w.id='rcpt';w.className='rcpt-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');document.body.appendChild(w)}
  w.innerHTML=`<div class="rcpt">${receiptHTML(o)}<div class="rc-acts"><button class="sbtn line sm" id="rcPrint">${I('printer')}Print or save PDF</button><button class="sbtn dark sm" id="rcClose">Close</button></div></div>`;w.hidden=false;
  const close=()=>{w.hidden=true;document.body.classList.remove('printrc')};$('#rcClose').onclick=close;w.onclick=e=>{if(e.target===w)close()};
  $('#rcPrint').onclick=()=>{document.body.classList.add('printrc');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printrc'),500)},50)}}
 async function payNow(id,btn){if(btn){btn.disabled=true;btn.textContent='Opening payment…'}try{location.href=await CLOUD.checkout({kind:'order',orderId:id})}catch(e){toast(e.code==='NOT_CONFIGURED'?'Online payment is not switched on yet. We will email you PayNow details.':e.message,'x');if(btn){btn.disabled=false;btn.textContent='Pay now'}}}
+async function renderRwCard(){const C2=$('#rwCard');if(!C2||!CLOUD.myRewards)return;let r;try{r=await CLOUD.myRewards()}catch(e){C2.innerHTML=`<h2 class="rwh">Snavvo Rewards</h2><p class="mut" style="margin:0">We couldn't load your rewards just now. Please refresh the page.</p>`;return}
+ if(!r||!r.member||!$('#rwCard'))return;const R={...rwR(),...(r.rules||{})},L=(R.ladder||[]).slice().sort((a,b)=>a.n-b.n),paid=+r.paidOrders||0,used=new Set(r.usedRewards||[]),top=Math.max(...L.map(x=>x.n),paid+1),ms=new Set(L.map(x=>x.n));
+ const ready=L.filter(x=>x.n<=paid+1&&!used.has('L'+x.n)),next=L.find(x=>x.n>paid+1&&!used.has('L'+x.n)),link=`${location.origin}/shop?ref=${encodeURIComponent(r.code||'')}`;
+ const msg=`Get ${money(R.refGive)} off your first Snavvo photo keepsakes with my code ${r.code}: ${link}`;
+ C2.innerHTML=`<h2 class="rwh">Snavvo Rewards</h2>
+  <ol class="rwprog" aria-label="${paid} paid order${paid===1?'':'s'} so far">${Array.from({length:Math.min(top,12)},(_,i)=>`<li class="${i<paid?'done':''}${ms.has(i+1)?' ms':''}" aria-hidden="true">${i+1}</li>`).join('')}</ol>
+  <p class="rwstat">${I('spark')}<span>You have made <b>${paid} paid order${paid===1?'':'s'}</b>.${ready.length?` <b>Ready on your next order from ${money(R.minSpend)}:</b> ${rwStepText(ready[0])}${ready[0].kind==='addon'?' (add a keychain or bottle opener)':''}.`:next?` <b>${next.n-paid-1>0?next.n-paid-1+' more order'+(next.n-paid-1>1?'s':'')+' to go':'Next order'}</b> to unlock ${rwStepText(next)} on your ${ordN(next.n)} order.`:' You have unlocked every reward. Thank you!'}</span></p>
+  ${+r.credit>0?`<p class="rwstat">${I('gift')}<span><b>${money(r.credit)} credit</b> comes off your next order from ${money(R.minSpend)}${r.creditExpires?`. Use it by ${new Date(r.creditExpires).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})}`:''}.</span></p>`:''}
+  <h3 style="margin:6px 0 0;font-size:16px">Give ${money(R.refGive)}, get ${money(R.refGet)}</h3>
+  <div class="rwmycode"><code id="rwMy">${esc(r.code||'')}</code><button type="button" class="sbtn line sm" id="rwCopy">${I('copy')}Copy link</button><a class="sbtn teal sm" id="rwWa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${I('chat')}Share on WhatsApp</a></div>
+  <p class="mut" style="margin:0;font-size:14px">Friends get ${money(R.refGive)} off their first order from ${money(R.minSpend)}. You get ${money(R.refGet)} credit when it ships. ${+r.referralsThisYear} of ${R.refCap} referral credits earned this year${+r.referralsPending?` · ${r.referralsPending} on the way`:''}. <a href="/rewards">How it works</a></p>`;
+ const cp=$('#rwCopy');if(cp)cp.onclick=async()=>{try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Snavvo',text:msg,url:link});return}await navigator.clipboard.writeText(link);cp.lastChild.textContent='Copied'}catch(e){if(e&&e.name==='AbortError')return;cp.lastChild.textContent='Copy failed'}setTimeout(()=>{if(cp.isConnected)cp.lastChild.textContent='Copy link'},2000)}}
 async function renderAccount(){const box=$('#acctBody');
  if(!CLOUD.on){box.innerHTML=`<div class="empty"><h2>My account</h2><p class="mut">Accounts work on snavvo.com.</p></div>`;return}
  if(!CLOUD.user){navTo('login');return}
@@ -196,7 +229,7 @@ async function renderAccount(){const box=$('#acctBody');
  const paidBack=guest&&ACCT_FOCUS&&ACCT_FOCUS.mode!=='unpaid';
  box.innerHTML=`<div class="acct${paidBack?' paidback':''}"><div style="display:grid;gap:18px">
   ${guest?`<div class="acard" id="gaCard"><h1 id="gaH" tabindex="-1">Create your free account</h1><p class="mut" style="margin:0">You checked out as a guest, so your orders are saved on this device only. Guests need an account to:</p>
-   <ul class="gwhy"><li>${I('clock')}<span><b>Track your order</b> while we make it</span></li><li>${I('truck')}<span><b>Track your shipping</b> once it is on its way</span></li><li>${I('download')}<span><b>Download your receipts</b> any time</span></li></ul>
+   <ul class="gwhy"><li>${I('clock')}<span><b>Track your order</b> while we make it</span></li><li>${I('truck')}<span><b>Track your shipping</b> once it is on its way</span></li><li>${I('download')}<span><b>Download your receipts</b> any time</span></li>${rwR().on?`<li>${I('gift')}<span><b>Earn Snavvo Rewards</b>: ${money(+(rwR().ladder[0]||{}).amount||5)} off your ${ordN(+(rwR().ladder[0]||{}).n||3)} order, and ${money(rwR().refGet)} for every friend you refer</span></li>`:''}</ul>
    <p class="mut" style="margin:0;font-size:14px">Free, on any phone or computer. Your orders so far move into it.</p>
    ${CLOUD.user.new_email?`<div class="afocus ok">${I('check')}<span>We sent a link to <b>${esc(CLOUD.user.new_email)}</b>. Open it to finish creating your account. Check your spam folder too.</span></div>`:''}
    <form id="gaForm" class="authform"><label class="sfld">Email<input id="gaEmail" type="email" autocomplete="email" value="${esc(CLOUD.user.new_email||gEmail||'')}" required></label><p class="mut" style="margin:0;font-size:13px">We'll email you a link to confirm. No password needed.</p><p class="authmsg" id="gaMsg" role="status"></p><button class="sbtn teal wide">${CLOUD.user.new_email?'Send the link again':'Create my account'}</button></form>
@@ -204,9 +237,10 @@ async function renderAccount(){const box=$('#acctBody');
    <form id="pfForm" class="authform"><label class="sfld">Name<input id="pfName" value="${esc(nm)}" autocomplete="name"></label><label class="sfld">Mobile<input id="pfPhone" value="${esc(pf.phone||'')}" inputmode="tel" autocomplete="tel"></label><p class="authmsg" id="pfMsg"></p><button class="sbtn line wide">Save details</button></form>
    <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>`}
   ${(pf.delivery&&pf.delivery.address)?`<div class="acard"><h3>Delivery address</h3><p class="mut" style="margin:0">${esc(pf.delivery.name||'')}${pf.delivery.phone?' · '+esc(pf.delivery.phone):''}<br>${esc(pf.delivery.address)}${pf.delivery.unit?' '+esc(pf.delivery.unit):''}<br>Singapore ${esc(pf.delivery.postal||'')}</p><p class="mut" style="margin:0;font-size:13px">Used to fill in your next order. Change it at checkout.</p></div>`:''}
+  ${!guest&&rwR().on?`<div class="acard rwcard" id="rwCard" aria-live="polite"><h2 class="rwh">Snavvo Rewards</h2><p class="mut" style="margin:0">Loading your rewards…</p></div>`:''}
   ${op?`<div class="acard"><h3>Operator</h3><p class="mut" style="margin:0">You also have access to the Snavvo operator portal.</p><a class="sbtn dark wide" href="/admin">Open operator portal ${I('right')}</a></div>`:''}
  </div><div class="acard ocard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="/shop">New order ${I('plus')}</a></div><div id="acctFocus"></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
- const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();
+ const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();if($('#rwCard'))renderRwCard();
  const ga=$('#gaForm');if(ga)ga.onsubmit=async e=>{e.preventDefault();const m=$('#gaMsg'),em=$('#gaEmail').value.trim();m.classList.remove('ok');const bt=ga.querySelector('.sbtn'),busy=(f,on,l)=>{bt.disabled=on;if(l)bt.textContent=l};busy(ga,true,'Sending…');
   try{await CLOUD.customer.linkEmail(em);m.classList.add('ok');m.textContent=`Almost done. Open the link we sent to ${em} to finish creating your account.`;busy(ga,false,'Send the link again')}catch(err){busy(ga,false,'Save my account');m.textContent=err.message}};
  if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};

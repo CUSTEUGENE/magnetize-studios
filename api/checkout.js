@@ -34,10 +34,11 @@ module.exports = async (req, res) => {
       const d = o.data || {};
       if (o.event !== 'online' || !d.fulfil || d.fulfil.method !== 'delivery') return L.send(res, 400, { error: 'This order is not a Shop order.' });
       if (d.paid) return L.send(res, 409, { error: 'This order is already paid.' });
-      const sub = L.cents(d.sub), fee = L.cents(d.delivery_fee);
+      // Rewards and codes were worked out by the database when the order was placed (data.discount); Stripe charges what is left.
+      const disc = Math.max(0, L.cents(d.discount || 0)), sub = L.cents(d.sub) - disc, fee = L.cents(d.delivery_fee);
       if (sub + fee < 50) return L.send(res, 400, { error: 'Order total is too small.' });
       const b = d.bundle || {}, n = (d.items || []).reduce((a, i) => a + (+i.qty || 0), 0);
-      const line_items = [{ quantity: 1, price_data: { currency: 'sgd', unit_amount: sub, product_data: { name: `${b.name || 'Keepsakes'}${b.extra ? ` + ${b.extra} extra` : ''}`, description: `Order ${o.ref} · ${n} keepsake${n === 1 ? '' : 's'} · prices include GST` } } }];
+      const line_items = [{ quantity: 1, price_data: { currency: 'sgd', unit_amount: sub, product_data: { name: `${b.name || 'Keepsakes'}${b.extra ? ` + ${b.extra} extra` : ''}`, description: `Order ${o.ref} · ${n} keepsake${n === 1 ? '' : 's'}${disc ? ` · after S$${(disc / 100).toFixed(2)} rewards and codes` : ''} · prices include GST` } } }];
       if (fee > 0) line_items.push({ quantity: 1, price_data: { currency: 'sgd', unit_amount: fee, product_data: { name: 'Delivery' } } });
       // Guests (anonymous sessions) have no account email: use the receipt email they typed at checkout.
       const email = user.email || (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '')) ? String(d.email) : undefined);

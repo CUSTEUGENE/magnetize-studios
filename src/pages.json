@@ -71,5 +71,10 @@
   "title": "Your dispatch details · Snavvo",
   "desc": "Your Snavvo order has been dispatched. See the dispatch photo and tracking details.",
   "noindex": true
+ },
+ "rewards": {
+  "path": "/rewards",
+  "title": "Snavvo Rewards · Loyalty and referrals",
+  "desc": "S$5 off your 3rd order, a free add-on on your 5th and S$10 off plus free delivery on your 9th. Give a friend S$3 off and get S$3 credit."
  }
 }

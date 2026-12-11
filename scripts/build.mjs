@@ -121,7 +121,7 @@ const head = m => {const url = ORIGIN + m.path, t = esc(m.title), d = esc(m.desc
   `<script type="application/ld+json">${ORG_LD}</script>`};
 if (!s.includes('<!--PAGEHEAD-->')) throw new Error('Page head marker missing');
 // One HTML file per public page (snavvo.com/shop is shop.html); each is the full app with its own title and description.
-const SECTION = {home: 'home', activations: 'act', story: 'story', shop: 'shop', how: 'how', operators: 'operators', login: 'login', account: 'account', delivery: 'info', reprints: 'info', terms: 'info', contact: 'info', faq: 'info', track: 'track'};
+const SECTION = {home: 'home', activations: 'act', story: 'story', shop: 'shop', how: 'how', operators: 'operators', login: 'login', account: 'account', delivery: 'info', reprints: 'info', terms: 'info', contact: 'info', faq: 'info', track: 'track', rewards: 'rewards'};
 const onlyPage = (html, own) => html.replace(/<main class="spage" id="sp-(\w+)"( hidden)?>[\s\S]*?<\/main>/g, (blk, id) =>
   id === own ? blk.replace(/^<main class="spage" id="sp-(\w+)" hidden>/, '<main class="spage" id="sp-$1">') : `<template data-sp="${id}">${blk.replace(/^(<main class="spage" id="sp-\w+")>/, '$1 hidden>')}</template>`);
 for (const [k, m] of Object.entries(PAGES)) wr(join(out, k === 'home' ? 'index.html' : m.path.slice(1) + '.html'), onlyPage(s, SECTION[k] || 'home').replace('<!--PAGEHEAD-->', () => head(m)));

@@ -133,12 +133,23 @@ ${card(`<div style="font-size:13px;color:${B.mut}">Order</div><div style="font-s
 ${row(`${escH(b.name || 'Keepsakes')}${b.extra ? ` + ${b.extra} extra` : ''} · ${n} keepsake${n === 1 ? '' : 's'}`, money(d.bundle_total ?? d.sub))}
 ${+d.addons ? row('Add-ons (keychain, opener, NFC)', money(d.addons)) : ''}
 ${Object.entries(counts).map(([k, v]) => `<tr><td colspan="2" style="padding:0 0 2px 12px;color:${B.mut};font-size:13px">${v} × ${escH(k)}</td></tr>`).join('')}
+${rwRows(d).map(([l, a]) => row(escH(l), '−' + money(a))).join('')}
 ${row(f.ship === 'mail' ? 'Mail, untracked' : 'Delivery', +d.delivery_fee ? money(d.delivery_fee) : 'Free')}
 ${row('Total paid', money(total), true)}
 ${row(`Includes GST (${rate}%)`, money(gst))}
 ${row('Amount before GST', money(total - gst))}
 </table>`)}
-${deliverTo(d)}`, rules);
+${deliverTo(d)}
+${card(`<b>Snavvo Rewards</b><br>Give a friend S$3 off their first order and get S$3 credit when it ships. Your code is in My account on snavvo.com.<br><a href="https://www.snavvo.com/rewards" style="color:${B.blue};font-weight:700">See how rewards work</a>`)}`, rules);
+}
+// Discount lines from data.rewards (set by the database when the order was placed).
+function rwRows(d) {
+  const r = d.rewards || {}, out = [], nth = n => n + ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+  if (r.reward) out.push([r.reward.kind === 'addon' ? `${nth(r.reward.n)}-order reward: free add-on` : `${nth(r.reward.n)}-order reward${r.reward.freeShip ? ' (+ free delivery)' : ''}`, +r.reward.amount]);
+  if (r.credits) out.push(['Referral credit', +r.credits.amount]);
+  if (r.referral) out.push([`Friend's code ${r.referral.code}`, +r.referral.amount]);
+  if (r.coupon) out.push([`Code ${r.coupon.code} (${r.coupon.label})`, +r.coupon.amount]);
+  return out.filter(x => x[1] > 0);
 }
 // Sent from the portal when staff add the courier and tracking number.
 // Where a customer can follow the parcel. Ninja Van publishes a link format that takes the tracking ID.
@@ -171,4 +182,4 @@ async function sendEmail(e, to, subject, html) {
   return r.json();
 }
 
-module.exports = { env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, trackInfo, sendEmail };
+module.exports = { env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, trackInfo, rwRows, sendEmail };

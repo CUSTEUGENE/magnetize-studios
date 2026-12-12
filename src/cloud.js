@@ -440,7 +440,7 @@ var CLOUD = (() => {
     },
     async saveDelivery(f) {
       if (!C.user) return;
-      const delivery = { name: f.name, phone: f.phone, address: f.address, unit: f.unit || '', postal: f.postal };
+      const delivery = { name: f.name, phone: f.phone, address: f.address, unit: f.unit || '', ...(f.noUnit ? { noUnit: true } : {}), postal: f.postal };
       const { error } = await sb.from('profiles').update({ delivery }).eq('id', C.user.id);
       if (!error && C.profile) C.profile.delivery = delivery;
     },

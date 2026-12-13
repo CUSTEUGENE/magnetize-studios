@@ -3657,7 +3657,7 @@ function renderOrders(){const ft=$('#fType').value,evs=S.events.filter(e=>e.outl
  const n=OSEL.size,printable=list.filter(o=>!o.purged).length;$('#oAll').checked=!!list.length&&n===list.length;$('#oAll').indeterminate=n>0&&n<list.length;
  $('#oCount').textContent=n?`${n} of ${list.length} selected`:`Select all ${list.length}`;$('#oClear').hidden=!n;
  $('#oPdf').lastChild.textContent=n?`PDF of ${n} selected`:`PDF of all ${printable} shown`;$('#oPdf').disabled=!(n||printable);
- const delPick=list.filter(o=>OSEL.has(o.id)&&canDelPhotos(o)),od=$('#oDel');od.hidden=!(isHQ()&&delPick.length);if(!od.hidden){od.lastChild.textContent=`Delete photos (${delPick.length})`;twoTap(od,`Tap again to delete ${delPick.length} order${delPick.length===1?"'s":"s'"} photos`,async()=>{if(await deleteOrderPhotos(delPick)){OSEL.clear();renderOrders()}})}
+ const delPick=list.filter(o=>OSEL.has(o.id)&&canDelPhotos(o)),od=$('#oDel');od.hidden=!(isHQ()&&delPick.length);if(!od.hidden){od.lastChild.textContent=`Delete photos (${delPick.length})`;od.onclick=async()=>{od.disabled=true;try{if(await deleteOrderPhotos(delPick)){OSEL.clear();renderOrders()}}finally{if(od.isConnected)od.disabled=false}}}
  $('#oAll').onchange=e=>{if(e.target.checked)list.forEach(o=>OSEL.add(o.id));else OSEL.clear();renderOrders()};$('#oClear').onclick=()=>{OSEL.clear();renderOrders()};
  $('#oPdf').onclick=async()=>{const b=$('#oPdf'),pick=(n?list.filter(o=>OSEL.has(o.id)):list).filter(o=>!o.purged);if(!pick.length){toast('These orders have no photos left to print.','x');return}
   if(pick.length>60)toast(`Making one PDF of ${pick.length} orders. This can take a minute.`,'printer');b.disabled=true;try{await ordersPdf(pick)}finally{if(b.isConnected)b.disabled=false}};
@@ -3719,17 +3719,25 @@ async function ordersPdf(orders){const J=await needLib('jspdf');if(!J){toast('PD
  marks.forEach(([o,c,l])=>{o.printed[c]=l});use.forEach(o=>{if(o.status==='new')o.status='printing'});save();renderAll();
  toast(one?`${one.ref}: print-ready PDF saved.`:`Print-ready PDF saved: ${use.length} orders, ${pcs.length} keepsakes.${bad.size?` ${bad.size} left out (photos did not load).`:''}`,'printer');return true}
 const orderPdf=o=>ordersPdf([o]);
-// Manual photo delete (HQ only): removes the guest's photos and mobile number now instead of waiting for the nightly clean-up.
-// Two taps: the first arms the button for 5 seconds, the second deletes. No browser pop-ups.
-function twoTap(b,armed,run){let t=0;const lbl=b.lastChild,orig=lbl.textContent;b.onclick=async()=>{if(!t){t=setTimeout(()=>{t=0;if(b.isConnected){lbl.textContent=orig;b.classList.remove('danger')}},5000);lbl.textContent=armed;b.classList.add('danger');return}
- clearTimeout(t);t=0;b.disabled=true;try{await run()}finally{if(b.isConnected){b.disabled=false;lbl.textContent=orig;b.classList.remove('danger')}}}}
+// Manual photo delete (HQ only): removes the guest's photos and mobile number for good.
+// Confirmation window in two steps: "Are you sure?" → OK, then type DELETE → OK. Cancel or Esc at any point stops it.
+// The server asks for the typed word as well and checks every rule again.
+function confirmDelete(what){return new Promise(done=>{const w=document.createElement('div');w.className='cdel';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','cdelH');
+ const close=v=>{document.removeEventListener('keydown',key,true);w.remove();done(v)},key=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close(null)}};
+ const step1=()=>{w.innerHTML=`<div class="cdbox"><h3 id="cdelH">${I('trash')} Are you sure you want to delete?</h3><p>This permanently deletes the photos and mobile number${what.n===1?'':'s'} for <b>${esc(what.label)}</b>. The order${what.n===1?'':'s'} and totals stay. This can't be undone.</p><div class="cdbtns"><button class="btn" data-x>Cancel</button><button class="btn danger" data-ok>OK</button></div></div>`;
+  w.querySelector('[data-x]').onclick=()=>close(null);w.querySelector('[data-ok]').onclick=step2;w.querySelector('[data-x]').focus()};
+ const step2=()=>{w.innerHTML=`<div class="cdbox"><h3 id="cdelH">${I('trash')} Type DELETE to confirm</h3><p>Type the word <b>DELETE</b> in capitals, then press OK.</p><input class="cdin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type DELETE to confirm"><div class="cdbtns"><button class="btn" data-x>Cancel</button><button class="btn danger" data-ok disabled>OK</button></div></div>`;
+  const inp=w.querySelector('input'),ok=w.querySelector('[data-ok]');inp.oninput=()=>{ok.disabled=inp.value!=='DELETE'};inp.onkeydown=e=>{if(e.key==='Enter'&&!ok.disabled)ok.click()};
+  w.querySelector('[data-x]').onclick=()=>close(null);ok.onclick=()=>{if(inp.value==='DELETE')close(inp.value)};inp.focus()};
+ w.onclick=e=>{if(e.target===w)close(null)};document.addEventListener('keydown',key,true);document.body.appendChild(w);step1()})}
 // Only event orders marked Picked up at least 12 hours ago can be deleted by hand. Shop orders never (the server checks this too).
 // Orders picked up before pickup times were recorded count from when they were placed.
 const DEL_WAIT=12*36e5,delFrom=o=>(+o.collectedAt||+o.t||0)+DEL_WAIT;
 const delEligible=o=>!!o&&!o.purged&&o.status==='collected'&&!isShopOrder(o)&&!o.fulfil;
 const canDelPhotos=o=>delEligible(o)&&Date.now()>=delFrom(o);
-async function deleteOrderPhotos(orders){const pick=orders.filter(canDelPhotos);if(!pick.length){toast('Only picked-up event orders can have their photos deleted.','x');return 0}
- try{let n=0,failed=0;if(CLOUD&&CLOUD.on){({purged:n,failed}=await CLOUD.deletePhotos(pick.map(o=>o.id)))}else{const now=Date.now();pick.forEach(o=>{o.items.forEach(i=>{i.img=null});o.phone='';o.purged=true;o.purgedAt=now});n=pick.length;save()}
+async function deleteOrderPhotos(orders){const pick=orders.filter(canDelPhotos);if(!pick.length){toast('Only event orders picked up at least 12 hours ago can have their photos deleted.','x');return 0}
+ const typed=await confirmDelete({n:pick.length,label:pick.length===1?`order ${pick[0].ref}`:`${pick.length} orders`});if(typed!=='DELETE')return 0;
+ try{let n=0,failed=0;if(CLOUD&&CLOUD.on){({purged:n,failed}=await CLOUD.deletePhotos(pick.map(o=>o.id),typed))}else{const now=Date.now();pick.forEach(o=>{o.items.forEach(i=>{i.img=null});o.phone='';o.purged=true;o.purgedAt=now});n=pick.length;save()}
   toast(failed?`Deleted photos from ${n} order${n===1?'':'s'}. ${failed} could not be deleted; try again.`:`Deleted photos and mobile numbers from ${n} order${n===1?'':'s'}.`,failed?'x':'trash');renderAll();return n}
  catch(e){toast('Delete failed: '+(e.message||e),'x');return 0}}
 const needDispatch=o=>!!o&&isShopOrder(o)&&!!(o.fulfil&&o.fulfil.method==='delivery')&&!(o.ship&&(o.ship.photo||o.ship.photoLocal));
@@ -3777,7 +3785,7 @@ function openDrawer(id){const o=S.orders.find(x=>x.id===id),ev=evOf(o.event);
   toast(msg,'truck');openDrawer(id)}}
 $$('#dIn [data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s==='collected'&&needDispatch(o)){toast('Add the dispatch photo and tracking details, then use Save and mark shipped.','x');const t=$('#shPf');if(t&&t.parentElement)t.parentElement.scrollIntoView({block:'center'});return}if(b.dataset.s!==o.status){o.status=b.dataset.s;if(o.status==='collected')o.collectedAt=Date.now();else delete o.collectedAt}save();renderAll();openDrawer(id)});
  const pd=$('#dIn [data-pd]');if(pd)pd.onclick=()=>{o.paid=!o.paid;save();renderAll();openDrawer(id)};
- const dd=$('#dDel');if(dd)twoTap(dd,"Tap again to delete. This can't be undone.",async()=>{if(await deleteOrderPhotos([o]))openDrawer(id)});
+ const dd=$('#dDel');if(dd)dd.onclick=async()=>{dd.disabled=true;try{if(await deleteOrderPhotos([o]))openDrawer(id)}finally{if(dd.isConnected)dd.disabled=false}};
  const dp=$('#dPdf');if(dp)dp.onclick=async()=>{dp.disabled=true;try{await ordersPdf([o])}finally{if(dp.isConnected)dp.disabled=false}openDrawer(id)};
  $$('#dIn [data-re]').forEach(b=>b.onclick=()=>{delete o.printed[b.dataset.re];if(o.status!=='new')o.status='new';save();renderAll();openDrawer(id);toast(b.dataset.re+' is back in the print queue.','printer')})}
 $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
@@ -4285,12 +4293,17 @@ function renderHQ(){renderBundles();renderCheckoutRules();renderRewardsAdmin();r
   <button class="btn sm block" data-go="${esc(x.id)}">${I('store')}Open this outlet</button></div>`}).join('');
  $$('[data-go]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.go;if(!S.ev[S.cur])S.ev[S.cur]='auto';save();resetGuest();renderAll();toast('Switched to '+outlet().name,'store')});
  renderBookings();
- $('#pin').value=curPin();$('#ret').value=S.retention||30;const old=oldOrders();$('#purgeMsg').textContent=old.length?`${old.length} order${old.length>1?'s are':' is'} older than ${S.retention} days. Download any proof packs first.`:'Nothing older than '+(S.retention||30)+' days.'}
-const oldOrders=()=>S.orders.filter(o=>!o.purged&&Date.now()-o.t>(S.retention||30)*864e5);
+ $('#pin').value=curPin();$('#ret').value=S.retention||30;$('#shopDel').hidden=!isHQ();const old=oldOrders();$('#purgeMsg').textContent=old.length?`${old.length} shipped Shop order${old.length>1?'s are':' is'} older than ${S.retention||30} days. Download any proof packs first.`:'No shipped Shop orders older than '+(S.retention||30)+' days.'}
+// Shop order photos (HQ only): shipped Shop orders older than the set number of days, and at least 12 hours after shipping.
+const oldOrders=()=>S.orders.filter(o=>!o.purged&&o.status==='collected'&&(isShopOrder(o)||!!o.fulfil)&&Date.now()-o.t>(S.retention||30)*864e5&&Date.now()>=delFrom(o));
 $('#addo').onsubmit=e=>{e.preventDefault();const n=$('#on').value.trim();if(!n)return;const code=($('#ocode').value.trim()||n.replace(/[^A-Za-z]/g,'').slice(0,3)).toUpperCase();
  S.outlets.push({id:'o'+Date.now().toString(36),code,name:n,domain:$('#od').value.trim(),royalty:+$('#or').value||0,staff:1,prices:{}});ensureWalkins();save();e.target.reset();renderAll();toast('Outlet created with all master specs and products.','store')};
 $('#ret').onchange=e=>{S.retention=Math.max(1,+e.target.value||30);save();renderHQ()};
-$('#purge').onclick=()=>{const old=oldOrders();if(!old.length){toast('Nothing to delete.','check');return}old.forEach(o=>{o.items.forEach(i=>i.img=null);o.phone='';o.purged=true});save();renderAll();toast(`Deleted photos and mobiles from ${old.length} order${old.length>1?'s':''}.`,'trash')};
+$('#purge').onclick=async()=>{const b=$('#purge'),old=oldOrders(),days=S.retention||30;if(!isHQ())return;if(!old.length){toast('Nothing to delete.','check');return}
+ const typed=await confirmDelete({n:old.length,label:`${old.length} shipped Shop order${old.length>1?'s':''} older than ${days} days`});if(typed!=='DELETE')return;
+ b.disabled=true;try{let n=0,failed=0;if(CLOUD&&CLOUD.on){({purged:n,failed}=await CLOUD.deleteShopPhotos(days,typed))}else{const now=Date.now();old.forEach(o=>{o.items.forEach(i=>i.img=null);o.phone='';o.purged=true;o.purgedAt=now});n=old.length;save()}
+  renderAll();toast(failed?`Deleted photos from ${n} Shop order${n===1?'':'s'}. ${failed} could not be deleted; try again.`:`Deleted photos and mobiles from ${n} Shop order${n===1?'':'s'}.`,failed?'x':'trash')}
+ catch(e){toast('Delete failed: '+(e.message||e),'x')}finally{if(b.isConnected)b.disabled=false}};
 $('#pin').onchange=e=>{if(/^\d{4,6}$/.test(e.target.value)){const o=outlet();if(o)o.pin=e.target.value;S.pin=e.target.value;save();toast('PIN updated for this outlet.','lock')}else toast('PIN must be 4 to 6 digits.','x')};
 $('#kiosk').onclick=()=>{if(!/^\d{4,6}$/.test(curPin())){toast('Set a staff PIN (4 to 6 digits) first, so guests cannot leave kiosk mode.','lock');const p=$('#pin');if(p){p.scrollIntoView({block:'center'});p.focus()}return}KIOSK.on(true);document.body.classList.add('kiosk','guestmode');g.staff=false;resetGuest();go('guest')};
 function guestMode(preview){document.body.classList.add('guestmode');document.body.classList.toggle('preview',!!preview);resetGuest();go('guest')}
@@ -4910,17 +4923,20 @@ var CLOUD = (() => {
     return j.purged || 0;
   };
 
-  // HQ: delete the photos (and mobile number) of chosen orders now. Returns how many orders were cleared.
-  C.deletePhotos = async ids => {
+  // HQ: delete photos by hand through the server, which checks every rule again (api/cleanup.js).
+  // body: { ids } for picked-up event orders, or { shopDays } for old shipped Shop orders. typed must be the word DELETE.
+  async function manualDelete(body, typed) {
     const { data: { session } } = await sb.auth.getSession();
-    const r = await fetch('/api/cleanup', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session && session.access_token) }, body: JSON.stringify({ ids }) });
+    const r = await fetch('/api/cleanup', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session && session.access_token) }, body: JSON.stringify({ ...body, confirm: typed }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'The delete service is not set up yet.');
     const done = new Set(j.ids || []), now = Date.now();
     S.orders.forEach(o => { if (done.has(o.id)) { o.purged = true; o.purgedAt = o.purgedAt || now; o.phone = ''; o.items.forEach(i => { i.img = null; i.imgPath = null }) } });
     done.forEach(id => { const o = S.orders.find(x => x.id === id); if (o) snap.set(id, rsig(o)) }); // the server already saved these
     return { purged: done.size, failed: (j.failed || 0) + (j.skipped || 0) };
-  };
+  }
+  C.deletePhotos = (ids, typed) => manualDelete({ ids }, typed);
+  C.deleteShopPhotos = (days, typed) => manualDelete({ shopDays: days }, typed);
 
   // ---------- start up (called once local data has loaded)
   C.boot = async () => {

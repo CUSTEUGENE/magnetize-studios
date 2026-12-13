@@ -1021,6 +1021,11 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
 .shopqr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center;background:light-dark(#FFEBD1,#0B1942)}.shopqr .qr{background:#FFF8EF;border-radius:14px;padding:8px;border:1px solid var(--line)}.shopqr .qr svg{width:100%;height:auto;display:block}
 @media(max-width:560px){.shopqr{grid-template-columns:minmax(0,1fr)}.shopqr .qr{max-width:170px}}
 .btn.danger{color:var(--ink);box-shadow:inset 0 0 0 1.5px #FFA124}
+.cdel{position:fixed;inset:0;z-index:200;background:rgba(11,25,66,.55);display:grid;place-items:center;padding:20px;backdrop-filter:blur(2px)}
+.cdbox{background:var(--panel);color:var(--ink);border-radius:18px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.cdbox h3{margin:0 0 8px;display:flex;gap:8px;align-items:center}.cdbox p{margin:0 0 14px}
+.cdin{width:100%;font:inherit;font-size:18px;letter-spacing:.12em;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:14px;box-sizing:border-box}
+.cdbtns{display:flex;gap:8px;justify-content:flex-end}.cdbtns .btn{flex:none;min-width:96px}.cdbtns .btn:disabled{opacity:.45;cursor:not-allowed}
 .readyhd{display:grid;justify-items:center;gap:2px;text-align:center;padding:14px;border-radius:20px;background:light-dark(#DEDCDE,#0B1942);color:var(--ok);animation:pop .5s both,glow 1.6s ease-in-out infinite}
 .readyhd svg.i{width:30px;height:30px;stroke-width:3}.readyhd b{font-size:22px}.readyhd span{font-size:13px;color:var(--ink)}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(20,45,120,.35)}50%{box-shadow:0 0 0 10px rgba(20,45,120,0)}}
@@ -1123,7 +1128,7 @@ tr.click{cursor:pointer;transition:background .15s}tr.click:hover td{background:
   <h3 class="bkh">Quotes</h3><div class="scroll"><table class="stack"><thead><tr><th>Quote</th><th>Customer</th><th>Event</th><th class="n">Total</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="qList"></tbody></table></div>
   <h3 class="bkh">Enquiries</h3><div class="scroll"><table class="stack"><thead><tr><th>Received</th><th>Name</th><th>Contact</th><th>Event</th><th class="n">Guests</th><th>Notes</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="enqt"></tbody></table></div></div>
   <div class="panel" id="privPanel"><h2>Privacy and PDPA</h2><p class="mut">Guests see only their own orders. Staff see everything. Delete guest photos and mobile numbers once they are no longer needed.</p>
-  <div class="deal" id="autoDel" style="margin-top:12px"></div><div class="row" style="margin-top:12px"><label class="fld">Delete after (days)<input id="ret" type="number" min="1" max="365"></label><button class="btn" id="purge" style="flex:none;margin-top:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete older data now</button></div><p class="mut" id="purgeMsg"></p></div>
+  <div class="deal" id="autoDel" style="margin-top:12px"></div><div id="shopDel"><h3 style="margin:16px 0 4px">Shop order photos</h3><p class="mut" style="margin:0">Deletes photos and mobile numbers of Shop orders that are marked Shipped and older than the number of days you set. Event photos are never touched here.</p><div class="row" style="margin-top:12px"><label class="fld">Shop orders older than (days)<input id="ret" type="number" min="1" max="365"></label><button class="btn" id="purge" style="flex:none;margin-top:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span>Delete old Shop photos now</span></button></div><p class="mut" id="purgeMsg"></p></div></div>
   <div class="panel" id="kioskPanel"><h2>Kiosk mode</h2><p class="mut">Locks a tablet to the guest screen. It returns to the welcome screen after each order and needs the staff PIN to exit.</p>
   <div class="row" style="margin-top:12px"><label class="fld">Staff PIN<input id="pin" inputmode="numeric" maxlength="6"></label><button class="btn p" id="kiosk" style="flex:none;margin-top:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Start kiosk</button></div></div></div>
 </section>
@@ -1196,6 +1201,6 @@ body:not(.franchise) .fr-only{display:none!important}body.franchise .fr-off{disp
 
 <script src="/api/config.js"></script>
 <script defer src="/vendor/supabase-js@2.120.0/supabase.min.js"></script>
-<script defer src="/app.f82d52f816.js"></script>
+<script defer src="/app.cf3b6d79df.js"></script>
 </body>
 </html>

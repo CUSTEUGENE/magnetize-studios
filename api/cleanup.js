@@ -4,8 +4,7 @@
 //
 // Runs every night from Vercel Cron (Authorization: Bearer CRON_SECRET), or on demand
 // by a signed-in HQ admin from Settings ("Run clean-up now").
-// POST {"ids": [...]} from an HQ admin deletes those orders' photos straight away ("Delete photos now"),
-// only for event orders marked Picked up at least 12 hours ago. Shop orders are never deleted this way.
+// An HQ admin can also delete photos by hand (see "Manual deletes" below), only after typing DELETE.
 // Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Vercel (server only).
 const KEEP_DAYS = 7;
 const DISPATCH_DAYS = 90;
@@ -39,7 +38,9 @@ module.exports = async (req, res) => {
   // Who is asking: the nightly cron, or a signed-in HQ admin.
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   const cron = process.env.CRON_SECRET;
-  let allowed = !!(cron && token && token === cron);
+  const tb = Buffer.from(token), cb = Buffer.from(cron || '');
+  const isCron = !!(cron && token && tb.length === cb.length && require('crypto').timingSafeEqual(tb, cb));
+  let allowed = isCron;
   if (!allowed && token && token !== 'undefined') {
     try {
       const who = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } });
@@ -68,32 +69,49 @@ module.exports = async (req, res) => {
     return up.ok;
   }
 
-  // Manual delete: an HQ admin picks orders in the dashboard and deletes their photos now, without waiting 7 days.
-  if (req.method === 'POST' && !(cron && token === cron)) {
+  // Manual deletes by an HQ admin. Both need the word DELETE typed in the confirmation window (sent as confirm).
+  //  {"ids": [...], "confirm": "DELETE"}        event orders marked Picked up at least 12 hours ago, now.
+  //  {"shopDays": N, "confirm": "DELETE"}       shipped Shop orders placed more than N days ago (1-365).
+  // Shop orders are never deleted by "ids", and event orders are never deleted by "shopDays".
+  if (req.method === 'POST' && !isCron) {
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body) } catch { body = null } }
-    const want = body && Array.isArray(body.ids) ? [...new Set(body.ids.filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x)))] : null;
-    if (want) {
-      if (!want.length) return send(400, { error: 'Pick at least one order.' });
-      if (want.length > 200) return send(400, { error: 'Delete at most 200 orders at a time.' });
+    if (body && typeof body === 'object' && ('ids' in body || 'shopDays' in body)) {
+      if (body.confirm !== 'DELETE') return send(400, { error: 'Type DELETE to confirm.' });
+      const WAIT = 12 * 36e5, now = Date.now();
       try {
-        const r = await fetch(`${url}/rest/v1/orders?select=id,outlet,event,status,created_at,data&id=in.(${want.map(encodeURIComponent).join(',')})`, { headers: H });
-        if (!r.ok) return send(500, { error: 'Could not read orders.' });
         const cfg = await (await fetch(`${url}/rest/v1/app_config?id=eq.main&select=data`, { headers: H })).json();
         const events = (cfg && cfg[0] && cfg[0].data && cfg[0].data.events) || [];
-        // Only event orders that are marked Picked up. Shop orders and unfinished orders keep their photos.
-        // ...and only 12 hours after pickup (older orders without a pickup time: 12 hours after the order).
-        const WAIT = 12 * 36e5;
-        const since = o => { const d = o.data || {}; return +d.collectedAt || +d.t || Date.parse(o.created_at) || Date.now() };
-        const ok = o => o.status === 'collected' && !(o.data && o.data.fulfil) && !events.some(e => e.id === o.event && e.type === 'online') && Date.now() >= since(o) + WAIT;
-        const now = Date.now(), ids = [];
-        let skipped = 0;
-        for (const o of await r.json()) {
+        const isShop = o => !!(o.data && o.data.fulfil) || events.some(e => e.id === o.event && e.type === 'online');
+        const placed = o => +(o.data && o.data.t) || Date.parse(o.created_at) || now;
+        // Pickup time is stamped by the database (supabase/migrations/20261221000000_photo_delete_guard.sql).
+        // Older orders picked up before it was recorded count from when they were placed.
+        const pickedUp = o => +(o.data && o.data.collectedAt) || placed(o);
+        let rows, ok;
+        if ('ids' in body) {
+          const want = Array.isArray(body.ids) ? [...new Set(body.ids.filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x)))] : [];
+          if (!want.length) return send(400, { error: 'Pick at least one order.' });
+          if (want.length > 200) return send(400, { error: 'Delete at most 200 orders at a time.' });
+          const r = await fetch(`${url}/rest/v1/orders?select=id,outlet,event,status,created_at,data&id=in.(${want.map(encodeURIComponent).join(',')})`, { headers: H });
+          if (!r.ok) return send(500, { error: 'Could not read orders.' });
+          rows = await r.json();
+          ok = o => o.status === 'collected' && !isShop(o) && now >= pickedUp(o) + WAIT;
+        } else {
+          const days = Math.floor(Number(body.shopDays));
+          if (!(days >= 1 && days <= 365)) return send(400, { error: 'Days must be between 1 and 365.' });
+          const r = await fetch(`${url}/rest/v1/orders?select=id,outlet,event,status,created_at,data&status=eq.collected&data->>purged=is.null&order=created_at.asc&limit=1000`, { headers: H });
+          if (!r.ok) return send(500, { error: 'Could not read orders.' });
+          rows = await r.json();
+          ok = o => isShop(o) && now - placed(o) > days * 864e5 && now >= pickedUp(o) + WAIT;
+          rows = rows.filter(ok).slice(0, 300);
+        }
+        const ids = []; let skipped = 0, failed = 0;
+        for (const o of rows) {
           if (o.data && o.data.purged) { ids.push(o.id); continue }
           if (!ok(o)) { skipped++; continue }
-          if (await purgeOrder(o, now)) ids.push(o.id);
+          if (await purgeOrder(o, now)) ids.push(o.id); else failed++;
         }
-        return send(200, { purged: ids.length, ids, skipped, failed: want.length - ids.length - skipped });
+        return send(200, { purged: ids.length, ids, skipped, failed });
       } catch (e) { return send(500, { error: 'Delete failed. Try again.' }) }
     }
   }

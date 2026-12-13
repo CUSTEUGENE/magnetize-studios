@@ -791,7 +791,7 @@ const clipStyle=sp=>sp.shape==='circle'?'border-radius:50%':'border-radius:12px'
 function renderCtx(){$('#outlet').innerHTML=S.outlets.map(o=>`<option value="${esc(o.id)}"${o.id===S.cur?' selected':''}>${esc(o.name)}</option>`).join('');
  const evs=S.events.filter(e=>e.outlet===S.cur),sv=S.ev[S.cur]||'auto',le=liveEvent(S.cur);
  $('#event').innerHTML=`<option value="auto"${sv==='auto'?' selected':''}>Live now (auto) · ${esc(le?le.name:'—')}</option>`+evs.map(e=>`<option value="${esc(e.id)}"${sv===e.id?' selected':''}>${esc(e.name)}</option>`).join('');
- const w=S.orders.filter(o=>o.outlet===S.cur&&o.status==='new').length;$('#nb').hidden=!w;$('#nb').textContent=w}
+ const w=S.orders.filter(o=>o.outlet===S.cur&&o.status==='new'&&!(isShopOrder(o)||o.fulfil)).length;$('#nb').hidden=!w;$('#nb').textContent=w}
 $('#outlet').onchange=e=>{S.cur=e.target.value;if(!S.ev[S.cur])S.ev[S.cur]='auto';save();resetGuest();renderAll()};
 $('#event').onchange=e=>{S.ev[S.cur]=e.target.value;save();resetGuest();renderAll()};
 let view='guest';

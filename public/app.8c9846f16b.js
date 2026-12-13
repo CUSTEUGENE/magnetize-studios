@@ -4755,10 +4755,13 @@ var CLOUD = (() => {
       }
     } catch (e) { box.innerHTML = `<p class="mut">Two-step sign-in could not start: ${esc(e.message || String(e))}. Please try again.</p><button type="button" class="btn ghost" id="mzlOut">Sign out</button>`; $('#mzlOut').onclick = C.signOut; return }
     box.innerHTML = `${enroll ? `<p class="mut">Your role can see customer data, so your login needs two-step sign-in. Scan this code with an authenticator app (Google Authenticator, Microsoft Authenticator or 1Password), then enter the 6-digit code it shows.</p>
-      <img class="mzl-qr" src="${enroll.qr_code}" alt="QR code for your authenticator app" width="180" height="180">
+      <img class="mzl-qr" id="mzlQr" alt="QR code for your authenticator app" width="180" height="180">
       <p class="mut" style="font-size:13px">Can't scan? Enter this key in the app: <code style="word-break:break-all">${esc(enroll.secret)}</code></p>` : `<p class="mut">Enter the 6-digit code from your authenticator app.</p>`}
       <form id="mzlMfaForm" class="form"><label class="fld">6-digit code<input id="mzlCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
       <p class="mut" id="mzlMsg" role="alert"></p><button class="btn p">Verify</button><button type="button" class="btn ghost" id="mzlOut">Sign out</button></form>`;
+    // Supabase returns the QR as raw SVG markup after a data: prefix; encode it so it can't break the page.
+    const qr = $('#mzlQr');
+    if (qr && enroll) { const q = String(enroll.qr_code || ''), i = q.indexOf('<svg'); qr.src = i >= 0 ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(q.slice(i)) : q }
     $('#mzlOut').onclick = C.signOut; const inp = $('#mzlCode'); setTimeout(() => inp.focus(), 50);
     $('#mzlMfaForm').onsubmit = async e => {
       e.preventDefault(); const b = e.target.querySelector('.btn.p'), m = $('#mzlMsg'), code = inp.value.replace(/\D/g, '');

@@ -5,7 +5,7 @@
 // Runs every night from Vercel Cron (Authorization: Bearer CRON_SECRET), or on demand
 // by a signed-in HQ admin from Settings ("Run clean-up now").
 // POST {"ids": [...]} from an HQ admin deletes those orders' photos straight away ("Delete photos now"),
-// only for event orders marked Picked up. Shop orders are never deleted this way.
+// only for event orders marked Picked up at least 12 hours ago. Shop orders are never deleted this way.
 // Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Vercel (server only).
 const KEEP_DAYS = 7;
 const DISPATCH_DAYS = 90;
@@ -77,12 +77,15 @@ module.exports = async (req, res) => {
       if (!want.length) return send(400, { error: 'Pick at least one order.' });
       if (want.length > 200) return send(400, { error: 'Delete at most 200 orders at a time.' });
       try {
-        const r = await fetch(`${url}/rest/v1/orders?select=id,outlet,event,status,data&id=in.(${want.map(encodeURIComponent).join(',')})`, { headers: H });
+        const r = await fetch(`${url}/rest/v1/orders?select=id,outlet,event,status,created_at,data&id=in.(${want.map(encodeURIComponent).join(',')})`, { headers: H });
         if (!r.ok) return send(500, { error: 'Could not read orders.' });
         const cfg = await (await fetch(`${url}/rest/v1/app_config?id=eq.main&select=data`, { headers: H })).json();
         const events = (cfg && cfg[0] && cfg[0].data && cfg[0].data.events) || [];
         // Only event orders that are marked Picked up. Shop orders and unfinished orders keep their photos.
-        const ok = o => o.status === 'collected' && !(o.data && o.data.fulfil) && !events.some(e => e.id === o.event && e.type === 'online');
+        // ...and only 12 hours after pickup (older orders without a pickup time: 12 hours after the order).
+        const WAIT = 12 * 36e5;
+        const since = o => { const d = o.data || {}; return +d.collectedAt || +d.t || Date.parse(o.created_at) || Date.now() };
+        const ok = o => o.status === 'collected' && !(o.data && o.data.fulfil) && !events.some(e => e.id === o.event && e.type === 'online') && Date.now() >= since(o) + WAIT;
         const now = Date.now(), ids = [];
         let skipped = 0;
         for (const o of await r.json()) {

@@ -42,14 +42,15 @@ module.exports = async (req, res) => {
   const cron = process.env.CRON_SECRET;
   const tb = Buffer.from(token), cb = Buffer.from(cron || '');
   const isCron = !!(cron && token && tb.length === cb.length && require('crypto').timingSafeEqual(tb, cb));
-  let allowed = isCron, callerId = null, callerEmail = null;
+  let allowed = isCron, callerId = null, callerEmail = null, callerSuper = false;
   if (!allowed && token && token !== 'undefined') {
     try {
       const who = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } });
       if (who.ok) {
         const u = await who.json(); callerId = u.id || null; callerEmail = u.email || null;
-        const me = await (await fetch(`${url}/rest/v1/staff?user_id=eq.${encodeURIComponent(u.id)}&select=role`, { headers: H })).json();
+        const me = await (await fetch(`${url}/rest/v1/staff?user_id=eq.${encodeURIComponent(u.id)}&select=role,super_admin`, { headers: H })).json();
         allowed = Array.isArray(me) && !!me[0] && me[0].role === 'hq' && require('./_lib/common').aal(req) === 'aal2';
+        callerSuper = allowed && me[0].super_admin === true;
       }
     } catch { allowed = false }
   }
@@ -124,8 +125,9 @@ module.exports = async (req, res) => {
   }
 
   // Manual deletes by an HQ admin. Both need the word DELETE typed in the confirmation window (sent as confirm).
-  //  {"ids": [...], "confirm": "DELETE"}        event orders marked Picked up at least 12 hours ago, now.
-  //  {"shopDays": N, "confirm": "DELETE"}       shipped Shop orders placed more than N days ago (1-365).
+  //  {"ids": [...], "confirm": "DELETE"}        event orders marked Picked up at least 12 hours ago, now; for super admins
+  //                                              also Shop orders marked Shipped at least 12 hours ago.
+  //  {"shopDays": N, "confirm": "DELETE"}       shipped Shop orders placed more than N days ago (1-365); super admins only.
   // Shop orders are never deleted by "ids", and event orders are never deleted by "shopDays".
   if (req.method === 'POST' && !isCron) {
     let body = req.body;
@@ -140,7 +142,7 @@ module.exports = async (req, res) => {
         const placed = o => +(o.data && o.data.t) || Date.parse(o.created_at) || now;
         // Pickup time is stamped by the database (supabase/migrations/20261221000000_photo_delete_guard.sql).
         // Older orders picked up before it was recorded count from when they were placed.
-        const pickedUp = o => +(o.data && o.data.collectedAt) || placed(o);
+        const pickedUp = o => +(o.data && o.data.collectedAt) || +(o.data && o.data.ship && o.data.ship.at) || placed(o);
         let rows, ok;
         if ('ids' in body) {
           const want = Array.isArray(body.ids) ? [...new Set(body.ids.filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x)))] : [];
@@ -149,8 +151,11 @@ module.exports = async (req, res) => {
           const r = await fetch(`${url}/rest/v1/orders?select=id,outlet,event,status,created_at,data&id=in.(${want.map(encodeURIComponent).join(',')})`, { headers: H });
           if (!r.ok) return send(500, { error: 'Could not read orders.' });
           rows = await r.json();
-          ok = o => o.status === 'collected' && !isShop(o) && now >= pickedUp(o) + WAIT;
+          // Event orders: any HQ admin. Shop orders: super admins only (photos only; the record stays). Both need status
+          // collected (Picked up / Shipped) and 12 hours since then.
+          ok = o => o.status === 'collected' && (!isShop(o) || callerSuper) && now >= pickedUp(o) + WAIT;
         } else {
+          if (!callerSuper) return send(403, { error: 'Only super admins can delete Shop order photos.' });
           const days = Math.floor(Number(body.shopDays));
           if (!(days >= 1 && days <= 365)) return send(400, { error: 'Days must be between 1 and 365.' });
           const r = await fetch(`${url}/rest/v1/orders?select=id,outlet,event,status,created_at,data&status=eq.collected&data->>purged=is.null&order=created_at.asc&limit=1000`, { headers: H });

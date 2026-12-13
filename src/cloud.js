@@ -580,7 +580,7 @@ var CLOUD = (() => {
     const done = new Set(j.ids || []), now = Date.now();
     S.orders.forEach(o => { if (done.has(o.id)) { o.purged = true; o.purgedAt = o.purgedAt || now; o.phone = ''; o.items.forEach(i => { i.img = null; i.imgPath = null }) } });
     done.forEach(id => { const o = S.orders.find(x => x.id === id); if (o) snap.set(id, rsig(o)) }); // the server already saved these
-    return { purged: done.size, failed: j.failed || 0 };
+    return { purged: done.size, failed: (j.failed || 0) + (j.skipped || 0) };
   };
 
   // ---------- start up (called once local data has loaded)

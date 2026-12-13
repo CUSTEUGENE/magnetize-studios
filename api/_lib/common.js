@@ -31,9 +31,11 @@ async function readJson(req) {
   const raw = await readRaw(req); return JSON.parse(raw || '{}');
 }
 
-function origin(req) {
-  const proto = req.headers['x-forwarded-proto'] || 'https';
-  return `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}`;
+// The site address used in emails and payment redirects: fixed, never taken from the request's Host header.
+// SITE_URL can point a preview deployment at itself; it must be an https address.
+function origin() {
+  const u = String(process.env.SITE_URL || '').replace(/\/$/, '');
+  return /^https:\/\/[a-z0-9.-]+$/i.test(u) ? u : 'https://www.snavvo.com';
 }
 
 // ---- Supabase (service role: bypasses row-level security, server only)
@@ -63,6 +65,17 @@ async function whoIs(e, req) {
   const r = await fetch(`${e.url}/auth/v1/user`, { headers: { apikey: e.anon, Authorization: `Bearer ${token}` } });
   return r.ok ? r.json() : null;
 }
+// Assurance level of the caller's session: 'aal2' after two-step sign-in, otherwise 'aal1'.
+// Read only after whoIs() has confirmed the token with Supabase (that check verifies the signature).
+function aal(req) {
+  try {
+    const t = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const p = JSON.parse(Buffer.from(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+    return p.aal === 'aal2' ? 'aal2' : 'aal1';
+  } catch { return 'aal1' }
+}
+// HQ admins and business owners must have signed in with two-step sign-in.
+const needsMfa = role => role === 'hq' || role === 'owner';
 async function config(e) {
   const rows = await sbGet(e, 'app_config?id=eq.main&select=data');
   return (rows[0] && rows[0].data) || {};
@@ -189,6 +202,14 @@ ${card(`<div style="font-size:13px;color:${B.mut}">Event</div><div style="font-s
 <p style="margin:16px 0 0;line-height:1.5">To cancel or change the date, email <a href="mailto:${escH(sel.email || 'eugene@custominations.com')}" style="color:${B.blue}">${escH(sel.email || 'eugene@custominations.com')}</a>. We'll be in touch before your event.</p>`,
     { seller: sel.name || 'Custominations Pte Ltd', gstNo: sel.gstNo, foot: 'Snavvo live keepsake stations, made in Singapore.' });
 }
+// Retention notice: a customer account unused for 3 years is deleted 30 days after this email unless they sign in.
+function inactiveHtml() {
+  return mailShell(`<h1 style="font-size:22px;margin:0 0 6px">We'll delete your Snavvo account in 30 days</h1>
+<p style="margin:0;line-height:1.5;color:${B.mut}">You haven't signed in to your Snavvo account for 3 years. To protect your personal data, we delete accounts that are no longer used.</p>
+<p style="margin:14px 0 0;line-height:1.5">If you'd like to keep it, just sign in once before then:</p>
+<p style="margin:12px 0 0"><a href="https://www.snavvo.com/login" style="display:inline-block;background:${B.blue};color:${B.ivory};text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">Sign in to keep my account</a></p>
+<p style="margin:16px 0 0;line-height:1.5;color:${B.mut}">If you do nothing, your account, rewards and saved details are deleted. Order records we must keep for tax are kept without your account. Questions: eugene@custominations.com.</p>`, { foot: 'See snavvo.com/privacy for how we handle your data.' });
+}
 async function sendEmail(e, to, subject, html) {
   if (!e.resendKey || !to) return { skipped: true };
   const r = await fetch(`${e.resendBase}/emails`, { method: 'POST', headers: { Authorization: `Bearer ${e.resendKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: e.mailFrom, to: [to], subject, html }) });
@@ -196,4 +217,4 @@ async function sendEmail(e, to, subject, html) {
   return r.json();
 }
 
-module.exports = { quotePaidHtml, env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, trackInfo, rwRows, sendEmail };
+module.exports = { inactiveHtml, aal, needsMfa, quotePaidHtml, env, send, readRaw, readJson, origin, sbGet, sbPatch, sbUpsert, sbFirstTime, whoIs, config, stripe, formEncode, verifyStripe, cents, money, receiptHtml, shippedHtml, trackInfo, rwRows, sendEmail };

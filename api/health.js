@@ -1,5 +1,13 @@
 // Setup check: returns yes/no answers only (no data), so the owner can confirm Supabase is ready.
+// Signed out (or not HQ): only {ok:true}, so the public can't see how the site is set up.
 module.exports = async (req, res) => {
+  const L = require('./_lib/common'), e = L.env();
+  let hq = false;
+  try {
+    const who = await L.whoIs(e, req);
+    if (who && who.id && e.service) hq = (await L.sbGet(e, `staff?user_id=eq.${encodeURIComponent(who.id)}&role=eq.hq&select=user_id`)).length > 0 && L.aal(req) === 'aal2';
+  } catch { hq = false }
+  if (!hq) { res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); return res.end(JSON.stringify({ ok: true })) }
   const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
   const anon = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;

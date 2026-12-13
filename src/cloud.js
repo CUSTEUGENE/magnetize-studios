@@ -24,6 +24,7 @@ var CLOUD = (() => {
       forgot: `<h2>Reset your password</h2><p class="mut" id="mzlMsg">Enter your staff email and we'll send you a link to set a new password.</p>
         <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
         <button class="btn p">Send reset link</button><button type="button" class="btn ghost" id="mzlBack">Back to sign in</button></form>`,
+      mfa: `<h2>Two-step sign-in</h2><div id="mzlMfa"><p class="mut">Loading…</p></div>`,
       setpw: `<h2>${C.authFlow === 'invite' ? 'Welcome to Snavvo' : 'Set a new password'}</h2><p class="mut" id="mzlMsg">${C.authFlow === 'invite' ? 'Choose a password for your staff account.' : 'Choose a new password for your staff account.'}</p>
         <form id="mzlForm" class="form"><label class="fld">New password<input id="mzlPass" type="password" autocomplete="new-password" minlength="8" required></label>
         <label class="fld">Type it again<input id="mzlPass2" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -34,7 +35,7 @@ var CLOUD = (() => {
     if (typeof hideSite === 'function') hideSite();
     return d;
   }
-  C.showLogin = mode => { const m = C.on ? (mode || (C.authFlow ? 'setpw' : 'signin')) : 'off'; card(m, m === 'signin' && C.user && !C.me ? `You're signed in as ${C.user.email}, which is a customer account. This page is for Snavvo operators.` : undefined); if (C.on) wire(); const f = $('#mzLogin input'); if (f) setTimeout(() => f.focus(), 50) };
+  C.showLogin = mode => { if (!mode && C.pendingMe && typeof showMfa === 'function') return showMfa(); const m = C.on ? (mode || (C.authFlow ? 'setpw' : 'signin')) : 'off'; card(m, m === 'signin' && C.user && !C.me ? `You're signed in as ${C.user.email}, which is a customer account. This page is for Snavvo operators.` : undefined); if (C.on) wire(); const f = $('#mzLogin input'); if (f) setTimeout(() => f.focus(), 50) };
   C.hideLogin = () => { const d = $('#mzLogin'); if (d) d.classList.remove('on') };
   let wire = () => {};
   // ---------- plans: tier lives on profiles.tier; can('feature') checks PLAN_FEATURES
@@ -51,6 +52,21 @@ var CLOUD = (() => {
   if (authHash && /^(signup|email|magiclink)$/.test(authHash.type || '')) C.verified = true;
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   C.on = true; C.sb = sb;
+  // Bot protection (Cloudflare Turnstile). Off until TURNSTILE_SITE_KEY is set in Vercel; then switch on Captcha in
+  // Supabase → Authentication → Attack Protection with the matching secret key. Every sign-in call below carries a token.
+  const TS_KEY = cfg.turnstileSiteKey || '';
+  let tsLoad = null;
+  const captcha = async () => {
+    if (!TS_KEY) return undefined;
+    tsLoad = tsLoad || new Promise((ok, no) => { if (window.turnstile) return ok(); const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = ok; sc.onerror = () => { tsLoad = null; no(new Error('Bot check could not load. Check your connection.')) }; document.head.appendChild(sc) });
+    await tsLoad;
+    let box = document.getElementById('tsBox');
+    if (!box) { box = document.createElement('div'); box.id = 'tsBox'; box.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:300'; document.body.appendChild(box) }
+    return new Promise((ok, no) => {
+      const id = window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', callback: t => { setTimeout(() => { try { window.turnstile.remove(id) } catch (e) {} }, 0); ok(t) }, 'error-callback': () => { try { window.turnstile.remove(id) } catch (e) {} no(new Error('Bot check failed. Please try again.')) } });
+    });
+  };
+  const withCaptcha = async (opts = {}) => { const t = await captcha(); return t ? { ...opts, captchaToken: t } : opts };
 
   // ---------- local identity for guests (lets a phone see only its own orders)
   // Kiosk iPads: each guest gets a fresh token, so one guest never sees another's order.
@@ -75,7 +91,7 @@ var CLOUD = (() => {
 
   // ---------- config: public part (outlets, events, prices) and staff-only part
   // Private fields: kept out of the public settings. Each outlet's go to its own outlet_private row (that outlet's staff + HQ only).
-  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff', 'pin'];
+  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff', 'pin', 'vendorTerms'];
   const sig = { pub: null, priv: null, hq: null, op: {} };
   function split() {
     const evPrivate = {}, outPrivate = {};
@@ -273,11 +289,51 @@ var CLOUD = (() => {
     const { data } = await sb.from('profiles').select('*').eq('id', C.user.id).maybeSingle();
     C.profile = data || { id: C.user.id, email: C.user.email, role: 'customer', tier: 'free' };
   }
+  // Two-step sign-in (PDPA protection): HQ admins and business owners can see or export customer data, so their login
+  // needs an authenticator-app code. Until the session is verified (aal2), C.me stays empty and the portal stays locked;
+  // the database and the server functions check the same thing (supabase/migrations/20261222000000_privacy_security.sql).
+  const NEEDS_MFA = r => !!r && (r.role === 'hq' || r.role === 'owner');
   async function loadMe() {
-    C.me = null; if (!C.user) return;
+    C.me = null; C.pendingMe = null; if (!C.user) return;
     let { data } = await sb.from('staff').select('*').eq('user_id', C.user.id).maybeSingle();
+    if (data && NEEDS_MFA(data)) {
+      const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (!a || a.currentLevel !== 'aal2') { C.pendingMe = data; return }
+    }
     C.me = data || null;
   }
+  async function showMfa() {
+    card('mfa'); const box = $('#mzlMfa'); if (!box) return;
+    let factorId = null, enroll = null;
+    try {
+      const { data: lf, error: le } = await sb.auth.mfa.listFactors(); if (le) throw le;
+      const ok = ((lf && lf.totp) || []).filter(f => f.status === 'verified');
+      if (ok.length) factorId = ok[0].id;
+      else {
+        for (const f of ((lf && lf.all) || []).filter(f => f.status !== 'verified')) { try { await sb.auth.mfa.unenroll({ factorId: f.id }) } catch (e) {} }
+        const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Snavvo ' + new Date().toISOString().slice(0, 16).replace('T', ' ') });
+        if (error) throw error; factorId = data.id; enroll = data.totp;
+      }
+    } catch (e) { box.innerHTML = `<p class="mut">Two-step sign-in could not start: ${esc(e.message || String(e))}. Please try again.</p><button type="button" class="btn ghost" id="mzlOut">Sign out</button>`; $('#mzlOut').onclick = C.signOut; return }
+    box.innerHTML = `${enroll ? `<p class="mut">Your role can see customer data, so your login needs two-step sign-in. Scan this code with an authenticator app (Google Authenticator, Microsoft Authenticator or 1Password), then enter the 6-digit code it shows.</p>
+      <img class="mzl-qr" src="${enroll.qr_code}" alt="QR code for your authenticator app" width="180" height="180">
+      <p class="mut" style="font-size:13px">Can't scan? Enter this key in the app: <code style="word-break:break-all">${esc(enroll.secret)}</code></p>` : `<p class="mut">Enter the 6-digit code from your authenticator app.</p>`}
+      <form id="mzlMfaForm" class="form"><label class="fld">6-digit code<input id="mzlCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+      <p class="mut" id="mzlMsg" role="alert"></p><button class="btn p">Verify</button><button type="button" class="btn ghost" id="mzlOut">Sign out</button></form>`;
+    $('#mzlOut').onclick = C.signOut; const inp = $('#mzlCode'); setTimeout(() => inp.focus(), 50);
+    $('#mzlMfaForm').onsubmit = async e => {
+      e.preventDefault(); const b = e.target.querySelector('.btn.p'), m = $('#mzlMsg'), code = inp.value.replace(/\D/g, '');
+      if (code.length !== 6) { m.textContent = 'Enter the 6 digits from your app.'; return }
+      b.disabled = true; b.textContent = 'Checking…';
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code });
+      if (error) { b.disabled = false; b.textContent = 'Verify'; m.textContent = /invalid|expired/i.test(error.message) ? "That code didn't work. Check the time on your phone and try the newest code." : error.message; inp.select(); return }
+      openDashboard().catch(err => { b.disabled = false; b.textContent = 'Verify'; m.textContent = 'Could not load your data: ' + err.message });
+    };
+  }
+  // Data access log: best effort, never blocks the export itself.
+  C.log = (action, outlet, count, detail) => { if (!C.me) return; sb.rpc('log_action', { p_action: action, p_outlet: outlet || null, p_count: count == null ? null : count, p_detail: detail || {} }).then(() => {}, () => {}) };
+  C.auditLog = async () => { const { data, error } = await sb.from('audit_log').select('at,email,action,outlet,count,detail').order('at', { ascending: false }).limit(200); if (error) throw error; return data || [] };
+  C.mfaFactors = async () => { const { data } = await sb.auth.mfa.listFactors(); return ((data && data.totp) || []).filter(f => f.status === 'verified') };
   async function loadStaff() {
     const [pv, od, sh, eq, , hp] = await Promise.all([
       sb.from('outlet_private').select('outlet_id,data'),
@@ -359,10 +415,12 @@ var CLOUD = (() => {
   // ---------- sign in, password reset, invite acceptance
   const openDashboard = async () => {
     C.user = (await sb.auth.getUser()).data.user; await loadMe();
+    if (C.pendingMe) return showMfa();
     if (!C.me) { await loadProfile(); authEvent(); card('signin', 'This is the Snavvo operator portal. Your account is a customer account. You can find your orders under My account on the website.'); wire(); return }
     await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push();
     subscribe(); updFoot(); C.hideLogin(); C.lockUI();
     if (!/^#?(staff)?$/.test(location.hash)) location.hash = 'staff'; else route();
+    if (typeof vendorTermsGate === 'function') setTimeout(vendorTermsGate, 300);
   };
   wire = () => {
     const f = $('#mzlForm'); if (!f) return;
@@ -388,12 +446,12 @@ var CLOUD = (() => {
       const email = $('#mzlEmail').value.trim();
       if (!$('#mzlPass')) {                               // forgot password
         busy(true, 'Sending…');
-        await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/admin' });
+        await sb.auth.resetPasswordForEmail(email, await withCaptcha({ redirectTo: location.origin + '/admin' }));
         busy(false, 'Send reset link');
         return msg('If that email belongs to a staff account, a reset link is on its way. Check your inbox.');
       }
       busy(true, 'Signing in…');                            // sign in
-      const { error } = await sb.auth.signInWithPassword({ email, password: $('#mzlPass').value });
+      const { error } = await sb.auth.signInWithPassword({ email, password: $('#mzlPass').value, options: await withCaptcha() });
       if (error) { busy(false, 'Sign in'); return msg(/invalid/i.test(error.message) ? 'Wrong email or password.' : error.message) }
       openDashboard().catch(err => { busy(false, 'Sign in'); msg('Could not load your data: ' + err.message) });
     };
@@ -412,14 +470,33 @@ var CLOUD = (() => {
     return m || 'Something went wrong. Please try again.';
   };
   C.customer = {
+    // PDPA access: everything linked to this login, as a JSON file the customer downloads.
+    async exportData() {
+      const uid = C.user.id;
+      const [pr, od, rc] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
+        sb.from('orders').select('id,ref,status,created_at,data').eq('user_id', uid).order('created_at'),
+        sb.from('reward_credits').select('*').eq('user_id', uid)]);
+      const strip = d => { const x = { ...(d || {}) }; delete x.stripe; delete x.plan_fee; delete x.plan_fee_paid; x.items = (x.items || []).map(({ img, imgPath, ...r }) => r); return x };
+      return { exported_at: new Date().toISOString(), from: 'Snavvo (Custominations Pte Ltd), snavvo.com',
+        account: { id: uid, email: C.user.email || null, created_at: C.user.created_at, last_sign_in_at: C.user.last_sign_in_at },
+        profile: pr.data || null, orders: (od.data || []).map(o => ({ ref: o.ref, status: o.status, placed_at: o.created_at, ...strip(o.data) })), reward_credits: rc.data || [] };
+    },
+    async deleteAccount(typed) {
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session && session.access_token) }, body: JSON.stringify({ action: 'delete', confirm: typed }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Could not delete your account. Please try again.');
+      return true;
+    },
     async signUp(name, email, password) {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: location.origin + '/' } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: await withCaptcha({ data: { full_name: name }, emailRedirectTo: location.origin + '/' }) });
       if (error) throw new Error(authMsg(error));
       if (data.session) { C.user = data.user; await loadMe(); await loadProfile(); authEvent(); return 'signed-in' }
       return 'check-email';
     },
     async signIn(email, password) {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password, options: await withCaptcha() });
       if (error) throw new Error(authMsg(error));
       C.user = data.user; await loadMe(); await loadProfile();
       if (C.me) { await loadStaff(); subscribe(); updFoot(); C.lockUI() }
@@ -427,13 +504,13 @@ var CLOUD = (() => {
     },
     // Guest checkout: a Supabase anonymous session, so Shop shoppers can pay without making an account first.
     // Returns false when anonymous sign-ins are switched off in Supabase (the shopper is asked to sign in instead).
-    async guest() { if (C.user) return true; try { const { data, error } = await sb.auth.signInAnonymously(); if (error || !data || !data.user) return false; C.user = data.user; await loadProfile(); authEvent(); return true } catch (e) { return false } },
+    async guest() { if (C.user) return true; try { const { data, error } = await sb.auth.signInAnonymously({ options: await withCaptcha() }); if (error || !data || !data.user) return false; C.user = data.user; await loadProfile(); authEvent(); return true } catch (e) { return false } },
     isGuest() { return !!(C.user && (C.user.is_anonymous || !C.user.email)) },
     // Turn a guest into a full account: Supabase emails a confirmation link; afterwards they sign in by email link or set a password.
     async linkEmail(email) { const { data, error } = await sb.auth.updateUser({ email }, { emailRedirectTo: location.origin + '/#account' }); if (error) throw new Error(authMsg(error)); return data },
-    async magicLink(email) { const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/#account' } }); if (error) throw new Error(authMsg(error)) },
-    async resend(email) { const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + '/' } }); if (error) throw new Error(authMsg(error)) },
-    async reset(email) { await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' }) },
+    async magicLink(email) { const { error } = await sb.auth.signInWithOtp({ email, options: await withCaptcha({ shouldCreateUser: false, emailRedirectTo: location.origin + '/#account' }) }); if (error) throw new Error(authMsg(error)) },
+    async resend(email) { const { error } = await sb.auth.resend({ type: 'signup', email, options: await withCaptcha({ emailRedirectTo: location.origin + '/' }) }); if (error) throw new Error(authMsg(error)) },
+    async reset(email) { await sb.auth.resetPasswordForEmail(email, await withCaptcha({ redirectTo: location.origin + '/' })) },
     async save(fields) {
       const { error } = await sb.from('profiles').update({ full_name: fields.full_name, phone: fields.phone }).eq('id', C.user.id);
       if (error) throw new Error(authMsg(error)); await loadProfile(); authEvent();
@@ -603,7 +680,7 @@ var CLOUD = (() => {
       await loadPlans();
       if (cfgRow && cfgRow.data) { applyPub(cfgRow.data); sig.pub = JSON.stringify(cfgRow.data) }
       else { const mine = new Set(MINE.get()), keep = S.orders.filter(o => mine.has(o.id)); C.cleanStart(); S.orders = keep }
-      if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push() }
+      if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push(); if (typeof vendorTermsGate === 'function') setTimeout(vendorTermsGate, 600) }
     } catch (e) { console.error('cloud boot', e); toast('Could not reach the server. Check your connection.', 'x') }
     subscribe(); updFoot(); C.lockUI();
     if (C.authError) { location.hash = 'staff'; setTimeout(() => { card('signin', C.authError); wire() }, 0) }

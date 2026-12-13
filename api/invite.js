@@ -41,10 +41,10 @@ module.exports = async (req, res) => {
     const H = { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': 'application/json' };
     const me = await (await fetch(`${url}/rest/v1/staff?user_id=eq.${encodeURIComponent(caller.id)}&select=role`, { headers: H })).json();
     if (!Array.isArray(me) || !me[0] || me[0].role !== 'hq') return send(403, { error: 'Only HQ admins can add team members.' });
+    if (require('./_lib/common').aal(req) !== 'aal2') return send(403, { error: 'Two-step sign-in needed. Sign out and in again.' });
 
     // 2. invite (or find the existing account)
-    const proto = req.headers['x-forwarded-proto'] || 'https';
-    const redirect = `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}/admin`;
+    const redirect = `${require('./_lib/common').origin()}/admin`;
     let userId = null, invited = false;
     const inv = await fetch(`${url}/auth/v1/invite?redirect_to=${encodeURIComponent(redirect)}`, { method: 'POST', headers: H, body: JSON.stringify({ email }) });
     if (inv.ok) { userId = (await inv.json()).id; invited = true }

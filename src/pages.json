@@ -82,5 +82,15 @@
   "title": "Your booking quote · Snavvo",
   "desc": "Your Snavvo live keepsake station quote. Read the terms, accept online and pay to confirm your date.",
   "noindex": true
+ },
+ "privacy": {
+  "path": "/privacy",
+  "title": "Privacy policy · Snavvo",
+  "desc": "How Snavvo collects, uses, shares and deletes your personal data, and how to reach our Data Protection Officer."
+ },
+ "vendorterms": {
+  "path": "/vendor-terms",
+  "title": "Vendor data terms · Snavvo",
+  "desc": "Who is responsible for guests' personal data when a business runs Snavvo at its own events."
  }
 }

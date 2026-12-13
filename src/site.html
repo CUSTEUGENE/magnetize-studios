@@ -216,6 +216,8 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
 .infopg{max-width:760px}.infopg h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px}.infopg h2{font-size:22px;margin:30px 0 8px}.infopg p,.infopg li{font-size:16px;line-height:1.6;color:var(--sink2,#4F6096)}.infopg ul{padding-left:20px}.infopg .lead{font-size:18px}
 .infopg .faq details{border:1px solid rgba(20,45,120,.12);border-radius:14px;padding:4px 16px;margin:10px 0;background:#FFF8EF}.infopg .faq summary{font-weight:800;padding:12px 0;cursor:pointer;min-height:24px}.infopg .card{background:#FFF8EF;border:1px solid rgba(20,45,120,.12);border-radius:16px;padding:18px 20px;display:grid;gap:10px}
 .infopg .card a{font-weight:700}.infonav{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}.infonav a{padding:9px 14px;border-radius:999px;border:1px solid rgba(20,45,120,.15);text-decoration:none;font-weight:700;font-size:14px;color:inherit}.infonav a.on{background:#142D78;color:#FFF8EF;border-color:#142D78}
+.infopg .scroll{overflow-x:auto;margin:8px 0}.ptab{width:100%;border-collapse:collapse;font-size:15px}.ptab th,.ptab td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(20,45,120,.12);vertical-align:top;color:var(--sink2,#4F6096)}.ptab th{color:#142D78;font-weight:800}:root[data-theme=dark] .ptab th{color:#FFF8EF}
+.infopg .preq{margin-top:28px}.infopg .preq .fld{display:grid;gap:6px;font-weight:700;font-size:14px}.infopg .preq input,.infopg .preq select,.infopg .preq textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(20,45,120,.2);background:#fff;color:#142D78}.infopg .preq .sbtn{justify-self:start}
 .prevbar{background:#FFEBD1;border:1px solid #FFA124;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}.fcontact{flex-basis:100%;font-size:14px;margin-top:6px}.fcontact a{font-weight:700}.sfoot .links.help:empty,.fcontact:empty{display:none}
 .sfoot .links a,.pby a,.brandlk,.fcontact a{display:inline-flex;align-items:center;min-height:24px}.shead nav a,.shead .links a,[data-sl]{min-height:24px;display:inline-flex;align-items:center}
 
@@ -452,7 +454,8 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
     <label>Package <span class="opt">(optional)</span><select id="qPkg"><option value="">Not sure yet</option><option>Essential</option><option>Signature</option><option>Premium</option><option>Pop-up</option></select></label>
     <label>Your name<input id="qName" required autocomplete="name"></label>
     <label>Email or mobile<input id="qContact" required autocomplete="email" placeholder="you@company.sg or 8123 4567"></label>
-    <p class="full qerr" id="qErr" role="alert"></p>
+    <p class="full mut" style="margin:0;font-size:13px">We use these details only to reply about your event, and delete enquiries after 12 months. See our <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>.</p>
+     <p class="full qerr" id="qErr" role="alert"></p>
     <div class="full qacts"><button class="sbtn teal" type="submit">Check my date %%I:right%%</button><a class="sbtn line wa" id="waBtn" data-wa hidden target="_blank" rel="noopener">%%I:chat%%WhatsApp us</a></div>
    </form><div class="thanks" id="enqThanks" tabindex="-1">Thank you. We'll check your date and send you a quote, usually within one working day. You can accept it and pay online to confirm your booking.</div></div>
   </div></section>
@@ -574,7 +577,7 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
      <label class="sfld">Email<input id="upEmail" type="email" autocomplete="email" required></label>
      <label class="sfld">Password<input id="upPass" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
      <p class="authmsg" id="upMsg" role="status"></p>
-     <button class="sbtn teal wide">Create account</button><p class="mut" style="font-size:13px;margin:4px 0 0">By creating an account you agree that we use your details to process your orders.</p></form>
+     <button class="sbtn teal wide">Create account</button><p class="mut" style="font-size:13px;margin:4px 0 0">By creating an account you agree that we use your details for your orders, rewards and referrals, as set out in our <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>.</p></form>
     <div id="fSent" class="authform" hidden><div class="sentic">%%I:mail%%</div><h2>Check your email</h2><p class="mut" id="sentTxt"></p><button type="button" class="sbtn line wide" id="resendBtn">Resend the email</button><p class="authmsg" id="sentMsg" role="status"></p><button type="button" class="linkbtn" data-at="in">Back to sign in</button></div>
    </div>
    <div class="authside"><span class="kick">Your Snavvo account</span><h2>Everything in one place.</h2><ul class="ticks"><li>%%I:check%%Order keepsakes online</li><li>%%I:check%%Track every order</li><li>%%I:check%%Free to join, upgrade anytime</li></ul></div>
@@ -604,6 +607,6 @@ body.sitemode #site{display:block}body.sitemode .app{display:none}
   <a class="brandlk" href="/" aria-label="Snavvo home" style="display:inline-flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit"><img src="%%LOGOH%%" alt="" width="640" height="151"></a>
   <p class="pby" style="text-align:left;margin:12px 0 4px">Powered by <a href="https://custominations.com">Custominations</a></p>
   <p style="margin:0">© 2026 Custominations Pte Ltd, Singapore</p>
-  <details><summary>Privacy</summary><p>We use your photo and details only to make and hand over or deliver your keepsakes, and delete event photos 7 days after the event ends. At organised events, a copy of the keepsake photo is shared with the organiser as a record. Only you can see your own orders.</p></details></div>
+  <details><summary>Privacy</summary><p>We use your photos and details to make and deliver your keepsakes and as set out in our <a href="/privacy">Privacy policy</a>. Event photos are deleted 7 days after the event ends. At organised events, the organiser receives a copy of each keepsake photo as a record. Questions: <a href="mailto:eugene@custominations.com">eugene@custominations.com</a>.</p></details></div>
   <nav class="links" aria-label="Footer"><a href="/shop">Shop</a><a href="/events">Events</a><a href="/how-it-works">How it works</a><a href="/rewards">Rewards</a><a href="/story">Our story</a><a href="/operators">For vendors</a><a href="/login" data-acct-link>Login</a></nav><div class="links help" id="footHelp"></div><div id="footContact" class="fcontact"></div></div></footer>
 </div>

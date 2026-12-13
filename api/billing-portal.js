@@ -14,11 +14,13 @@ module.exports = async (req, res) => {
   try {
     const me = (await L.sbGet(e, `staff?user_id=eq.${encodeURIComponent(user.id)}&select=role,outlet_id`))[0];
     if (!me || !(me.role === 'hq' || (me.role === 'owner' && me.outlet_id === outlet))) return L.send(res, 403, { error: 'Only the business owner can manage billing.' });
+    if (L.aal(req) !== 'aal2') return L.send(res, 403, { error: 'Two-step sign-in needed. Sign out and in again.' });
     const plan = (await L.sbGet(e, `business_plans?outlet_id=eq.${encodeURIComponent(outlet)}&select=stripe_customer`))[0];
     if (!plan || !plan.stripe_customer) return L.send(res, 404, { error: 'No billing account yet. Buy a plan first.' });
     const s = await L.stripe(e, 'POST', 'billing_portal/sessions', { customer: plan.stripe_customer, return_url: `${L.origin(req)}/admin#staff` });
     return L.send(res, 200, { url: s.url });
   } catch (err) {
-    return L.send(res, 502, { error: 'Billing could not open: ' + (err.message || 'try again') });
+    console.error('billing-portal', err && err.message);
+    return L.send(res, 502, { error: 'Billing could not open. Please try again.' });
   }
 };

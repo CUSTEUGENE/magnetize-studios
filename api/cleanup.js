@@ -7,6 +7,8 @@
 // An HQ admin can also delete photos by hand (see "Manual deletes" below), only after typing DELETE.
 // Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Vercel (server only).
 const KEEP_DAYS = 7;
+// Retention periods (PDPA). Keep in step with PRIVACY in src/site.js, which shows them on /privacy.
+const RETAIN = { shopPhotoDays: 90, enquiryMonths: 12, quoteMonths: 12, recordYears: 5, inactiveYears: 3, warnDays: 30, guestSessionDays: 365, auditYears: 2 };
 const DISPATCH_DAYS = 90;
 const DAY = 864e5;
 
@@ -40,18 +42,18 @@ module.exports = async (req, res) => {
   const cron = process.env.CRON_SECRET;
   const tb = Buffer.from(token), cb = Buffer.from(cron || '');
   const isCron = !!(cron && token && tb.length === cb.length && require('crypto').timingSafeEqual(tb, cb));
-  let allowed = isCron;
+  let allowed = isCron, callerId = null, callerEmail = null;
   if (!allowed && token && token !== 'undefined') {
     try {
       const who = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } });
       if (who.ok) {
-        const u = await who.json();
+        const u = await who.json(); callerId = u.id || null; callerEmail = u.email || null;
         const me = await (await fetch(`${url}/rest/v1/staff?user_id=eq.${encodeURIComponent(u.id)}&select=role`, { headers: H })).json();
-        allowed = Array.isArray(me) && !!me[0] && me[0].role === 'hq';
+        allowed = Array.isArray(me) && !!me[0] && me[0].role === 'hq' && require('./_lib/common').aal(req) === 'aal2';
       }
     } catch { allowed = false }
   }
-  if (!allowed) return send(401, { error: 'Only HQ admins can run the clean-up.' });
+  if (!allowed) return send(401, { error: 'Only HQ admins with two-step sign-in can run the clean-up.' });
 
   // Deletes one order's photos (listed items plus anything else in its folder) and clears the mobile number.
   async function purgeOrder(o, now) {
@@ -67,6 +69,58 @@ module.exports = async (req, res) => {
     const data = { ...d, phone: '', purged: true, purgedAt: now, items: (d.items || []).map(({ imgPath, img, ...rest }) => rest) };
     const up = await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(o.id)}`, { method: 'PATCH', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data }) });
     return up.ok;
+  }
+
+  // Retention clean-up (PDPA): deletes what Snavvo no longer needs, on the periods in RETAIN. Each step is capped per run
+  // and repeats nightly, so a large backlog clears over a few nights. Returns counts for the response and the log.
+  async function retain(now) {
+    const out = {}, iso = ms => new Date(ms).toISOString(), DAY = 864e5, YEAR = 365 * DAY, MONTH = 30 * DAY;
+    const del = async path => { const r = await fetch(`${url}/rest/v1/${path}`, { method: 'DELETE', headers: { ...H, Prefer: 'return=representation' } }); return r.ok ? (await r.json()).length : 0 };
+    const get = async path => { const r = await fetch(`${url}/rest/v1/${path}`, { headers: H }); return r.ok ? r.json() : [] };
+    // Shop order photos: 90 days after delivery (shipping time; otherwise the order time).
+    const cfg2 = await get('app_config?id=eq.main&select=data');
+    const evs = (cfg2 && cfg2[0] && cfg2[0].data && cfg2[0].data.events) || [];
+    const isShop = o => !!(o.data && o.data.fulfil) || evs.some(e => e.id === o.event && e.type === 'online');
+    const shop = (await get('orders?select=id,outlet,event,created_at,data&status=eq.collected&data->>purged=is.null&order=created_at.asc&limit=500'))
+      .filter(o => isShop(o) && ((o.data.ship && o.data.ship.at) || o.data.collectedAt || Date.parse(o.created_at)) + RETAIN.shopPhotoDays * DAY <= now).slice(0, 200);
+    out.shopPhotos = 0; for (const o of shop) if (await purgeOrder(o, now)) out.shopPhotos++;
+    // Enquiries (including data requests) after 12 months; quotes not accepted after 12 months; paid bookings after 5 years.
+    out.enquiries = await del(`enquiries?created_at=lt.${iso(now - RETAIN.enquiryMonths * MONTH)}&select=id`);
+    out.quotesNotAccepted = await del(`quotes?status=in.(sent,cancelled)&created_at=lt.${iso(now - RETAIN.quoteMonths * MONTH)}&select=id`);
+    out.quotesOld = await del(`quotes?created_at=lt.${iso(now - RETAIN.recordYears * YEAR)}&select=id`);
+    // Order records after 5 years (tax and accounting): photos first, then the record.
+    const old = await get(`orders?select=id,outlet,data&created_at=lt.${iso(now - RETAIN.recordYears * YEAR)}&limit=200`);
+    for (const o of old) if (!(o.data && o.data.purged)) await purgeOrder(o, now);
+    out.ordersOld = old.length ? await del(`orders?id=in.(${old.map(o => encodeURIComponent(o.id)).join(',')})&select=id`) : 0;
+    out.auditOld = await del(`audit_log?at=lt.${iso(now - RETAIN.auditYears * YEAR)}&select=id`);
+    // Accounts: customers inactive for 3 years get an email, then are deleted 30 days later if they still haven't signed in.
+    // Guest checkout sessions (anonymous) are removed after a year. Staff logins are never touched here.
+    out.accountsWarned = 0; out.accountsDeleted = 0; out.guestSessionsDeleted = 0;
+    const staffIds = new Set((await get('staff?select=user_id')).map(x => x.user_id));
+    const users = [];
+    for (let page = 1; page <= 20; page++) {
+      const r = await fetch(`${url}/auth/v1/admin/users?page=${page}&per_page=500`, { headers: H }); if (!r.ok) break;
+      const list = ((await r.json()) || {}).users || []; users.push(...list); if (list.length < 500) break;
+    }
+    const setMeta = (id, meta) => fetch(`${url}/auth/v1/admin/users/${id}`, { method: 'PUT', headers: H, body: JSON.stringify({ app_metadata: meta }) });
+    const remove = id => fetch(`${url}/auth/v1/admin/users/${id}`, { method: 'DELETE', headers: H }).then(r => r.ok);
+    const L = require('./_lib/common'), e = L.env();
+    for (const u of users) {
+      if (!u || !u.id || staffIds.has(u.id)) continue;
+      const last = Date.parse(u.last_sign_in_at || u.created_at) || now, warned = u.app_metadata && u.app_metadata.retention_warned_at;
+      if (u.is_anonymous) { if (last < now - RETAIN.guestSessionDays * DAY && out.guestSessionsDeleted < 200 && await remove(u.id)) out.guestSessionsDeleted++; continue }
+      if (last >= now - RETAIN.inactiveYears * YEAR) { if (warned) await setMeta(u.id, { retention_warned_at: null }); continue }
+      if (!warned) {
+        if (out.accountsWarned >= 50) continue;
+        // Only start the 30 days once the notice has actually been emailed.
+        if (!u.email || !e.resendKey) { out.accountsNotEmailable = (out.accountsNotEmailable || 0) + 1; continue }
+        try { await L.sendEmail(e, u.email, 'Your Snavvo account will be deleted in 30 days', L.inactiveHtml()) } catch { continue }
+        await setMeta(u.id, { retention_warned_at: now }); out.accountsWarned++;
+      } else if (now - (+warned || 0) >= RETAIN.warnDays * DAY && out.accountsDeleted < 50 && await remove(u.id)) out.accountsDeleted++;
+    }
+    const total = Object.values(out).reduce((a, n) => a + (+n || 0), 0);
+    if (total) { try { await fetch(`${url}/rest/v1/audit_log`, { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ action: 'auto_retention', count: total, detail: out }) }) } catch { } }
+    return out;
   }
 
   // Manual deletes by an HQ admin. Both need the word DELETE typed in the confirmation window (sent as confirm).
@@ -111,6 +165,9 @@ module.exports = async (req, res) => {
           if (!ok(o)) { skipped++; continue }
           if (await purgeOrder(o, now)) ids.push(o.id); else failed++;
         }
+        if (callerId && ids.length) {
+          try { await fetch(`${url}/rest/v1/audit_log`, { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ user_id: callerId, email: callerEmail, action: 'ids' in body ? 'delete_photos' : 'delete_shop_photos', count: ids.length, detail: 'ids' in body ? { orders: ids.slice(0, 50) } : { olderThanDays: Math.floor(Number(body.shopDays)) } }) }) } catch { }
+        }
         return send(200, { purged: ids.length, ids, skipped, failed });
       } catch (e) { return send(500, { error: 'Delete failed. Try again.' }) }
     }
@@ -154,7 +211,8 @@ module.exports = async (req, res) => {
         if (del.ok) orphans += part.length;
       }
     }
-    return send(200, { checked: rows.length, purged: ids.length, ids, dispatchPhotosRemoved: dispatched.length, orphanPhotosRemoved: orphans });
+    const retention = await retain(now).catch(e => ({ error: String(e && e.message || e) }));
+    return send(200, { checked: rows.length, purged: ids.length, ids, dispatchPhotosRemoved: dispatched.length, orphanPhotosRemoved: orphans, retention });
   } catch (e) {
     return send(500, { error: 'Clean-up failed. It will try again tonight.' });
   }

@@ -245,3 +245,14 @@ Emoji stickers: Twemoji by Twitter, CC BY 4.0. Libraries: jsPDF, qrcode-generato
 - **Shipping**: courier, tracking number and optional tracking link on Shop orders; saving marks the order Shipped and shows it in My account. `api/ship-notify` emails the customer once `RESEND_API_KEY` is set.
 - **Orders CSV** (one row per order) beside the pieces CSV; both open cleanly in Excel.
 - **Events**: each event has "Minutes per order" (default 3). Guests see their wait and how many orders are ahead; the TV shows the wait for new orders. The TV has a "Turn on sound" button (browsers need a tap before playing sound) and chimes when a number turns Ready. After 60 seconds untouched on the start screen, the iPad kiosk plays a loop of the keepsakes and prices; a tap starts an order.
+
+## Privacy and security (PDPA)
+
+- **Privacy policy** at `/privacy` and **vendor data terms** at `/vendor-terms` (`INFO` in `src/site.js`). The DPO, retention periods and terms version live in `PRIVACY` there; keep `RETAIN` in `api/cleanup.js` in step.
+- **Two-step sign-in** is required for HQ admins and business owners (authenticator app, Supabase MFA). The app asks for it at sign-in; the server functions check it; `20261222010000_require_two_step.sql` makes the database check it too (run it after the app version is live and you have signed in with it once).
+- **Consent:** event orders need the consent tick; under-13s need a parent or guardian's name; staff-captured consent records the staff login and time (`20261222000000_privacy_records.sql`).
+- **Data access log:** every export and manual delete is recorded in `audit_log` (HQ → Users and plans → Data access log).
+- **Retention:** the nightly clean-up (`api/cleanup.js`) deletes Shop photos 90 days after delivery, enquiries and unaccepted quotes after 12 months, records after 5 years, guest sessions after 1 year, and inactive accounts after 3 years (with a 30-day email notice; needs `RESEND_API_KEY`).
+- **Customer rights:** My account → Download my data / Delete my account (`api/account.js`); data requests from `/privacy` arrive in HQ → Enquiries.
+- **Bot protection:** set `TURNSTILE_SITE_KEY` in Vercel, redeploy, then turn on Captcha in Supabase → Authentication → Attack Protection with the matching secret key.
+- Optional `SITE_URL` (https) sets the address used in emails and payment redirects; default `https://www.snavvo.com`.

@@ -17,7 +17,8 @@ module.exports = async (req, res) => {
     const [o] = await L.sbGet(e, `orders?id=eq.${encodeURIComponent(id)}&select=id,outlet,ref,data,created_at`);
     if (!o) return L.send(res, 404, { error: 'Order not found.' });
     const staff = await L.sbGet(e, `staff?user_id=eq.${encodeURIComponent(who.id)}&select=role,outlet_id`);
-    if (!staff.some(s => s.role === 'hq' || s.outlet_id === o.outlet)) return L.send(res, 403, { error: 'Not your outlet.' });
+    const mfa = L.aal(req) === 'aal2';
+    if (!staff.some(s => (s.role === 'hq' || s.outlet_id === o.outlet) && (mfa || !L.needsMfa(s.role)))) return L.send(res, 403, { error: 'Not your outlet, or two-step sign-in needed.' });
     const d = o.data || {}, sh = d.ship || {};
     if (!d.fulfil || d.fulfil.method !== 'delivery') return L.send(res, 400, { error: 'Only Shop delivery orders are shipped.' });
     const untracked = d.fulfil.ship === 'mail';

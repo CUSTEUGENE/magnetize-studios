@@ -83,7 +83,7 @@ async function renderQuote(again){const B=$('#qtBody'),sp=new URLSearchParams(lo
  <div><h2>Booking terms</h2><ol class="qtterms">${(q.terms||[]).map(x=>{const k=x.indexOf(': ');return `<li>${k>0&&k<30?`<b>${esc(x.slice(0,k))}:</b> ${esc(x.slice(k+2))}`:esc(x)}</li>`}).join('')}</ol></div>
  ${open?`<form class="qtacc qtnp" id="qtAcc" novalidate><h2 style="margin:0">Accept this quote</h2>
   <label class="qtlbl" for="qtName">Your full name</label><input type="text" id="qtName" autocomplete="name" maxlength="100" required aria-describedby="qtSigHelp">
-  <p class="mut" id="qtSigHelp" style="margin:-4px 0 0;font-size:13px">Typing your name here is your signature.</p>
+  <p class="mut" id="qtSigHelp" style="margin:-4px 0 0;font-size:13px">Typing your name here is your signature. As proof of acceptance we record your typed name, the time, your IP address and browser type. See our <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>.</p>
   <label class="qtchk"><input type="checkbox" id="qtAgree"><span>I have read and agree to the booking terms above, and I accept this quote for ${money(+q.total||0)}.</span></label>
   <p class="qterr" id="qtErr" role="alert"></p><button class="sbtn teal wide" type="submit">Accept quote ${I('right')}</button>
   <p class="mut" style="margin:0;font-size:13px">Next, you'll pay ${money(+q.total||0)} online. Your date is reserved once payment is received.</p></form>`:''}
@@ -283,9 +283,14 @@ async function renderAccount(){const box=$('#acctBody');
    <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>`}
   ${(pf.delivery&&pf.delivery.address)?`<div class="acard"><h3>Delivery address</h3><p class="mut" style="margin:0">${esc(pf.delivery.name||'')}${pf.delivery.phone?' · '+esc(pf.delivery.phone):''}<br>${esc(pf.delivery.address)}${pf.delivery.unit?' '+esc(pf.delivery.unit):''}<br>Singapore ${esc(pf.delivery.postal||'')}</p><p class="mut" style="margin:0;font-size:13px">Used to fill in your next order. Change it at checkout.</p></div>`:''}
   ${!guest&&rwR().on?`<div class="acard rwcard" id="rwCard" aria-live="polite"><h2 class="rwh">Snavvo Rewards</h2><p class="mut" style="margin:0">Loading your rewards…</p></div>`:''}
+  <div class="acard" id="dataCard"><h3>Your data</h3><p class="mut" style="margin:0">Download a copy of what Snavvo holds about you${op?'':', or delete your account'}. See our <a href="/privacy">Privacy policy</a>.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="sbtn line sm" type="button" id="dlData">${I('download')}Download my data</button>${op?'':`<button class="sbtn line sm" type="button" id="delAcct">${I('trash')}Delete my account</button>`}</div>${op?'<p class="mut" style="margin:0;font-size:13px">Staff logins are removed by your HQ admin.</p>':''}<p class="authmsg" id="dataMsg" role="status"></p></div>
   ${op?`<div class="acard"><h3>Operator</h3><p class="mut" style="margin:0">You also have access to the Snavvo operator portal.</p><a class="sbtn dark wide" href="/admin">Open operator portal ${I('right')}</a></div>`:''}
  </div><div class="acard ocard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="/shop">New order ${I('plus')}</a></div><div id="acctFocus"></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
- const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();if($('#rwCard'))renderRwCard();
+ const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();
+ const dd=$('#dlData');if(dd)dd.onclick=async()=>{const m=$('#dataMsg');dd.disabled=true;m.classList.remove('ok');try{const j=await CLOUD.customer.exportData();await download(`snavvo_my_data_${new Date().toLocaleDateString('en-CA')}.json`,new Blob([JSON.stringify(j,null,2)],{type:'application/json'}));m.classList.add('ok');m.textContent='Your data file is downloaded. Photos of past orders are not included; email us if you need them.'}catch(e){m.textContent='Could not prepare your data. Please try again.'}finally{dd.disabled=false}};
+ const da=$('#delAcct');if(da)da.onclick=async()=>{const m=$('#dataMsg');m.classList.remove('ok');const typed=await confirmDelete({n:1,label:'your account',text:'This permanently deletes your Snavvo account, saved details, rewards and order photos. Order records we must keep for tax (order number, items and amount) are kept without your contact details. This can\'t be undone.'});if(typed!=='DELETE')return;
+  da.disabled=true;m.textContent='Deleting…';try{await CLOUD.customer.deleteAccount(typed);await CLOUD.signOut()}catch(e){da.disabled=false;m.textContent=e.message||'Could not delete your account. Please try again.'}};if($('#rwCard'))renderRwCard();
  const ga=$('#gaForm');if(ga)ga.onsubmit=async e=>{e.preventDefault();const m=$('#gaMsg'),em=$('#gaEmail').value.trim();m.classList.remove('ok');const bt=ga.querySelector('.sbtn'),busy=(f,on,l)=>{bt.disabled=on;if(l)bt.textContent=l};busy(ga,true,'Sending…');
   try{await CLOUD.customer.linkEmail(em);m.classList.add('ok');m.textContent=`Almost done. Open the link we sent to ${em} to finish creating your account.`;busy(ga,false,'Send the link again')}catch(err){busy(ga,false,'Save my account');m.textContent=err.message}};
  if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
@@ -325,6 +330,8 @@ $$('#snavLinks a').forEach(a=>a.addEventListener('click',()=>{document.body.clas
 const INFO_LIVE=true;const infoLive=()=>INFO_LIVE||/[?&]preview=1\b/.test(location.search);
 const infoVals=()=>{const R=shopR(),d=+R.dispatchDays||0;return {R,d,dd:d?`${d} working day${d>1?'s':''}`:'a few working days',fee:money(+R.deliveryFee||0),free:money(+R.freeOver||0),gst:+R.gstRate||0,seller:R.seller||'Custominations Pte. Ltd.'}};
 const waLink=n=>'https://wa.me/'+String(n).replace(/[^\d]/g,'');
+// Privacy settings shown on /privacy and /vendor-terms. Keep in step with api/cleanup.js (RETAIN) and the 7-day event clean-up.
+const PRIVACY={updated:'13 December 2026',dpoName:'Eugene, Founder',dpoEmail:'eugene@custominations.com',eventDays:7,shopPhotoDays:90,dispatchDays:90,enquiryMonths:12,quoteMonths:12,recordYears:5,inactiveYears:3,analyticsDays:90,vendorTermsVersion:'2026-12-13'};
 const INFO={
  delivery:{title:'Delivery',body:()=>{const v=infoVals();return `<p class="lead">We deliver Shop orders to any address in Singapore. Online orders are not available for pickup.</p>
   <h2>When it ships</h2><p>We print, press and pack every keepsake to order, then dispatch it within ${v.dd} of payment. Working days are Monday to Friday, excluding Singapore public holidays. For orders of more than 30 pieces we will tell you if we need longer.</p>
@@ -340,9 +347,56 @@ const INFO={
   <h2>Your photos</h2><p>By uploading a photo you confirm that you have the right to use it and that it does not break the law or anyone else's rights. We may refuse to print a photo that is offensive, unlawful or uses someone else's brand. If we do, we will ask you for another photo.</p>
   <h2>The products</h2><p>Sizes are listed on the Shop page and may vary by about 1 mm. Colours can look slightly different in print than on a screen. Magnets, badges and keychains contain small parts and are not toys: keep them away from young children.</p>
   <h2>Delivery and reprints</h2><p>See <a href="/delivery">Delivery</a> and <a href="/reprints">Reprints</a>.</p>
-  <h2>Privacy</h2><p>We use your photos and details only to make, deliver and support your order, under Singapore's Personal Data Protection Act. Only you can see your orders. Photos from events are deleted 7 days after the event ends.</p>
+  <h2>Privacy</h2><p>We handle your photos and details as set out in our <a href="/privacy">Privacy policy</a>, under Singapore's Personal Data Protection Act. Your orders are visible to you and to the Snavvo staff who make and deliver them.</p>
   <h2>Liability</h2><p>If something goes wrong, our responsibility is limited to reprinting the affected pieces. Nothing in these terms limits your rights under Singapore law.</p>
   <h2>Governing law</h2><p>These terms are governed by the laws of Singapore.</p>`}},
+ privacy:{title:'Privacy policy',body:()=>{const v=infoVals(),R=v.R,co=esc(v.seller),dpo=esc(PRIVACY.dpoEmail),row=(...c)=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;return `<p class="lead">This policy explains what personal data Snavvo collects, why, who sees it, how long we keep it and how you can control it. It follows Singapore's Personal Data Protection Act 2012 (PDPA). Last updated ${PRIVACY.updated}.</p>
+  <h2>Who we are</h2><p>Snavvo is run by ${co}${R.uen?`, UEN ${esc(R.uen)}`:''}${R.address?`, ${esc(R.address)}`:''}, Singapore. Our Data Protection Officer is ${esc(PRIVACY.dpoName)}. Email <a href="mailto:${dpo}">${dpo}</a> with any question, request or complaint about your personal data.</p>
+  <h2>What we collect</h2><ul>
+   <li><b>At events:</b> the photo you upload, your name and mobile number, your consent, and for children under 13 the name of the parent or guardian who consented.</li>
+   <li><b>In the online Shop:</b> your photos, name, email, mobile number and delivery address, and for gifts the recipient's name, address and your gift note. Payment is made through Stripe: we never see or store card details.</li>
+   <li><b>With a Snavvo account:</b> your email, name, order history, referral code and rewards.</li>
+   <li><b>Enquiries and quotes:</b> your name, contact details and event details. When you accept a quote we record your typed name, the time, your IP address and browser type, as proof of acceptance.</li>
+   <li><b>Dispatch:</b> a photo of your parcel when it is sent, which may show the address label.</li>
+   <li><b>Site visits:</b> pages visited and errors, linked only to a random code for that browser tab. No cookies, no names, no tracking across other sites. Browsers that send Do Not Track or Global Privacy Control are not counted.</li></ul>
+  <h2>Why we use it</h2><ul>
+   <li>To make, hand over and deliver your keepsakes, and to send receipts and shipping updates.</li>
+   <li>To reprint and support your order, and to answer your questions.</li>
+   <li>At live keepsake stations booked by an organiser: to give the organiser a copy of each keepsake photo as a record of their event.</li>
+   <li>At events run by another business using Snavvo (a vendor): to run that vendor's event. The vendor decides how guests' data is used at its own event and is responsible for it; we handle it on the vendor's behalf.</li>
+   <li>To run rewards and referrals for account holders.</li>
+   <li>To email offers and news, only if you ticked the box to receive them. Every email has a way to stop them.</li>
+   <li>To keep the site working and secure, and to fix errors.</li>
+   <li>To keep the order and payment records that tax and accounting law require.</li></ul>
+  <h2>Who sees it</h2><p>Your data is seen by Snavvo staff who make and deliver your order, by the event organiser or vendor for their own event as described above, and by these service providers, only to provide their service to us:</p>
+  <div class="scroll"><table class="ptab"><thead><tr><th>Provider</th><th>What they do</th><th>Where</th></tr></thead><tbody>
+   ${row('Supabase','Database, sign-in and photo storage','Japan (Tokyo)')}${row('Vercel','Website hosting','United States and worldwide edge network')}${row('Stripe','Card and PayNow payments','United States and Singapore')}${row('Resend','Order and shipping emails','United States')}${row('Courier or postal service','Delivering your parcel','Singapore')}</tbody></table></div>
+  <p>We do not sell your personal data, and we do not share it for other companies' marketing. We may disclose it where the law requires.</p>
+  <h2>Data stored outside Singapore</h2><p>Some providers above store or process data in Japan and the United States. We use providers that are bound by written agreements to protect your data to a standard comparable to the PDPA.</p>
+  <h2>Children</h2><p>If the person in a keepsake photo is under 13, a parent or guardian must give consent and enter their name. Young people aged 13 to 17 may consent for themselves. Event organisers and vendors running children's events must also make sure parents are informed.</p>
+  <h2>How long we keep it</h2><div class="scroll"><table class="ptab"><thead><tr><th>Data</th><th>Deleted</th></tr></thead><tbody>
+   ${row('Event photos and the guest’s mobile number',`${PRIVACY.eventDays} days after the event ends (walk-in orders: ${PRIVACY.eventDays} days after the order)`)}${row('Photos uploaded for an order that was never placed','After 1 day')}${row('Shop order photos',`${PRIVACY.shopPhotoDays} days after delivery`)}${row('Parcel photos taken at dispatch',`${PRIVACY.dispatchDays} days after dispatch`)}${row('Enquiries',`${PRIVACY.enquiryMonths} months after we receive them`)}${row('Quotes that were not accepted',`${PRIVACY.quoteMonths} months after they were sent`)}${row('Order records, receipts and paid bookings',`${PRIVACY.recordYears} years, as tax and accounting law requires`)}${row('Snavvo accounts',`After ${PRIVACY.inactiveYears} years without a sign-in. We email you 30 days before.`)}${row('Guest checkout sessions (no account)','After 1 year without use')}${row('Site visit records',`${PRIVACY.analyticsDays} days`)}</tbody></table></div>
+  <h2>Your choices and rights</h2><ul>
+   <li><b>See your data:</b> signed in, use <a href="/account">My account</a> → Download my data. Otherwise email our Data Protection Officer.</li>
+   <li><b>Correct it:</b> email us before your order is dispatched and we will fix it.</li>
+   <li><b>Withdraw consent or delete:</b> use My account → Delete my account, or email us. We stop using your data for that purpose and delete what we don't need to keep by law. Withdrawing consent before your order is made means we can't make it.</li>
+   <li><b>Stop marketing emails:</b> use the link in any email, or email us.</li></ul>
+  <p>We reply to requests within 30 days. If we need longer, we will tell you why and when to expect an answer.</p>
+  <form class="card preq" id="privReq"><h2 style="margin-top:0">Make a data request</h2><p class="mut" style="margin-top:0">For event guests and anyone without an account. We reply by email within 30 days.</p>
+   <label class="fld">Your name<input id="prName" maxlength="100" required autocomplete="name"></label>
+   <label class="fld">Email or mobile we can reply to<input id="prContact" maxlength="120" required></label>
+   <label class="fld">Request<select id="prType"><option value="access">Send me a copy of my data</option><option value="correct">Correct my data</option><option value="delete">Delete my data or withdraw consent</option><option value="other">Other question or complaint</option></select></label>
+   <label class="fld">Details: event name and date, or order number<textarea id="prMsg" rows="3" maxlength="1000"></textarea></label>
+   <button class="sbtn dark" type="submit">Send request</button><p class="mut" id="prOut" role="status" style="margin:10px 0 0"></p></form>
+  <h2>How we protect it</h2><p>Data is encrypted in transit, access is limited by role and checked by the database, admin accounts need two-step sign-in, photos are private and every export and deletion is logged. If a data breach is likely to cause you significant harm, we will tell you and the Personal Data Protection Commission as the law requires.</p>
+  <h2>Complaints</h2><p>Please contact our Data Protection Officer first at <a href="mailto:${dpo}">${dpo}</a>. You may also contact the <a href="https://www.pdpc.gov.sg" target="_blank" rel="noopener">Personal Data Protection Commission</a>.</p>
+  <h2>Changes</h2><p>We will update this page if our practices change, and show the date at the top.</p>`}},
+ vendorterms:{title:'Vendor data terms',body:()=>{const v=infoVals(),co=esc(v.seller),dpo=esc(PRIVACY.dpoEmail);return `<p class="lead">These terms apply to businesses (vendors) that run Snavvo at their own events. They set out who is responsible for guests' personal data. Version ${PRIVACY.vendorTermsVersion}.</p>
+  <h2>Roles</h2><p>For guests at your events, <b>you are the organisation</b> that collects their personal data under the PDPA, and ${co} processes it on your behalf as your data intermediary. For the Snavvo Shop and our own events, ${co} is the organisation responsible.</p>
+  <h2>What we do for you</h2><ul><li>Store guests' photos, names and mobile numbers securely in Snavvo, and use them only to run your events and make keepsakes.</li><li>Delete guests' photos and mobile numbers ${PRIVACY.eventDays} days after each event ends.</li><li>Keep your guests' data separate from other vendors'. Other vendors can't see it.</li><li>Tell you without undue delay if we find a data breach affecting your guests, and help you assess and report it.</li><li>Use service providers listed in our <a href="/privacy">Privacy policy</a>, bound by written agreements to protect the data.</li></ul>
+  <h2>What you agree to do</h2><ul><li>Appoint your own Data Protection Officer and handle your guests' questions and requests. Forward any we receive to you, and we forward any we receive about your events.</li><li>Tell guests at your booth how their data is used (Snavvo shows a consent notice before every upload), and get a parent's or guardian's consent for children under 13.</li><li>Use photos and contact details you download from Snavvo only for your event, keep them secure, and delete them when no longer needed, at the latest ${PRIVACY.eventDays} days after the event unless the guest agrees otherwise.</li><li>Give staff logins only to people who need them, require two-step sign-in for owners, and remove staff who leave.</li><li>Tell us within 24 hours if you suspect a login, device or download has been misused.</li></ul>
+  <h2>Ending</h2><p>If you stop using Snavvo, guests' data from your events is deleted on the usual schedule. Order and billing records are kept for ${PRIVACY.recordYears} years as tax law requires.</p>
+  <h2>Contact</h2><p>Data questions: <a href="mailto:${dpo}">${dpo}</a>.</p>`}},
  contact:{title:'Contact us',body:()=>{const R=shopR(),bits=[];
   if(R.whatsapp)bits.push(`<div><b>WhatsApp</b><br><a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a></div>`);
   if(R.email)bits.push(`<div><b>Email</b><br><a href="mailto:${esc(R.email)}">${esc(R.email)}</a></div>`);
@@ -367,6 +421,12 @@ const INFO={
   </div>`}}};
 function renderInfo(k){const p=INFO[k]||INFO.faq,box=$('#infoBody');if(!box)return;
  box.innerHTML=`${INFO_LIVE?'':'<div class="prevbar"><b>Preview.</b> This page is waiting for approval and is not linked anywhere on the site yet.</div>'}<span class="kick">Help</span><h1>${p.title}</h1>${p.body()}
- <nav class="infonav" aria-label="Help pages">${Object.entries(INFO).map(([id,x])=>`<a href="${SITE_PATH[id]}"${id===k?' class="on" aria-current="page"':''}>${x.title}</a>`).join('')}</nav>`}
+ <nav class="infonav" aria-label="Help pages">${Object.entries(INFO).map(([id,x])=>`<a href="${SITE_PATH[id]}"${id===k?' class="on" aria-current="page"':''}>${x.title}</a>`).join('')}</nav>`;if(k==='privacy')wirePrivReq()}
+// Data requests from /privacy (event guests and anyone without an account) arrive in HQ → Enquiries, marked as data requests.
+function wirePrivReq(){const f=$('#privReq');if(!f)return;f.onsubmit=e=>{e.preventDefault();const o=$('#prOut'),name=$('#prName').value.trim(),c=$('#prContact').value.trim(),isMail=/@/.test(c);
+ if(name.length<2){o.textContent='Please add your name.';return}if(isMail?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c):!/^\+?[\d\s-]{8,}$/.test(c)){o.textContent='Please add an email or mobile number we can reply to.';return}
+ const v={kind:'privacy',req:$('#prType').value,name,email:isMail?c:'',mobile:isMail?'':c,msg:$('#prMsg').value.trim().slice(0,1000),t:Date.now()},b=f.querySelector('button[type=submit]'),done=()=>{f.reset();o.textContent='Thank you. We have your request and will reply within 30 days.'};
+ if(CLOUD&&CLOUD.on){b.disabled=true;CLOUD.enquiry(v).then(done).catch(()=>{o.textContent='Could not send. Please email '+PRIVACY.dpoEmail+' instead.'}).finally(()=>{b.disabled=false});return}
+ S.enquiries=S.enquiries||[];S.enquiries.push(v);save();done()}}
 function renderFootContact(){const fh=$('#footHelp'),fc=$('#footContact'),R=shopR();if(fh)fh.innerHTML=INFO_LIVE?Object.entries(INFO).map(([id,x])=>`<a href="${SITE_PATH[id]}">${x.title}</a>`).join(''):'';
  if(fc)fc.innerHTML=[R.whatsapp&&`WhatsApp <a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a>`,R.email&&`<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>`,R.uen&&`UEN ${esc(R.uen)}`].filter(Boolean).join(' · ')}

@@ -2305,7 +2305,7 @@ const LOGO=document.querySelector('.side .logo img').src;
 // PDF and ZIP libraries load the first time someone prints or downloads (served from snavvo.com, exact versions).
 // Public pages have real addresses (snavvo.com/shop). Old #links and printed QR codes keep working:
 // a page name in the hash (snavvo.com/#shop) is moved into the address. App states (#order, #kiosk-…, #tv-…) stay in the hash.
-const SPM={"home":{"path":"/","title":"Snavvo · Photo keepsakes made in Singapore","desc":"Turn your photos into magnets, keychains, badges and more, made in Singapore. Order online, or book a live keepsake station for your event."},"activations":{"path":"/events","title":"Event packages · Snavvo","desc":"A live photo keepsake station for your event in Singapore. Essential from S$688, Signature from S$1,288, Premium from S$2,188, or a free pop-up where guests pay. Check your date."},"story":{"path":"/story","title":"Our story · Snavvo","desc":"Snavvo is the keepsake studio by Custominations, a Singapore gifts and apparel company. Snap it. Keep it."},"shop":{"path":"/shop","title":"Shop photo keepsakes · Snavvo","desc":"Photo keepsakes from S$4.50 each: magnets, badges, mirrors, bottle openers and keychains, made in Singapore. Free delivery from S$40."},"how":{"path":"/how-it-works","title":"How it works · Snavvo","desc":"Order photo keepsakes online and we deliver in Singapore, or make one on the spot at an event. Here is how both work."},"login":{"path":"/login","title":"Login · Snavvo","desc":"Sign in to see your Snavvo orders.","noindex":true},"account":{"path":"/account","title":"My account · Snavvo","desc":"Your Snavvo orders and receipts.","noindex":true},"delivery":{"path":"/delivery","title":"Delivery · Snavvo","desc":"How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore."},"reprints":{"path":"/reprints","title":"Reprints · Snavvo","desc":"If a keepsake arrives damaged, misprinted or faulty, tell us within 7 days of delivery and we reprint it at no cost to you."},"terms":{"path":"/terms","title":"Terms of sale · Snavvo","desc":"The terms for orders placed on snavvo.com."},"contact":{"path":"/contact","title":"Contact · Snavvo","desc":"Get in touch with the Snavvo team at Custominations, Singapore."},"faq":{"path":"/faq","title":"Questions and answers · Snavvo","desc":"Quick answers about ordering photo keepsakes online from Snavvo."},"operators":{"path":"/operators","title":"For vendors: plans and pricing · Snavvo","desc":"Run Snavvo keepsake stations at your events. Free plan, Event Pass for 24 or 48 hours, or Pro monthly or yearly."},"track":{"path":"/track","title":"Your dispatch details · Snavvo","desc":"Your Snavvo order has been dispatched. See the dispatch photo and tracking details.","noindex":true},"rewards":{"path":"/rewards","title":"Snavvo Rewards · Loyalty and referrals","desc":"S$5 off your 3rd order, a free add-on on your 5th and S$10 off plus free delivery on your 9th. Give a friend S$3 off and get S$3 credit."},"quote":{"path":"/quote","title":"Your booking quote · Snavvo","desc":"Your Snavvo live keepsake station quote. Read the terms, accept online and pay to confirm your date.","noindex":true}},SITE_ORIGIN='https://www.snavvo.com';
+const SPM={"home":{"path":"/","title":"Snavvo · Photo keepsakes made in Singapore","desc":"Turn your photos into magnets, keychains, badges and more, made in Singapore. Order online, or book a live keepsake station for your event."},"activations":{"path":"/events","title":"Event packages · Snavvo","desc":"A live photo keepsake station for your event in Singapore. Essential from S$688, Signature from S$1,288, Premium from S$2,188, or a free pop-up where guests pay. Check your date."},"story":{"path":"/story","title":"Our story · Snavvo","desc":"Snavvo is the keepsake studio by Custominations, a Singapore gifts and apparel company. Snap it. Keep it."},"shop":{"path":"/shop","title":"Shop photo keepsakes · Snavvo","desc":"Photo keepsakes from S$4.50 each: magnets, badges, mirrors, bottle openers and keychains, made in Singapore. Free delivery from S$40."},"how":{"path":"/how-it-works","title":"How it works · Snavvo","desc":"Order photo keepsakes online and we deliver in Singapore, or make one on the spot at an event. Here is how both work."},"login":{"path":"/login","title":"Login · Snavvo","desc":"Sign in to see your Snavvo orders.","noindex":true},"account":{"path":"/account","title":"My account · Snavvo","desc":"Your Snavvo orders and receipts.","noindex":true},"delivery":{"path":"/delivery","title":"Delivery · Snavvo","desc":"How and when Snavvo keepsake orders are made, dispatched and delivered in Singapore."},"reprints":{"path":"/reprints","title":"Reprints · Snavvo","desc":"If a keepsake arrives damaged, misprinted or faulty, tell us within 7 days of delivery and we reprint it at no cost to you."},"terms":{"path":"/terms","title":"Terms of sale · Snavvo","desc":"The terms for orders placed on snavvo.com."},"contact":{"path":"/contact","title":"Contact · Snavvo","desc":"Get in touch with the Snavvo team at Custominations, Singapore."},"faq":{"path":"/faq","title":"Questions and answers · Snavvo","desc":"Quick answers about ordering photo keepsakes online from Snavvo."},"operators":{"path":"/operators","title":"For vendors: plans and pricing · Snavvo","desc":"Run Snavvo keepsake stations at your events. Free plan, Event Pass for 24 or 48 hours, or Pro monthly or yearly."},"track":{"path":"/track","title":"Your dispatch details · Snavvo","desc":"Your Snavvo order has been dispatched. See the dispatch photo and tracking details.","noindex":true},"rewards":{"path":"/rewards","title":"Snavvo Rewards · Loyalty and referrals","desc":"S$5 off your 3rd order, a free add-on on your 5th and S$10 off plus free delivery on your 9th. Give a friend S$3 off and get S$3 credit."},"quote":{"path":"/quote","title":"Your booking quote · Snavvo","desc":"Your Snavvo live keepsake station quote. Read the terms, accept online and pay to confirm your date.","noindex":true},"privacy":{"path":"/privacy","title":"Privacy policy · Snavvo","desc":"How Snavvo collects, uses, shares and deletes your personal data, and how to reach our Data Protection Officer."},"vendorterms":{"path":"/vendor-terms","title":"Vendor data terms · Snavvo","desc":"Who is responsible for guests' personal data when a business runs Snavvo at its own events."}},SITE_ORIGIN='https://www.snavvo.com';
 // A friend's referral link (?ref=CODE) is remembered on this device and filled in at checkout.
 try{const rp=new URLSearchParams(location.search).get('ref');if(rp&&/^[A-Za-z0-9]{4,24}$/.test(rp))localStorage.setItem('snv_ref',rp.toUpperCase())}catch(x){}
 const SITE_PATH=Object.fromEntries(Object.entries(SPM).map(([k,v])=>[k,v.path]));
@@ -2473,7 +2473,12 @@ const evProdList=oid=>PRODUCTS.filter(p=>!p.custom||p.outlet===oid);
 const price=(p,o=outlet())=>o.prices[p.id]??p.price;
 const fmtT=t=>new Date(t).toLocaleString('en-SG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function toast(m,ic='check'){const t=$('#toast');t.innerHTML=I(ic)+'<span></span>';t.lastChild.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2800)}
-async function download(name,data){const d=window.claude&&window.claude.use&&await window.claude.use('downloads').catch(()=>null);if(!d){try{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/i.test(name)?'text/csv':'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+name,'download');return true}catch(e){toast('Could not save the file.','x');return false}}
+// Export log (PDPA accountability): every file that carries customer data is recorded in HQ → Data access log.
+function logExport(name,data){try{if(!(CLOUD&&CLOUD.on&&CLOUD.me&&CLOUD.log))return;const n=String(name);let a=null;
+ if(/^snavvo_customers_/.test(n))a='export_customers';else if(/^snavvo_marketing_list_/.test(n))a='export_marketing';else if(/_proof_pack\.zip$/i.test(n))a='export_proof_pack';
+ else if(/\.csv$/i.test(n))a='export_orders';else if(/\.zip$/i.test(n))a='export_photos';else if(/\.pdf$/i.test(n)&&!/^QR_|poster/i.test(n))a='print_pdf';else if(/\.(jpe?g|png|webp)$/i.test(n)&&!/^QR_/i.test(n))a='download_photo';
+ if(!a)return;const rows=typeof data==='string'?Math.max(0,data.split('\n').filter(Boolean).length-1):null;CLOUD.log(a,S.cur||null,rows,{file:n.slice(0,120)})}catch(e){}}
+async function download(name,data){logExport(name,data);const d=window.claude&&window.claude.use&&await window.claude.use('downloads').catch(()=>null);if(!d){try{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/i.test(name)?'text/csv':'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+name,'download');return true}catch(e){toast('Could not save the file.','x');return false}}
  try{await d.save({filename:name,data});toast('Saved '+name,'download');return true}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Could not save ('+(e&&e.code||'error')+').','x');return false}}
 const pieceCodes=o=>{const out=[];let n=0;o.items.forEach((it,ii)=>{for(let q=0;q<it.qty;q++){n++;out.push({code:`${o.ref}-${n}`,ii,it})}});return out};
 const pcsCount=o=>o.items.reduce((s,i)=>s+i.qty,0);
@@ -2484,7 +2489,16 @@ const STL_SHOP={new:'Received',printing:'Printing',ready:'Ready to ship',collect
 const stLabel=(o,s)=>(isShopOrder(o)?STL_SHOP:STL_EV)[s||o.status]||s||o.status;
 const PAYL={prepaid:'Prepaid',comp:'Complimentary',booth:'Pay at booth',paynow:'PayNow'};
 const BLANK='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#DEDCDE"/></svg>');
-const isStation=ev=>!!(ev&&ev.type==='station');const isOnline=ev=>!!(ev&&ev.type==='online');
+const isStation=ev=>!!(ev&&ev.type==='station');
+// Event consent (PDPA). Names who runs the event, asks whether the person in the photo is under 13 (a parent or guardian
+// then consents and gives their name), and links the Privacy policy. Staff-captured orders: staff confirm the guest agreed;
+// the database records which staff login confirmed it and when.
+const runBy=ev=>{const o=(S.outlets||[]).find(x=>ev&&x.id===ev.outlet);return ev&&ev.outlet&&ev.outlet!=='hq'&&o&&o.name?`${o.name} (using Snavvo)`:'Snavvo'};
+function consentBlock(ev){const who=esc(runBy(ev)),until=`${EVENT_KEEP_DAYS} days after ${ev&&!ev.walkin&&ev.date?'the event ends':'the order'}`,pp='<a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>';
+ const kid=`<label class="chk"><input type="checkbox" id="u13" ${g.u13?'checked':''}><span>The person in this photo is under 13</span></label>${g.u13?`<label class="fld" style="margin-top:8px">Parent or guardian's full name<input id="gdn" value="${esc(g.guardian||'')}" maxlength="100" autocomplete="name" required></label>`:''}`;
+ const use=`${who} uses ${g.staff?'their':g.u13?'the':'my'} photo, name and mobile number to make and hand over this keepsake${isStation(ev)?', and gives a copy of the keepsake photo to the event organiser as a record of the event':''}. Photos and mobile numbers are deleted automatically ${until}. See the ${pp}.`;
+ if(g.staff)return `${kid}<label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>${g.u13?'The parent or guardian':'The guest'} agreed that ${use}</span></label><p class="mut" style="margin:6px 0 0;font-size:13px">${I('check')} Staff capture: your login and the time are recorded with this consent. Name is optional.</p>`;
+ return `${kid}<label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>${g.u13?'As their parent or guardian, I agree that':'I agree that'} ${use}</span></label>`}const isOnline=ev=>!!(ev&&ev.type==='online');
 const evPieces=ev=>(CLOUD&&CLOUD.on&&!CLOUD.me)?CLOUD.evPieces(ev):S.orders.filter(o=>o.event===ev.id).reduce((s,o)=>s+pcsCount(o),0);
 const compLeft=ev=>Math.max(0,(ev.comp||0)-evPieces(ev));
 const MINE={k:'clk_mine',mem:[],get(){try{return JSON.parse(localStorage.getItem(this.k)||'[]')}catch(e){return this.mem}},add(id){const a=this.get();if(!a.includes(id)){a.push(id);try{localStorage.setItem(this.k,JSON.stringify(a))}catch(e){this.mem=a}}}};
@@ -2784,7 +2798,7 @@ async function renderQuote(again){const B=$('#qtBody'),sp=new URLSearchParams(lo
  <div><h2>Booking terms</h2><ol class="qtterms">${(q.terms||[]).map(x=>{const k=x.indexOf(': ');return `<li>${k>0&&k<30?`<b>${esc(x.slice(0,k))}:</b> ${esc(x.slice(k+2))}`:esc(x)}</li>`}).join('')}</ol></div>
  ${open?`<form class="qtacc qtnp" id="qtAcc" novalidate><h2 style="margin:0">Accept this quote</h2>
   <label class="qtlbl" for="qtName">Your full name</label><input type="text" id="qtName" autocomplete="name" maxlength="100" required aria-describedby="qtSigHelp">
-  <p class="mut" id="qtSigHelp" style="margin:-4px 0 0;font-size:13px">Typing your name here is your signature.</p>
+  <p class="mut" id="qtSigHelp" style="margin:-4px 0 0;font-size:13px">Typing your name here is your signature. As proof of acceptance we record your typed name, the time, your IP address and browser type. See our <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>.</p>
   <label class="qtchk"><input type="checkbox" id="qtAgree"><span>I have read and agree to the booking terms above, and I accept this quote for ${money(+q.total||0)}.</span></label>
   <p class="qterr" id="qtErr" role="alert"></p><button class="sbtn teal wide" type="submit">Accept quote ${I('right')}</button>
   <p class="mut" style="margin:0;font-size:13px">Next, you'll pay ${money(+q.total||0)} online. Your date is reserved once payment is received.</p></form>`:''}
@@ -2984,9 +2998,14 @@ async function renderAccount(){const box=$('#acctBody');
    <button class="linkbtn" id="soCust" style="align-self:flex-start">Sign out</button></div>`}
   ${(pf.delivery&&pf.delivery.address)?`<div class="acard"><h3>Delivery address</h3><p class="mut" style="margin:0">${esc(pf.delivery.name||'')}${pf.delivery.phone?' · '+esc(pf.delivery.phone):''}<br>${esc(pf.delivery.address)}${pf.delivery.unit?' '+esc(pf.delivery.unit):''}<br>Singapore ${esc(pf.delivery.postal||'')}</p><p class="mut" style="margin:0;font-size:13px">Used to fill in your next order. Change it at checkout.</p></div>`:''}
   ${!guest&&rwR().on?`<div class="acard rwcard" id="rwCard" aria-live="polite"><h2 class="rwh">Snavvo Rewards</h2><p class="mut" style="margin:0">Loading your rewards…</p></div>`:''}
+  <div class="acard" id="dataCard"><h3>Your data</h3><p class="mut" style="margin:0">Download a copy of what Snavvo holds about you${op?'':', or delete your account'}. See our <a href="/privacy">Privacy policy</a>.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="sbtn line sm" type="button" id="dlData">${I('download')}Download my data</button>${op?'':`<button class="sbtn line sm" type="button" id="delAcct">${I('trash')}Delete my account</button>`}</div>${op?'<p class="mut" style="margin:0;font-size:13px">Staff logins are removed by your HQ admin.</p>':''}<p class="authmsg" id="dataMsg" role="status"></p></div>
   ${op?`<div class="acard"><h3>Operator</h3><p class="mut" style="margin:0">You also have access to the Snavvo operator portal.</p><a class="sbtn dark wide" href="/admin">Open operator portal ${I('right')}</a></div>`:''}
  </div><div class="acard ocard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My orders</h2><a class="sbtn teal sm" href="/shop">New order ${I('plus')}</a></div><div id="acctFocus"></div><div class="olist" id="olist"><p class="mut">Loading your orders…</p></div></div></div>`;
- const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();if($('#rwCard'))renderRwCard();
+ const so=$('#soCust');if(so)so.onclick=()=>CLOUD.signOut();
+ const dd=$('#dlData');if(dd)dd.onclick=async()=>{const m=$('#dataMsg');dd.disabled=true;m.classList.remove('ok');try{const j=await CLOUD.customer.exportData();await download(`snavvo_my_data_${new Date().toLocaleDateString('en-CA')}.json`,new Blob([JSON.stringify(j,null,2)],{type:'application/json'}));m.classList.add('ok');m.textContent='Your data file is downloaded. Photos of past orders are not included; email us if you need them.'}catch(e){m.textContent='Could not prepare your data. Please try again.'}finally{dd.disabled=false}};
+ const da=$('#delAcct');if(da)da.onclick=async()=>{const m=$('#dataMsg');m.classList.remove('ok');const typed=await confirmDelete({n:1,label:'your account',text:'This permanently deletes your Snavvo account, saved details, rewards and order photos. Order records we must keep for tax (order number, items and amount) are kept without your contact details. This can\'t be undone.'});if(typed!=='DELETE')return;
+  da.disabled=true;m.textContent='Deleting…';try{await CLOUD.customer.deleteAccount(typed);await CLOUD.signOut()}catch(e){da.disabled=false;m.textContent=e.message||'Could not delete your account. Please try again.'}};if($('#rwCard'))renderRwCard();
  const ga=$('#gaForm');if(ga)ga.onsubmit=async e=>{e.preventDefault();const m=$('#gaMsg'),em=$('#gaEmail').value.trim();m.classList.remove('ok');const bt=ga.querySelector('.sbtn'),busy=(f,on,l)=>{bt.disabled=on;if(l)bt.textContent=l};busy(ga,true,'Sending…');
   try{await CLOUD.customer.linkEmail(em);m.classList.add('ok');m.textContent=`Almost done. Open the link we sent to ${em} to finish creating your account.`;busy(ga,false,'Send the link again')}catch(err){busy(ga,false,'Save my account');m.textContent=err.message}};
  if($('#pfForm'))$('#pfForm').onsubmit=async e=>{e.preventDefault();const m=$('#pfMsg');try{await CLOUD.customer.save({full_name:$('#pfName').value.trim(),phone:$('#pfPhone').value.trim()});m.classList.add('ok');m.textContent='Saved.'}catch(err){m.classList.remove('ok');m.textContent=err.message}};
@@ -3026,6 +3045,8 @@ $$('#snavLinks a').forEach(a=>a.addEventListener('click',()=>{document.body.clas
 const INFO_LIVE=true;const infoLive=()=>INFO_LIVE||/[?&]preview=1\b/.test(location.search);
 const infoVals=()=>{const R=shopR(),d=+R.dispatchDays||0;return {R,d,dd:d?`${d} working day${d>1?'s':''}`:'a few working days',fee:money(+R.deliveryFee||0),free:money(+R.freeOver||0),gst:+R.gstRate||0,seller:R.seller||'Custominations Pte. Ltd.'}};
 const waLink=n=>'https://wa.me/'+String(n).replace(/[^\d]/g,'');
+// Privacy settings shown on /privacy and /vendor-terms. Keep in step with api/cleanup.js (RETAIN) and the 7-day event clean-up.
+const PRIVACY={updated:'13 December 2026',dpoName:'Eugene, Founder',dpoEmail:'eugene@custominations.com',eventDays:7,shopPhotoDays:90,dispatchDays:90,enquiryMonths:12,quoteMonths:12,recordYears:5,inactiveYears:3,analyticsDays:90,vendorTermsVersion:'2026-12-13'};
 const INFO={
  delivery:{title:'Delivery',body:()=>{const v=infoVals();return `<p class="lead">We deliver Shop orders to any address in Singapore. Online orders are not available for pickup.</p>
   <h2>When it ships</h2><p>We print, press and pack every keepsake to order, then dispatch it within ${v.dd} of payment. Working days are Monday to Friday, excluding Singapore public holidays. For orders of more than 30 pieces we will tell you if we need longer.</p>
@@ -3041,9 +3062,56 @@ const INFO={
   <h2>Your photos</h2><p>By uploading a photo you confirm that you have the right to use it and that it does not break the law or anyone else's rights. We may refuse to print a photo that is offensive, unlawful or uses someone else's brand. If we do, we will ask you for another photo.</p>
   <h2>The products</h2><p>Sizes are listed on the Shop page and may vary by about 1 mm. Colours can look slightly different in print than on a screen. Magnets, badges and keychains contain small parts and are not toys: keep them away from young children.</p>
   <h2>Delivery and reprints</h2><p>See <a href="/delivery">Delivery</a> and <a href="/reprints">Reprints</a>.</p>
-  <h2>Privacy</h2><p>We use your photos and details only to make, deliver and support your order, under Singapore's Personal Data Protection Act. Only you can see your orders. Photos from events are deleted 7 days after the event ends.</p>
+  <h2>Privacy</h2><p>We handle your photos and details as set out in our <a href="/privacy">Privacy policy</a>, under Singapore's Personal Data Protection Act. Your orders are visible to you and to the Snavvo staff who make and deliver them.</p>
   <h2>Liability</h2><p>If something goes wrong, our responsibility is limited to reprinting the affected pieces. Nothing in these terms limits your rights under Singapore law.</p>
   <h2>Governing law</h2><p>These terms are governed by the laws of Singapore.</p>`}},
+ privacy:{title:'Privacy policy',body:()=>{const v=infoVals(),R=v.R,co=esc(v.seller),dpo=esc(PRIVACY.dpoEmail),row=(...c)=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;return `<p class="lead">This policy explains what personal data Snavvo collects, why, who sees it, how long we keep it and how you can control it. It follows Singapore's Personal Data Protection Act 2012 (PDPA). Last updated ${PRIVACY.updated}.</p>
+  <h2>Who we are</h2><p>Snavvo is run by ${co}${R.uen?`, UEN ${esc(R.uen)}`:''}${R.address?`, ${esc(R.address)}`:''}, Singapore. Our Data Protection Officer is ${esc(PRIVACY.dpoName)}. Email <a href="mailto:${dpo}">${dpo}</a> with any question, request or complaint about your personal data.</p>
+  <h2>What we collect</h2><ul>
+   <li><b>At events:</b> the photo you upload, your name and mobile number, your consent, and for children under 13 the name of the parent or guardian who consented.</li>
+   <li><b>In the online Shop:</b> your photos, name, email, mobile number and delivery address, and for gifts the recipient's name, address and your gift note. Payment is made through Stripe: we never see or store card details.</li>
+   <li><b>With a Snavvo account:</b> your email, name, order history, referral code and rewards.</li>
+   <li><b>Enquiries and quotes:</b> your name, contact details and event details. When you accept a quote we record your typed name, the time, your IP address and browser type, as proof of acceptance.</li>
+   <li><b>Dispatch:</b> a photo of your parcel when it is sent, which may show the address label.</li>
+   <li><b>Site visits:</b> pages visited and errors, linked only to a random code for that browser tab. No cookies, no names, no tracking across other sites. Browsers that send Do Not Track or Global Privacy Control are not counted.</li></ul>
+  <h2>Why we use it</h2><ul>
+   <li>To make, hand over and deliver your keepsakes, and to send receipts and shipping updates.</li>
+   <li>To reprint and support your order, and to answer your questions.</li>
+   <li>At live keepsake stations booked by an organiser: to give the organiser a copy of each keepsake photo as a record of their event.</li>
+   <li>At events run by another business using Snavvo (a vendor): to run that vendor's event. The vendor decides how guests' data is used at its own event and is responsible for it; we handle it on the vendor's behalf.</li>
+   <li>To run rewards and referrals for account holders.</li>
+   <li>To email offers and news, only if you ticked the box to receive them. Every email has a way to stop them.</li>
+   <li>To keep the site working and secure, and to fix errors.</li>
+   <li>To keep the order and payment records that tax and accounting law require.</li></ul>
+  <h2>Who sees it</h2><p>Your data is seen by Snavvo staff who make and deliver your order, by the event organiser or vendor for their own event as described above, and by these service providers, only to provide their service to us:</p>
+  <div class="scroll"><table class="ptab"><thead><tr><th>Provider</th><th>What they do</th><th>Where</th></tr></thead><tbody>
+   ${row('Supabase','Database, sign-in and photo storage','Japan (Tokyo)')}${row('Vercel','Website hosting','United States and worldwide edge network')}${row('Stripe','Card and PayNow payments','United States and Singapore')}${row('Resend','Order and shipping emails','United States')}${row('Courier or postal service','Delivering your parcel','Singapore')}</tbody></table></div>
+  <p>We do not sell your personal data, and we do not share it for other companies' marketing. We may disclose it where the law requires.</p>
+  <h2>Data stored outside Singapore</h2><p>Some providers above store or process data in Japan and the United States. We use providers that are bound by written agreements to protect your data to a standard comparable to the PDPA.</p>
+  <h2>Children</h2><p>If the person in a keepsake photo is under 13, a parent or guardian must give consent and enter their name. Young people aged 13 to 17 may consent for themselves. Event organisers and vendors running children's events must also make sure parents are informed.</p>
+  <h2>How long we keep it</h2><div class="scroll"><table class="ptab"><thead><tr><th>Data</th><th>Deleted</th></tr></thead><tbody>
+   ${row('Event photos and the guest’s mobile number',`${PRIVACY.eventDays} days after the event ends (walk-in orders: ${PRIVACY.eventDays} days after the order)`)}${row('Photos uploaded for an order that was never placed','After 1 day')}${row('Shop order photos',`${PRIVACY.shopPhotoDays} days after delivery`)}${row('Parcel photos taken at dispatch',`${PRIVACY.dispatchDays} days after dispatch`)}${row('Enquiries',`${PRIVACY.enquiryMonths} months after we receive them`)}${row('Quotes that were not accepted',`${PRIVACY.quoteMonths} months after they were sent`)}${row('Order records, receipts and paid bookings',`${PRIVACY.recordYears} years, as tax and accounting law requires`)}${row('Snavvo accounts',`After ${PRIVACY.inactiveYears} years without a sign-in. We email you 30 days before.`)}${row('Guest checkout sessions (no account)','After 1 year without use')}${row('Site visit records',`${PRIVACY.analyticsDays} days`)}</tbody></table></div>
+  <h2>Your choices and rights</h2><ul>
+   <li><b>See your data:</b> signed in, use <a href="/account">My account</a> → Download my data. Otherwise email our Data Protection Officer.</li>
+   <li><b>Correct it:</b> email us before your order is dispatched and we will fix it.</li>
+   <li><b>Withdraw consent or delete:</b> use My account → Delete my account, or email us. We stop using your data for that purpose and delete what we don't need to keep by law. Withdrawing consent before your order is made means we can't make it.</li>
+   <li><b>Stop marketing emails:</b> use the link in any email, or email us.</li></ul>
+  <p>We reply to requests within 30 days. If we need longer, we will tell you why and when to expect an answer.</p>
+  <form class="card preq" id="privReq"><h2 style="margin-top:0">Make a data request</h2><p class="mut" style="margin-top:0">For event guests and anyone without an account. We reply by email within 30 days.</p>
+   <label class="fld">Your name<input id="prName" maxlength="100" required autocomplete="name"></label>
+   <label class="fld">Email or mobile we can reply to<input id="prContact" maxlength="120" required></label>
+   <label class="fld">Request<select id="prType"><option value="access">Send me a copy of my data</option><option value="correct">Correct my data</option><option value="delete">Delete my data or withdraw consent</option><option value="other">Other question or complaint</option></select></label>
+   <label class="fld">Details: event name and date, or order number<textarea id="prMsg" rows="3" maxlength="1000"></textarea></label>
+   <button class="sbtn dark" type="submit">Send request</button><p class="mut" id="prOut" role="status" style="margin:10px 0 0"></p></form>
+  <h2>How we protect it</h2><p>Data is encrypted in transit, access is limited by role and checked by the database, admin accounts need two-step sign-in, photos are private and every export and deletion is logged. If a data breach is likely to cause you significant harm, we will tell you and the Personal Data Protection Commission as the law requires.</p>
+  <h2>Complaints</h2><p>Please contact our Data Protection Officer first at <a href="mailto:${dpo}">${dpo}</a>. You may also contact the <a href="https://www.pdpc.gov.sg" target="_blank" rel="noopener">Personal Data Protection Commission</a>.</p>
+  <h2>Changes</h2><p>We will update this page if our practices change, and show the date at the top.</p>`}},
+ vendorterms:{title:'Vendor data terms',body:()=>{const v=infoVals(),co=esc(v.seller),dpo=esc(PRIVACY.dpoEmail);return `<p class="lead">These terms apply to businesses (vendors) that run Snavvo at their own events. They set out who is responsible for guests' personal data. Version ${PRIVACY.vendorTermsVersion}.</p>
+  <h2>Roles</h2><p>For guests at your events, <b>you are the organisation</b> that collects their personal data under the PDPA, and ${co} processes it on your behalf as your data intermediary. For the Snavvo Shop and our own events, ${co} is the organisation responsible.</p>
+  <h2>What we do for you</h2><ul><li>Store guests' photos, names and mobile numbers securely in Snavvo, and use them only to run your events and make keepsakes.</li><li>Delete guests' photos and mobile numbers ${PRIVACY.eventDays} days after each event ends.</li><li>Keep your guests' data separate from other vendors'. Other vendors can't see it.</li><li>Tell you without undue delay if we find a data breach affecting your guests, and help you assess and report it.</li><li>Use service providers listed in our <a href="/privacy">Privacy policy</a>, bound by written agreements to protect the data.</li></ul>
+  <h2>What you agree to do</h2><ul><li>Appoint your own Data Protection Officer and handle your guests' questions and requests. Forward any we receive to you, and we forward any we receive about your events.</li><li>Tell guests at your booth how their data is used (Snavvo shows a consent notice before every upload), and get a parent's or guardian's consent for children under 13.</li><li>Use photos and contact details you download from Snavvo only for your event, keep them secure, and delete them when no longer needed, at the latest ${PRIVACY.eventDays} days after the event unless the guest agrees otherwise.</li><li>Give staff logins only to people who need them, require two-step sign-in for owners, and remove staff who leave.</li><li>Tell us within 24 hours if you suspect a login, device or download has been misused.</li></ul>
+  <h2>Ending</h2><p>If you stop using Snavvo, guests' data from your events is deleted on the usual schedule. Order and billing records are kept for ${PRIVACY.recordYears} years as tax law requires.</p>
+  <h2>Contact</h2><p>Data questions: <a href="mailto:${dpo}">${dpo}</a>.</p>`}},
  contact:{title:'Contact us',body:()=>{const R=shopR(),bits=[];
   if(R.whatsapp)bits.push(`<div><b>WhatsApp</b><br><a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a></div>`);
   if(R.email)bits.push(`<div><b>Email</b><br><a href="mailto:${esc(R.email)}">${esc(R.email)}</a></div>`);
@@ -3068,7 +3136,13 @@ const INFO={
   </div>`}}};
 function renderInfo(k){const p=INFO[k]||INFO.faq,box=$('#infoBody');if(!box)return;
  box.innerHTML=`${INFO_LIVE?'':'<div class="prevbar"><b>Preview.</b> This page is waiting for approval and is not linked anywhere on the site yet.</div>'}<span class="kick">Help</span><h1>${p.title}</h1>${p.body()}
- <nav class="infonav" aria-label="Help pages">${Object.entries(INFO).map(([id,x])=>`<a href="${SITE_PATH[id]}"${id===k?' class="on" aria-current="page"':''}>${x.title}</a>`).join('')}</nav>`}
+ <nav class="infonav" aria-label="Help pages">${Object.entries(INFO).map(([id,x])=>`<a href="${SITE_PATH[id]}"${id===k?' class="on" aria-current="page"':''}>${x.title}</a>`).join('')}</nav>`;if(k==='privacy')wirePrivReq()}
+// Data requests from /privacy (event guests and anyone without an account) arrive in HQ → Enquiries, marked as data requests.
+function wirePrivReq(){const f=$('#privReq');if(!f)return;f.onsubmit=e=>{e.preventDefault();const o=$('#prOut'),name=$('#prName').value.trim(),c=$('#prContact').value.trim(),isMail=/@/.test(c);
+ if(name.length<2){o.textContent='Please add your name.';return}if(isMail?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c):!/^\+?[\d\s-]{8,}$/.test(c)){o.textContent='Please add an email or mobile number we can reply to.';return}
+ const v={kind:'privacy',req:$('#prType').value,name,email:isMail?c:'',mobile:isMail?'':c,msg:$('#prMsg').value.trim().slice(0,1000),t:Date.now()},b=f.querySelector('button[type=submit]'),done=()=>{f.reset();o.textContent='Thank you. We have your request and will reply within 30 days.'};
+ if(CLOUD&&CLOUD.on){b.disabled=true;CLOUD.enquiry(v).then(done).catch(()=>{o.textContent='Could not send. Please email '+PRIVACY.dpoEmail+' instead.'}).finally(()=>{b.disabled=false});return}
+ S.enquiries=S.enquiries||[];S.enquiries.push(v);save();done()}}
 function renderFootContact(){const fh=$('#footHelp'),fc=$('#footContact'),R=shopR();if(fh)fh.innerHTML=INFO_LIVE?Object.entries(INFO).map(([id,x])=>`<a href="${SITE_PATH[id]}">${x.title}</a>`).join(''):'';
  if(fc)fc.innerHTML=[R.whatsapp&&`WhatsApp <a href="${waLink(R.whatsapp)}" target="_blank" rel="noopener">${esc(R.whatsapp)}</a>`,R.email&&`<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>`,R.uen&&`UEN ${esc(R.uen)}`].filter(Boolean).join(' · ')}
 
@@ -3114,7 +3188,7 @@ function restoreCart(){try{const c=JSON.parse(sessionStorage.getItem('snv_cart')
  const miss=g.cart.filter(x=>!x.img&&x.k);if(miss.length){g.imgLoad=Promise.all(miss.map(x=>cartTx('readonly',st=>st.get(x.k)).then(async r=>{if(r&&r.b)x.img=await blobToData(r.b)})))
   .then(()=>{const lost=g.cart.filter(x=>!x.img).length;if(lost){g.cart=g.cart.filter(x=>x.img);toast(`${lost} photo${lost>1?'s':''} could not be restored. Please add ${lost>1?'them':'it'} again.`,'image');saveCart()}g.imgLoad=null;if(document.body.classList.contains('online'))renderGuest()})}
  return true}}catch(e){}return false}
-let g;function resetGuest(){g={staff:g?.staff||false,bundle:null,lastSlot:null,moreOk:false,prod:null,img:null,z:1,ox:0,oy:0,cart:[],name:'',phone:'',consent:false,pay:null,code:'',ful:'collect',addr:'',postal:'',done:null,step:startStep(),dir:'fwd'}}resetGuest();
+let g;function resetGuest(){g={staff:g?.staff||false,bundle:null,lastSlot:null,moreOk:false,prod:null,img:null,z:1,ox:0,oy:0,cart:[],name:'',phone:'',consent:false,u13:false,guardian:'',pay:null,code:'',ful:'collect',addr:'',postal:'',done:null,step:startStep(),dir:'fwd'}}resetGuest();
 const STEPS=['item','photo','review'],BSTEPS=['bundle','photo','review'];
 const bmode=()=>!!(g.bundle&&BUN(g.bundle)&&isOnline(curEv()));
 const gSteps=()=>bmode()?BSTEPS:STEPS;
@@ -3297,7 +3371,7 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
    ${bm&&rwR().on?`<h2 class="rvh" style="margin:22px 0 8px">Rewards and codes</h2><div class="rwbox" id="rwBox">${rwInner(t)}</div>`:''}
    <h2 class="rvh" style="margin:22px 0 8px">Order summary</h2><div class="sumtab" id="sumtab">${sumRows(t)}</div>
    <div class="deal" style="margin-top:12px">${I('lock')} Pay securely by card or PayNow with Stripe. We email your receipt and start printing straight away.</div>
-   <label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photos and details are used only to make and deliver my order.</span></label>
+   <label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that Snavvo uses my photos and details to make, deliver and support my order, as set out in the <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>.</span></label>
    <label class="chk"><input type="checkbox" id="mk" ${g.mkt?'checked':''}><span>Email me Snavvo offers and rewards news. <span class="mut">Optional. You can stop any time.</span></span></label>
    ${guest&&!u?`<p class="mut" style="margin:12px 0 0;font-size:14px">No account needed. Already have one? <button class="lnk" id="gLogin">Sign in</button> to use your saved address.</p>`:''}${needLogin?`<div class="deal" style="margin-top:14px">${I('lock')} Sign in or create a free account to pay. Your keepsakes stay in your cart.</div>`:''}<p class="err" id="ferr"></p>`;
    foot=`<div class="tot"><span class="mut">Total</span><b>${money(t.total)}</b></div>${needLogin?`<button class="btn p" id="gLogin">${I('lock')}Sign in to pay</button>`:`<button class="btn p paybtn" id="gNext" ${g.cart.length&&(!bm||t.pcs>=B.size)?'':'disabled'}>${I('lock')}<span><b>Pay ${money(t.total)}</b><small>Card or PayNow · secured by Stripe</small></span></button>`}`;
@@ -3305,7 +3379,7 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
   body+=`<h3 style="margin:22px 0 8px">Your details</h3><p class="mut" style="margin:-4px 0 10px">So we can call you when it's ready.</p><div class="row"><label class="fld">Name<input id="nm" value="${esc(g.name)}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Your name"></label><label class="fld">Mobile<input id="mb" type="tel" value="${esc(g.phone)}" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="8123 4567"></label></div>
   ${isStation(ev)?`<div class="deal got" style="margin-top:18px">${I('heart')} These keepsakes are complimentary${ev.client?', courtesy of '+esc(ev.client):''}.</div>`:`<h3 style="margin:20px 0 10px">How would you like to pay?</h3><div class="paycards">${modes.map(m=>`<button class="pay" data-pay="${m}" aria-pressed="${t.pay===m}"><span class="ic">${I(m==='booth'?'money':'tag')}</span><span><b>${m==='booth'?'Pay at the booth':'Prepaid by organiser'}</b><small>${m==='booth'?'Cash or PayNow when your number is called':'Enter your event claim code'}</small></span><span class="rd"></span></button>`).join('')}</div>`}
   ${t.pay==='prepaid'?`<label class="fld" style="margin-top:12px">Claim code<input id="cc" value="${esc(g.code)}" autocapitalize="characters" placeholder="From your invitation"></label><p class="mut">Covers up to ${ev.quota} piece${ev.quota>1?'s':''} per guest.</p>`:''}
-  ${g.staff?`<p class="mut" style="margin-top:14px">${I('check')} Staff capture: consent is collected at the booth. Name is optional.</p>`:`<label class="chk"><input type="checkbox" id="cs" ${g.consent?'checked':''}><span>I agree that my photo, name and mobile number are used only to make and hand over my keepsake${isStation(ev)?', and that a copy of my keepsake photo is shared with the event organiser as a record of the event':''}. Photos are deleted automatically ${EVENT_KEEP_DAYS} days after ${ev&&!ev.walkin&&ev.date?'the event ends':'your order'}.</span></label>`}<p class="err" id="ferr"></p>`;
+  ${consentBlock(ev)}<p class="err" id="ferr"></p>`;
   foot=`<div class="tot"><span class="mut">Total</span><b>${totL(t)}</b></div><button class="btn p" id="gNext" ${g.cart.length?'':'disabled'}>${I('check')}Place order</button>`}}
  ph.innerHTML=head+`<div class="gbody ${g.dir}">${body}</div><div class="gfoot">${foot}</div>`;
  const bk=$('#gBack');if(bk)bk.onclick=()=>{if(bm){if(g.step==='bundle'){saveCart();navTo('shop');return}g.queue=[];g.replace=null;g.img=null;return step('bundle','back')}const i=STEPS.indexOf(g.step);if(i===0&&document.body.classList.contains('fromsite')){location.hash=document.body.classList.contains('online')?'shop':'home';return}if(g.step==='photo'&&!g.img&&document.body.classList.contains('online')&&!g.cart.length){navTo('shop');return}if(g.step==='photo'&&g.img){g.img=null;return renderGuest()}if(g.step==='review')return step('item','back');step(i<=0?'welcome':STEPS[i-1],'back')};
@@ -3327,7 +3401,7 @@ function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
  if(g.step==='photo'){const f=$('#file');if(f)f.onchange=e=>{const fl=e.target.files;if(bm&&fl&&fl.length>1)return queueFiles(fl);load(fl[0])};if(g.img)buildEditor();nx.onclick=addToCart;
   const sk=$('#gSkip');if(sk)sk.onclick=()=>{g.img=null;if(g.queue&&g.queue.length)load(g.queue.shift());else step('bundle')}}
  if(g.step==='review'){$$('[data-dq]').forEach(b=>b.onclick=()=>{const c=g.cart[+b.dataset.dq];c.qty--;if(!c.qty)g.cart.splice(+b.dataset.dq,1);if(!g.cart.length)return step('item','back');renderGuest()});
-  $$('[data-iq]').forEach(b=>b.onclick=()=>{const lim=guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest.`,'x');return}g.cart[+b.dataset.iq].qty++;renderGuest()});$('#more').onclick=()=>{const lim=!bm&&guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest. Orders are just for you.`,'x');return}step(bm?'bundle':'item','back')};$('#nm').oninput=e=>g.name=e.target.value;$('#mb').oninput=e=>g.phone=e.target.value;const csb=$('#cs');if(csb)csb.onchange=e=>g.consent=e.target.checked;const mkb=$('#mk');if(mkb)mkb.onchange=e=>g.mkt=e.target.checked;
+  $$('[data-iq]').forEach(b=>b.onclick=()=>{const lim=guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest.`,'x');return}g.cart[+b.dataset.iq].qty++;renderGuest()});$('#more').onclick=()=>{const lim=!bm&&guestGate()?perGuest(curEv()):0;if(lim&&totals().pcs>=lim){toast(`Up to ${lim} keepsake${lim>1?'s':''} per guest. Orders are just for you.`,'x');return}step(bm?'bundle':'item','back')};$('#nm').oninput=e=>g.name=e.target.value;$('#mb').oninput=e=>g.phone=e.target.value;const csb=$('#cs');if(csb)csb.onchange=e=>g.consent=e.target.checked;const u13=$('#u13');if(u13)u13.onchange=e=>{g.u13=e.target.checked;if(!g.u13)g.guardian='';g.consent=false;renderGuest()};const gdn=$('#gdn');if(gdn)gdn.oninput=e=>g.guardian=e.target.value;const mkb=$('#mk');if(mkb)mkb.onchange=e=>g.mkt=e.target.checked;
   const cc=$('#cc');if(cc)cc.oninput=e=>g.code=e.target.value;$$('[data-pay]').forEach(b=>b.onclick=()=>{g.pay=b.dataset.pay;g.dir='';renderGuest()});
   $$('[data-ful]').forEach(b=>b.onclick=()=>{g.ful=b.dataset.ful;g.dir='';renderGuest()});const ad=$('#ad');if(ad)ad.oninput=e=>{g.addr=e.target.value;g.addrAuto=false};const pcI=$('#pc');if(pcI)pcI.oninput=async e=>{g.postal=e.target.value.replace(/\D/g,'').slice(0,6);if(g.postal.length===6&&(!g.addr||g.addrAuto)){const hint=$('#pcHint'),pc=g.postal;if(hint)hint.textContent='Looking up your address…';const a=await postalLookup(pc);if(pc!==g.postal)return;if(a){g.addr=a;g.addrAuto=true;const ai=$('#ad');if(ai)ai.value=a;if(hint)hint.textContent=g.noUnit?'Found it. Check your house number is in the address.':'Found it. Now add your unit number.'}else if(hint)hint.textContent="We couldn't find that postal code. Please type your address."}};const un=$('#un');if(un){un.oninput=e=>g.unit=e.target.value;un.onblur=e=>{const v=unitFix(e.target.value);if(v!==e.target.value){e.target.value=v;g.unit=v}}}const nu=$('#nu');if(nu)nu.onchange=e=>{g.noUnit=e.target.checked;if(g.noUnit)g.unit='';saveCart();renderGuest();const n2=$('#nu');if(n2)n2.focus()};const dn=$('#dn');if(dn)dn.oninput=e=>g.dnote=e.target.value;const sv=$('#svA');if(sv)sv.onchange=e=>g.saveAddr=e.target.checked;const emI=$('#em');if(emI)emI.oninput=e=>g.email=e.target.value;$$('input[name=ship]').forEach(r=>r.onchange=()=>{g.ship=r.value;saveCart();renderGuest()});wireNfc();const gf=$('#gf');if(gf)gf.onchange=e=>{const on=e.target.checked,cur={name:g.name,phone:g.phone,addr:g.addr,unit:g.unit,noUnit:!!g.noUnit,postal:g.postal,dnote:g.dnote};
    if(on){g.selfAddr=cur;Object.assign(g,g.giftAddr||{name:'',phone:'',addr:'',unit:'',noUnit:false,postal:'',dnote:''});if(!g.gfrom){const pf=CLOUD&&CLOUD.profile;g.gfrom=(g.selfAddr.name||(pf&&pf.full_name)||'').split(' ')[0]||''}}
@@ -3540,11 +3614,11 @@ function place(e){if(g.imgLoad){const b0=e&&e.currentTarget;return g.imgLoad.the
   if(bmode()&&normCode(g.promo)&&g.rwq&&g.rwq.code===normCode(g.promo)&&g.rwq.res&&g.rwq.res.error)return err(RW_ERR(g.rwq.res.error)+' Remove the code to continue.');
   if(!bmode())return err('Please choose a bundle in the Shop first.');if(t.pcs<t.bundle.size)return err(`Your ${t.bundle.name} needs ${t.bundle.size} photos. You have ${t.pcs}.`);if(nfcBad())return err('Please check the NFC link. It should start with https://, or leave it empty and WhatsApp it to us later.')}
  if(!g.name.trim()&&!g.staff)return err('Please enter your name so we can call you.');if(ev&&!isOnline(ev)&&guestGate()){const lim=perGuest(ev);if(lim&&t.pcs>lim)return err(`Up to ${lim} keepsake${lim>1?'s':''} per guest. Orders are just for you.`);const os=evOpenState(ev);if(!os.open){const last=(evWindows(ev)||[]).filter(([,b])=>b<=Date.now()).pop();if(!(last&&Date.now()-last[1]<10*6e4))return err('Ordering is closed right now.')}}
- if(!g.consent&&!g.staff)return err('Please tick the consent box to continue.');
+ if(!g.consent)return err(g.staff?'Please confirm the guest agreed, then tick the consent box.':'Please tick the consent box to continue.');if(g.u13&&String(g.guardian||'').trim().length<3)return err("Please add the parent or guardian's full name.");
  if(isStation(ev)){const left=compLeft(ev);if(!left)return err('All complimentary keepsakes for this event have been made. Thank you!');if(t.pcs>left)return err(`Only ${left} complimentary keepsake${left>1?'s are':' is'} left. Please remove ${t.pcs-left}.`);if(ev.perGuest&&t.pcs>ev.perGuest)return err(`Each guest can have up to ${ev.perGuest} keepsake${ev.perGuest>1?'s':''}.`)}
  if(t.pay==='prepaid'){if(!ev||(!(CLOUD&&CLOUD.on&&!CLOUD.me)&&g.code.trim().toUpperCase()!==String(ev.claim||'').toUpperCase()))return err('That claim code is not valid for this event.');if(t.pcs>ev.quota)return err(`This prepaid event covers ${ev.quota} piece${ev.quota>1?'s':''} per guest. Remove some or pay at the booth.`)}
  const o=outlet(),no=S.orders.filter(x=>x.outlet===S.cur&&x.event===(ev&&ev.id)).reduce((m,x)=>Math.max(m,x.no),0)+1;
- const od={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ref:`${o.code}-${ev?ev.code:'E00'}-${pad(no)}`,no,outlet:S.cur,event:ev&&ev.id,name:g.name.trim()||'Walk-in',phone:g.phone.trim(),consent:true,staff:!!g.staff,pay:t.pay,paid:t.pay==='prepaid'||t.pay==='comp',status:'new',t:Date.now(),
+ const od={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ref:`${o.code}-${ev?ev.code:'E00'}-${pad(no)}`,no,outlet:S.cur,event:ev&&ev.id,name:g.name.trim()||'Walk-in',phone:g.phone.trim(),consent:true,consentAt:Date.now(),...(g.u13?{u13:true,guardian:String(g.guardian||'').trim().slice(0,100)}:{}),staff:!!g.staff,pay:t.pay,paid:t.pay==='prepaid'||t.pay==='comp',status:'new',t:Date.now(),
   items:g.cart.map(c=>({prod:c.prod,pname:PROD(c.prod).name,spec:c.spec,qty:c.qty,unit:t.quote?Math.round(t.quote.total/t.quote.n*100)/100:price(PROD(c.prod)),img:c.img,...(t.quote&&c.prod==='key'&&c.nfc?{nfc:true,nfcUrl:(c.nfcUrl||'').trim().slice(0,300)}:{})})),sub:t.sub,deal:t.deal,total:t.total,printed:{}};
  if(t.quote){const q=t.quote;od.bundle={id:q.tier.id,name:q.tier.name,size:q.tier.size,price:q.tier.price,chosen:q.chosen.id,extra:q.extra,each:q.each,capped:q.capped}}
  if(isOnline(ev)){od.email=(CLOUD.user&&CLOUD.user.email)||(g.email||'').trim();try{if(od.email)sessionStorage.setItem('snv_gmail',JSON.stringify(od.email))}catch(x){}od.fulfil={method:'delivery',name:g.name.trim(),phone:g.phone.trim(),address:g.addr.trim(),unit:g.noUnit?'':(g.unit||'').trim(),...(g.noUnit?{noUnit:true}:{}),postal:g.postal.trim(),notes:(g.dnote||'').trim(),ship:t.ship};od.delivery_fee=t.fee;od.gst=t.gst;od.addons=t.add;od.bundle_total=t.bundleTotal;if(normCode(g.promo))od.promo=normCode(g.promo);if(t.disc)od.discount=t.disc;od.marketing=!!g.mkt;od.marketingAt=Date.now();
@@ -3722,9 +3796,18 @@ const orderPdf=o=>ordersPdf([o]);
 // Manual photo delete (HQ only): removes the guest's photos and mobile number for good.
 // Confirmation window in two steps: "Are you sure?" → OK, then type DELETE → OK. Cancel or Esc at any point stops it.
 // The server asks for the typed word as well and checks every rule again.
+// Vendor data terms (PDPA): a business owner accepts once per version before using the portal. Stored in the outlet's
+// private row (who, when, which version). HQ runs Snavvo's own events and doesn't need it.
+function vendorTermsGate(){if(!(CLOUD&&CLOUD.on&&CLOUD.me&&CLOUD.me.role==='owner'))return;const o=(S.outlets||[]).find(x=>x.id===CLOUD.me.outlet_id),V=PRIVACY.vendorTermsVersion;if(!o||(o.vendorTerms&&o.vendorTerms.version===V)||document.getElementById('vtGate'))return;
+ const w=document.createElement('div');w.className='cdel';w.id='vtGate';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','vtH');
+ w.innerHTML=`<div class="cdbox"><h3 id="vtH">${I('lock')} Vendor data terms</h3><p>Guests at your events share photos, names and mobile numbers. Under Singapore's PDPA your business is responsible for them, and Snavvo handles them on your behalf. Please read and accept the <a href="/vendor-terms" target="_blank" rel="noopener">vendor data terms</a> to continue.</p>
+  <label class="chk" style="margin:0 0 14px"><input type="checkbox" id="vtOk"><span>I accept the vendor data terms (version ${esc(V)}) for ${esc(o.name||'my business')}.</span></label>
+  <div class="cdbtns"><button class="btn" id="vtOut">Sign out</button><button class="btn p" id="vtAcc" disabled>Accept</button></div></div>`;
+ document.body.appendChild(w);const ok=w.querySelector('#vtOk'),acc=w.querySelector('#vtAcc');ok.onchange=()=>{acc.disabled=!ok.checked};w.querySelector('#vtOut').onclick=()=>CLOUD.signOut();
+ acc.onclick=()=>{o.vendorTerms={version:V,at:Date.now(),by:(CLOUD.user&&CLOUD.user.email)||''};save();w.remove();toast('Thank you. Vendor data terms accepted.','check')}}
 function confirmDelete(what){return new Promise(done=>{const w=document.createElement('div');w.className='cdel';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','cdelH');
  const close=v=>{document.removeEventListener('keydown',key,true);w.remove();done(v)},key=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close(null)}};
- const step1=()=>{w.innerHTML=`<div class="cdbox"><h3 id="cdelH">${I('trash')} Are you sure you want to delete?</h3><p>This permanently deletes the photos and mobile number${what.n===1?'':'s'} for <b>${esc(what.label)}</b>. The order${what.n===1?'':'s'} and totals stay. This can't be undone.</p><div class="cdbtns"><button class="btn" data-x>Cancel</button><button class="btn danger" data-ok>OK</button></div></div>`;
+ const step1=()=>{w.innerHTML=`<div class="cdbox"><h3 id="cdelH">${I('trash')} Are you sure you want to delete?</h3><p>${what.text?esc(what.text):`This permanently deletes the photos and mobile number${what.n===1?'':'s'} for <b>${esc(what.label)}</b>. The order${what.n===1?'':'s'} and totals stay. This can't be undone.`}</p><div class="cdbtns"><button class="btn" data-x>Cancel</button><button class="btn danger" data-ok>OK</button></div></div>`;
   w.querySelector('[data-x]').onclick=()=>close(null);w.querySelector('[data-ok]').onclick=step2;w.querySelector('[data-x]').focus()};
  const step2=()=>{w.innerHTML=`<div class="cdbox"><h3 id="cdelH">${I('trash')} Type DELETE to confirm</h3><p>Type the word <b>DELETE</b> in capitals, then press OK.</p><input class="cdin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type DELETE to confirm"><div class="cdbtns"><button class="btn" data-x>Cancel</button><button class="btn danger" data-ok disabled>OK</button></div></div>`;
   const inp=w.querySelector('input'),ok=w.querySelector('[data-ok]');inp.oninput=()=>{ok.disabled=inp.value!=='DELETE'};inp.onkeydown=e=>{if(e.key==='Enter'&&!ok.disabled)ok.click()};
@@ -3930,7 +4013,11 @@ function renderPricingModel(){const box=$('#pmBody');if(!box)return;const R=plan
  $$('#pmBody [data-pr2]').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.pr2;let v=inp.type==='checkbox'?inp.checked:Math.round(+inp.value*100)/100;if(inp.type!=='checkbox'&&!(k==='freeEvents'||k==='freeFee'?v>=0:v>=1)){toast(k==='freeEvents'||k==='freeFee'?'Enter 0 or more.':'Enter a price of at least S$1.','x');return renderPricingModel()}
   S.planRules={...planR(),[k]:v};if(!S.planRules.monthlyOn&&!S.planRules.passesOn)toast('Nothing is on sale now. Businesses cannot upgrade.','x');else toast('Pricing model saved.','tag');save();renderPricingModel();renderPlans()})}
 // ===== Users and plans: team logins (HQ), customer accounts and tiers, business plans =====
-function renderUsers(){renderPlans();renderCRM();const ul=$('#usersLocal');if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers();const hq=!!(CLOUD.me&&CLOUD.me.role==='hq');ul.hidden=hq;if(!hq)ul.innerHTML='<h2>Team logins</h2><p class="mut">Only HQ admins can add or remove team logins. Ask HQ if someone needs access.</p>'}else ul.hidden=false}
+const AUDIT_L={export_customers:'Exported all customers (CSV)',export_marketing:'Exported marketing list (CSV)',export_orders:'Exported orders or pieces (CSV)',export_photos:'Downloaded guest photos (ZIP)',export_proof_pack:'Downloaded proof pack',download_photo:'Downloaded a guest photo',print_pdf:'Made a print PDF',delete_photos:'Deleted guest photos',delete_shop_photos:'Deleted Shop photos',delete_order:'Deleted an order',auto_retention:'Automatic clean-up',account_deleted:'A customer deleted their account'};
+async function renderAudit(){const P=$('#auditPanel');if(!P)return;const show=!!(CLOUD&&CLOUD.on&&CLOUD.me&&CLOUD.me.role==='hq');P.hidden=!show;if(!show)return;
+ try{const rows=await CLOUD.auditLog();$('#auditBody').innerHTML=rows.length?rows.map(r=>`<tr><td data-l="When">${esc(fmtT(Date.parse(r.at)))}</td><td data-l="Who">${esc(r.email||'System')}</td><td data-l="What">${esc(AUDIT_L[r.action]||r.action)}${r.outlet?` <span class="mut">· ${esc(r.outlet)}</span>`:''}${r.detail&&r.detail.file?`<div class="mut" style="font-size:13px">${esc(r.detail.file)}</div>`:''}</td><td class="n" data-l="Records">${r.count==null?'—':r.count}</td></tr>`).join(''):`<tr><td colspan="4"><div class="empty">${I('lock')}<span>Nothing exported or deleted yet.</span></div></td></tr>`}
+ catch(e){$('#auditBody').innerHTML=`<tr><td colspan="4" class="mut">The log needs the latest database update (20261222000000_privacy_records.sql).</td></tr>`}}
+function renderUsers(){renderPlans();renderCRM();renderAudit();const ul=$('#usersLocal');if(CLOUD&&CLOUD.on){CLOUD.renderTeam();CLOUD.renderCustomers();const hq=!!(CLOUD.me&&CLOUD.me.role==='hq');ul.hidden=hq;if(!hq)ul.innerHTML='<h2>Team logins</h2><p class="mut">Only HQ admins can add or remove team logins. Ask HQ if someone needs access.</p>'}else ul.hidden=false}
 // ===== Costs (HQ only, stored in hq_private). Empty means "not known yet": reports say what's missing rather than guess.
 // Payment fees default to Stripe's published Singapore rates (cards 3.4% + S$0.50, +0.5% international; PayNow 1.3%).
 const COST_DEF={prod:{},nfc:null,pack:null,shipTracked:null,shipMail:null,cardPct:3.4,cardFix:0.5,intlPct:0.5,paynowPct:1.3};
@@ -4216,7 +4303,7 @@ const qTerms=q=>{const bs=q.blockSize,bp=q.blockPrice,em=CO.email;return [
  `At the venue: please provide a power point near the station and a table and chairs. A backdrop is not included unless it is listed in this quote.`,
  `Prices include ${q.gstRate}% GST. This quote is valid until ${qDay(q.expires)}.`,
  `Events outside our control: Custominations Pte Ltd is not responsible for delays or for being unable to attend because of events outside its reasonable control, such as severe weather, government restrictions, venue closure or power failure. If this happens, we will contact you to arrange a new date.`,
- `Photos: guests' photos are used only to make their keepsakes and are deleted after the event.`,
+ `Guests' personal data: guests' photos, names and mobile numbers are used to make and hand over their keepsakes. You receive a copy of each keepsake photo as a record of your event. Please use it only for your event, keep it secure, and do not publish it without the guests' agreement. Guests' photos and mobile numbers are deleted from Snavvo 7 days after the event. Both of us follow Singapore's Personal Data Protection Act; see snavvo.com/privacy.`,
  `Acceptance: by typing your full name and ticking the box, you accept this quote and these terms. Your typed name counts as your signature.`]};
 const qCalc=q=>{const extra=Math.round((+q.blocks||0)*(+q.blockPrice||0)*100)/100,total=Math.round(((+q.price||0)+extra)*100)/100;return {extra,total,gst:gstOf(total,q.gstRate)}};
 const qState=q=>q.status==='paid'?['Paid','st-ready']:q.status==='accepted'?['Accepted, awaiting payment','st-printing']:q.status==='cancelled'?['Cancelled','st-collected']:q.expires&&q.expires<new Date(Date.now()+288e5).toISOString().slice(0,10)?['Expired','st-collected']:['Sent','st-new'];
@@ -4228,8 +4315,8 @@ function renderBookings(){const P=$('#bkPanel');if(!P)return;P.hidden=!isHQ();if
   <td><span class="chip ${cl}">${lb}</span>${q.accepted?`<div class="mut" style="margin-top:4px">Signed by ${esc(q.accepted.name)}, ${fmtT(Date.parse(q.accepted.at))}</div>`:''}${q.paidAt?`<div class="mut">Paid ${fmtT(q.paidAt)}${q.payment&&q.payment.method==='manual'?' (marked by you)':''}</div>`:''}</td>
   <td><div class="row" style="gap:6px;flex-wrap:wrap">${q.status!=='cancelled'?`<button class="btn sm" data-qcopy="${q.id}" type="button">${I('copy')}Copy link</button>`:''}${open?`${q.email?`<a class="btn sm" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Your Snavvo quote '+q.ref)}&body=${encodeURIComponent(qMsg(q))}">${I('mail')}Email</a>`:''}${q.mobile?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${(q.mobile.replace(/\D/g,'').length===8?'65':'')+q.mobile.replace(/\D/g,'')}?text=${encodeURIComponent(qMsg(q))}">${I('chat')}WhatsApp</a>`:''}<button class="btn sm" data-qedit="${q.id}" type="button">${I('pen')}Edit</button>`:''}${q.status==='accepted'?`<button class="btn sm" data-qpaid="${q.id}" type="button">${I('check')}Mark paid</button>`:''}${q.status==='sent'||q.status==='accepted'?`<button class="btn sm ghost" data-qcancel="${q.id}" type="button">${I('x')}Cancel</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty">${I('send')}<span>No quotes yet. Make one from an enquiry below, or press New quote.</span></div></td></tr>`;
  const E=(S.enquiries||[]).slice().reverse();
- $('#enqt').innerHTML=E.length?E.map(q=>{const made=(S.quotes||[]).find(x=>x.enquiry&&x.enquiry===q.id&&x.status!=='cancelled');return `<tr><td>${fmtT(q.t)}</td><td><b>${esc(q.name)}</b>${q.company?`<div class="mut">${esc(q.company)}</div>`:''}</td><td>${esc([q.email,q.mobile].filter(Boolean).join(' · '))}</td><td>${q.kind==='plan'?'Vendor plan: '+esc(q.plan||''):esc(q.type||'')+(q.date?' · '+esc(qDay(q.date)):'')}${q.pkg?`<div class="mut">${esc(q.pkg)}</div>`:''}</td><td class="n">${q.guests||'—'}</td><td>${esc(q.msg||'')}</td>
-  <td>${q.kind==='plan'?'':made?`<span class="chip">${esc(made.ref)}</span>`:q.id?`<button class="btn sm p" data-qfrom="${q.id}" type="button">${I('send')}Make quote</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty">${I('cal')}<span>No enquiries yet.</span></div></td></tr>`;
+ $('#enqt').innerHTML=E.length?E.map(q=>{const made=(S.quotes||[]).find(x=>x.enquiry&&x.enquiry===q.id&&x.status!=='cancelled');return `<tr><td>${fmtT(q.t)}</td><td><b>${esc(q.name)}</b>${q.company?`<div class="mut">${esc(q.company)}</div>`:''}</td><td>${esc([q.email,q.mobile].filter(Boolean).join(' · '))}</td><td>${q.kind==='privacy'?`<b>Data request: ${esc(({access:'copy of data',correct:'correction',delete:'delete or withdraw consent',other:'question or complaint'})[q.req]||q.req||'')}</b><div class="mut">Reply within 30 days of ${esc(fmtDay(q.t))}</div>`:q.kind==='plan'?'Vendor plan: '+esc(q.plan||''):esc(q.type||'')+(q.date?' · '+esc(qDay(q.date)):'')}${q.pkg?`<div class="mut">${esc(q.pkg)}</div>`:''}</td><td class="n">${q.guests||'—'}</td><td>${esc(q.msg||'')}</td>
+  <td>${q.kind==='plan'||q.kind==='privacy'?'':made?`<span class="chip">${esc(made.ref)}</span>`:q.id?`<button class="btn sm p" data-qfrom="${q.id}" type="button">${I('send')}Make quote</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty">${I('cal')}<span>No enquiries yet.</span></div></td></tr>`;
  $$('[data-qcopy]').forEach(b=>b.onclick=async()=>{const q=S.quotes.find(x=>x.id===b.dataset.qcopy);try{await navigator.clipboard.writeText(qLink(q));toast('Quote link copied.','copy')}catch{toast('Copy failed: '+qLink(q),'x')}});
  $$('[data-qedit]').forEach(b=>b.onclick=()=>openQuoteForm(S.quotes.find(x=>x.id===b.dataset.qedit)));
  $$('[data-qfrom]').forEach(b=>b.onclick=()=>{const e=S.enquiries.find(x=>String(x.id)===b.dataset.qfrom);openQuoteForm(null,e)});
@@ -4329,7 +4416,7 @@ function renderAll(){renderCtx();setTimeout(checkPlanExpiry,0);setTimeout(labelS
 function route(){document.body.classList.remove('booting');CLOUD.lockUI();let h=location.hash.slice(1);if(h==='pricing')h='shop';if(h in SITE_PATH){history.replaceState(history.state,'',SITE_PATH[h]+location.search);h=''}if(!h)h=pathPage()||'';_lastR=location.href;if(!h&&/^\/admin\/?$/.test(location.pathname))h='staff';if(CLOUD.authFlow){CLOUD.showLogin('setpw');return}CLOUD.hideLogin();
  if(h.startsWith('tv-')){hideSite();startTV(h.slice(3));return}stopTV();
  if(h.startsWith('kiosk-')){hideSite();startKiosk(h.slice(6));return}if(isPubKiosk()){document.body.classList.remove('kiosk','kioskpub','guestmode');keepAwake(false)}
- const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',contact:'info',faq:'info',track:'track',rewards:'rewards',quote:'quote'};if(h in SITE){showSite(SITE[h],h);return}
+ const SITE={'':'home',home:'home',activations:'act',story:'story',shop:'shop',how:'how',operators:'operators',login:'login',account:'account',delivery:'info',reprints:'info',terms:'info',privacy:'info',vendorterms:'info',contact:'info',faq:'info',track:'track',rewards:'rewards',quote:'quote'};if(h in SITE){showSite(SITE[h],h);return}
  if(/^(paid|unpaid)-[a-z0-9]{4,32}$/.test(h)){const k=h.indexOf('-');ACCT_FOCUS={mode:h.slice(0,k),id:h.slice(k+1)};showSite('account');return}
  if(h==='plan-ok'||h==='plan-cancel'){history.replaceState(null,'','/admin#staff');if(h==='plan-ok')planReturn();else setTimeout(()=>toast('Payment cancelled. Your plan has not changed.','x'),300);h='staff'}
  if(h.startsWith('order-')){location.replace('#shop');return}if(h==='order'||h.startsWith('bundle-')){CLOUD.hideLogin();hideSite();startOnline(h.startsWith('bundle-')?h.slice(7):'');return}
@@ -4376,6 +4463,7 @@ var CLOUD = (() => {
       forgot: `<h2>Reset your password</h2><p class="mut" id="mzlMsg">Enter your staff email and we'll send you a link to set a new password.</p>
         <form id="mzlForm" class="form"><label class="fld">Email<input id="mzlEmail" type="email" autocomplete="username" required></label>
         <button class="btn p">Send reset link</button><button type="button" class="btn ghost" id="mzlBack">Back to sign in</button></form>`,
+      mfa: `<h2>Two-step sign-in</h2><div id="mzlMfa"><p class="mut">Loading…</p></div>`,
       setpw: `<h2>${C.authFlow === 'invite' ? 'Welcome to Snavvo' : 'Set a new password'}</h2><p class="mut" id="mzlMsg">${C.authFlow === 'invite' ? 'Choose a password for your staff account.' : 'Choose a new password for your staff account.'}</p>
         <form id="mzlForm" class="form"><label class="fld">New password<input id="mzlPass" type="password" autocomplete="new-password" minlength="8" required></label>
         <label class="fld">Type it again<input id="mzlPass2" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -4386,7 +4474,7 @@ var CLOUD = (() => {
     if (typeof hideSite === 'function') hideSite();
     return d;
   }
-  C.showLogin = mode => { const m = C.on ? (mode || (C.authFlow ? 'setpw' : 'signin')) : 'off'; card(m, m === 'signin' && C.user && !C.me ? `You're signed in as ${C.user.email}, which is a customer account. This page is for Snavvo operators.` : undefined); if (C.on) wire(); const f = $('#mzLogin input'); if (f) setTimeout(() => f.focus(), 50) };
+  C.showLogin = mode => { if (!mode && C.pendingMe && typeof showMfa === 'function') return showMfa(); const m = C.on ? (mode || (C.authFlow ? 'setpw' : 'signin')) : 'off'; card(m, m === 'signin' && C.user && !C.me ? `You're signed in as ${C.user.email}, which is a customer account. This page is for Snavvo operators.` : undefined); if (C.on) wire(); const f = $('#mzLogin input'); if (f) setTimeout(() => f.focus(), 50) };
   C.hideLogin = () => { const d = $('#mzLogin'); if (d) d.classList.remove('on') };
   let wire = () => {};
   // ---------- plans: tier lives on profiles.tier; can('feature') checks PLAN_FEATURES
@@ -4403,6 +4491,21 @@ var CLOUD = (() => {
   if (authHash && /^(signup|email|magiclink)$/.test(authHash.type || '')) C.verified = true;
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   C.on = true; C.sb = sb;
+  // Bot protection (Cloudflare Turnstile). Off until TURNSTILE_SITE_KEY is set in Vercel; then switch on Captcha in
+  // Supabase → Authentication → Attack Protection with the matching secret key. Every sign-in call below carries a token.
+  const TS_KEY = cfg.turnstileSiteKey || '';
+  let tsLoad = null;
+  const captcha = async () => {
+    if (!TS_KEY) return undefined;
+    tsLoad = tsLoad || new Promise((ok, no) => { if (window.turnstile) return ok(); const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = ok; sc.onerror = () => { tsLoad = null; no(new Error('Bot check could not load. Check your connection.')) }; document.head.appendChild(sc) });
+    await tsLoad;
+    let box = document.getElementById('tsBox');
+    if (!box) { box = document.createElement('div'); box.id = 'tsBox'; box.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:300'; document.body.appendChild(box) }
+    return new Promise((ok, no) => {
+      const id = window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', callback: t => { setTimeout(() => { try { window.turnstile.remove(id) } catch (e) {} }, 0); ok(t) }, 'error-callback': () => { try { window.turnstile.remove(id) } catch (e) {} no(new Error('Bot check failed. Please try again.')) } });
+    });
+  };
+  const withCaptcha = async (opts = {}) => { const t = await captcha(); return t ? { ...opts, captchaToken: t } : opts };
 
   // ---------- local identity for guests (lets a phone see only its own orders)
   // Kiosk iPads: each guest gets a fresh token, so one guest never sees another's order.
@@ -4427,7 +4530,7 @@ var CLOUD = (() => {
 
   // ---------- config: public part (outlets, events, prices) and staff-only part
   // Private fields: kept out of the public settings. Each outlet's go to its own outlet_private row (that outlet's staff + HQ only).
-  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff', 'pin'];
+  const EV_PRIV = ['client', 'contact', 'claim'], OUT_PRIV = ['royalty', 'staff', 'pin', 'vendorTerms'];
   const sig = { pub: null, priv: null, hq: null, op: {} };
   function split() {
     const evPrivate = {}, outPrivate = {};
@@ -4625,11 +4728,51 @@ var CLOUD = (() => {
     const { data } = await sb.from('profiles').select('*').eq('id', C.user.id).maybeSingle();
     C.profile = data || { id: C.user.id, email: C.user.email, role: 'customer', tier: 'free' };
   }
+  // Two-step sign-in (PDPA protection): HQ admins and business owners can see or export customer data, so their login
+  // needs an authenticator-app code. Until the session is verified (aal2), C.me stays empty and the portal stays locked;
+  // the database and the server functions check the same thing (supabase/migrations/20261222000000_privacy_security.sql).
+  const NEEDS_MFA = r => !!r && (r.role === 'hq' || r.role === 'owner');
   async function loadMe() {
-    C.me = null; if (!C.user) return;
+    C.me = null; C.pendingMe = null; if (!C.user) return;
     let { data } = await sb.from('staff').select('*').eq('user_id', C.user.id).maybeSingle();
+    if (data && NEEDS_MFA(data)) {
+      const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (!a || a.currentLevel !== 'aal2') { C.pendingMe = data; return }
+    }
     C.me = data || null;
   }
+  async function showMfa() {
+    card('mfa'); const box = $('#mzlMfa'); if (!box) return;
+    let factorId = null, enroll = null;
+    try {
+      const { data: lf, error: le } = await sb.auth.mfa.listFactors(); if (le) throw le;
+      const ok = ((lf && lf.totp) || []).filter(f => f.status === 'verified');
+      if (ok.length) factorId = ok[0].id;
+      else {
+        for (const f of ((lf && lf.all) || []).filter(f => f.status !== 'verified')) { try { await sb.auth.mfa.unenroll({ factorId: f.id }) } catch (e) {} }
+        const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Snavvo ' + new Date().toISOString().slice(0, 16).replace('T', ' ') });
+        if (error) throw error; factorId = data.id; enroll = data.totp;
+      }
+    } catch (e) { box.innerHTML = `<p class="mut">Two-step sign-in could not start: ${esc(e.message || String(e))}. Please try again.</p><button type="button" class="btn ghost" id="mzlOut">Sign out</button>`; $('#mzlOut').onclick = C.signOut; return }
+    box.innerHTML = `${enroll ? `<p class="mut">Your role can see customer data, so your login needs two-step sign-in. Scan this code with an authenticator app (Google Authenticator, Microsoft Authenticator or 1Password), then enter the 6-digit code it shows.</p>
+      <img class="mzl-qr" src="${enroll.qr_code}" alt="QR code for your authenticator app" width="180" height="180">
+      <p class="mut" style="font-size:13px">Can't scan? Enter this key in the app: <code style="word-break:break-all">${esc(enroll.secret)}</code></p>` : `<p class="mut">Enter the 6-digit code from your authenticator app.</p>`}
+      <form id="mzlMfaForm" class="form"><label class="fld">6-digit code<input id="mzlCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+      <p class="mut" id="mzlMsg" role="alert"></p><button class="btn p">Verify</button><button type="button" class="btn ghost" id="mzlOut">Sign out</button></form>`;
+    $('#mzlOut').onclick = C.signOut; const inp = $('#mzlCode'); setTimeout(() => inp.focus(), 50);
+    $('#mzlMfaForm').onsubmit = async e => {
+      e.preventDefault(); const b = e.target.querySelector('.btn.p'), m = $('#mzlMsg'), code = inp.value.replace(/\D/g, '');
+      if (code.length !== 6) { m.textContent = 'Enter the 6 digits from your app.'; return }
+      b.disabled = true; b.textContent = 'Checking…';
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code });
+      if (error) { b.disabled = false; b.textContent = 'Verify'; m.textContent = /invalid|expired/i.test(error.message) ? "That code didn't work. Check the time on your phone and try the newest code." : error.message; inp.select(); return }
+      openDashboard().catch(err => { b.disabled = false; b.textContent = 'Verify'; m.textContent = 'Could not load your data: ' + err.message });
+    };
+  }
+  // Data access log: best effort, never blocks the export itself.
+  C.log = (action, outlet, count, detail) => { if (!C.me) return; sb.rpc('log_action', { p_action: action, p_outlet: outlet || null, p_count: count == null ? null : count, p_detail: detail || {} }).then(() => {}, () => {}) };
+  C.auditLog = async () => { const { data, error } = await sb.from('audit_log').select('at,email,action,outlet,count,detail').order('at', { ascending: false }).limit(200); if (error) throw error; return data || [] };
+  C.mfaFactors = async () => { const { data } = await sb.auth.mfa.listFactors(); return ((data && data.totp) || []).filter(f => f.status === 'verified') };
   async function loadStaff() {
     const [pv, od, sh, eq, , hp] = await Promise.all([
       sb.from('outlet_private').select('outlet_id,data'),
@@ -4711,10 +4854,12 @@ var CLOUD = (() => {
   // ---------- sign in, password reset, invite acceptance
   const openDashboard = async () => {
     C.user = (await sb.auth.getUser()).data.user; await loadMe();
+    if (C.pendingMe) return showMfa();
     if (!C.me) { await loadProfile(); authEvent(); card('signin', 'This is the Snavvo operator portal. Your account is a customer account. You can find your orders under My account on the website.'); wire(); return }
     await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push();
     subscribe(); updFoot(); C.hideLogin(); C.lockUI();
     if (!/^#?(staff)?$/.test(location.hash)) location.hash = 'staff'; else route();
+    if (typeof vendorTermsGate === 'function') setTimeout(vendorTermsGate, 300);
   };
   wire = () => {
     const f = $('#mzlForm'); if (!f) return;
@@ -4740,12 +4885,12 @@ var CLOUD = (() => {
       const email = $('#mzlEmail').value.trim();
       if (!$('#mzlPass')) {                               // forgot password
         busy(true, 'Sending…');
-        await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/admin' });
+        await sb.auth.resetPasswordForEmail(email, await withCaptcha({ redirectTo: location.origin + '/admin' }));
         busy(false, 'Send reset link');
         return msg('If that email belongs to a staff account, a reset link is on its way. Check your inbox.');
       }
       busy(true, 'Signing in…');                            // sign in
-      const { error } = await sb.auth.signInWithPassword({ email, password: $('#mzlPass').value });
+      const { error } = await sb.auth.signInWithPassword({ email, password: $('#mzlPass').value, options: await withCaptcha() });
       if (error) { busy(false, 'Sign in'); return msg(/invalid/i.test(error.message) ? 'Wrong email or password.' : error.message) }
       openDashboard().catch(err => { busy(false, 'Sign in'); msg('Could not load your data: ' + err.message) });
     };
@@ -4764,14 +4909,33 @@ var CLOUD = (() => {
     return m || 'Something went wrong. Please try again.';
   };
   C.customer = {
+    // PDPA access: everything linked to this login, as a JSON file the customer downloads.
+    async exportData() {
+      const uid = C.user.id;
+      const [pr, od, rc] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
+        sb.from('orders').select('id,ref,status,created_at,data').eq('user_id', uid).order('created_at'),
+        sb.from('reward_credits').select('*').eq('user_id', uid)]);
+      const strip = d => { const x = { ...(d || {}) }; delete x.stripe; delete x.plan_fee; delete x.plan_fee_paid; x.items = (x.items || []).map(({ img, imgPath, ...r }) => r); return x };
+      return { exported_at: new Date().toISOString(), from: 'Snavvo (Custominations Pte Ltd), snavvo.com',
+        account: { id: uid, email: C.user.email || null, created_at: C.user.created_at, last_sign_in_at: C.user.last_sign_in_at },
+        profile: pr.data || null, orders: (od.data || []).map(o => ({ ref: o.ref, status: o.status, placed_at: o.created_at, ...strip(o.data) })), reward_credits: rc.data || [] };
+    },
+    async deleteAccount(typed) {
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session && session.access_token) }, body: JSON.stringify({ action: 'delete', confirm: typed }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Could not delete your account. Please try again.');
+      return true;
+    },
     async signUp(name, email, password) {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: location.origin + '/' } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: await withCaptcha({ data: { full_name: name }, emailRedirectTo: location.origin + '/' }) });
       if (error) throw new Error(authMsg(error));
       if (data.session) { C.user = data.user; await loadMe(); await loadProfile(); authEvent(); return 'signed-in' }
       return 'check-email';
     },
     async signIn(email, password) {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password, options: await withCaptcha() });
       if (error) throw new Error(authMsg(error));
       C.user = data.user; await loadMe(); await loadProfile();
       if (C.me) { await loadStaff(); subscribe(); updFoot(); C.lockUI() }
@@ -4779,13 +4943,13 @@ var CLOUD = (() => {
     },
     // Guest checkout: a Supabase anonymous session, so Shop shoppers can pay without making an account first.
     // Returns false when anonymous sign-ins are switched off in Supabase (the shopper is asked to sign in instead).
-    async guest() { if (C.user) return true; try { const { data, error } = await sb.auth.signInAnonymously(); if (error || !data || !data.user) return false; C.user = data.user; await loadProfile(); authEvent(); return true } catch (e) { return false } },
+    async guest() { if (C.user) return true; try { const { data, error } = await sb.auth.signInAnonymously({ options: await withCaptcha() }); if (error || !data || !data.user) return false; C.user = data.user; await loadProfile(); authEvent(); return true } catch (e) { return false } },
     isGuest() { return !!(C.user && (C.user.is_anonymous || !C.user.email)) },
     // Turn a guest into a full account: Supabase emails a confirmation link; afterwards they sign in by email link or set a password.
     async linkEmail(email) { const { data, error } = await sb.auth.updateUser({ email }, { emailRedirectTo: location.origin + '/#account' }); if (error) throw new Error(authMsg(error)); return data },
-    async magicLink(email) { const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/#account' } }); if (error) throw new Error(authMsg(error)) },
-    async resend(email) { const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + '/' } }); if (error) throw new Error(authMsg(error)) },
-    async reset(email) { await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' }) },
+    async magicLink(email) { const { error } = await sb.auth.signInWithOtp({ email, options: await withCaptcha({ shouldCreateUser: false, emailRedirectTo: location.origin + '/#account' }) }); if (error) throw new Error(authMsg(error)) },
+    async resend(email) { const { error } = await sb.auth.resend({ type: 'signup', email, options: await withCaptcha({ emailRedirectTo: location.origin + '/' }) }); if (error) throw new Error(authMsg(error)) },
+    async reset(email) { await sb.auth.resetPasswordForEmail(email, await withCaptcha({ redirectTo: location.origin + '/' })) },
     async save(fields) {
       const { error } = await sb.from('profiles').update({ full_name: fields.full_name, phone: fields.phone }).eq('id', C.user.id);
       if (error) throw new Error(authMsg(error)); await loadProfile(); authEvent();
@@ -4955,7 +5119,7 @@ var CLOUD = (() => {
       await loadPlans();
       if (cfgRow && cfgRow.data) { applyPub(cfgRow.data); sig.pub = JSON.stringify(cfgRow.data) }
       else { const mine = new Set(MINE.get()), keep = S.orders.filter(o => mine.has(o.id)); C.cleanStart(); S.orders = keep }
-      if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push() }
+      if (C.me) { await loadStaff(); if (sig.pub === null && C.me.role === 'hq') C.push(); if (typeof vendorTermsGate === 'function') setTimeout(vendorTermsGate, 600) }
     } catch (e) { console.error('cloud boot', e); toast('Could not reach the server. Check your connection.', 'x') }
     subscribe(); updFoot(); C.lockUI();
     if (C.authError) { location.hash = 'staff'; setTimeout(() => { card('signin', C.authError); wire() }, 0) }

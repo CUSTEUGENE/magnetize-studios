@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
   let body; try { body = await L.readJson(req) } catch { return L.send(res, 400, { error: 'Bad request.' }) }
   if (body.kind === 'quote') {
     try { return await quoteCheckout(e, req, res, String(body.token || '')) }
-    catch (err) { return L.send(res, 502, { error: 'Payment could not start: ' + (err.message || 'try again') }) }
+    catch (err) { console.error('checkout quote', err && err.message); return L.send(res, 502, { error: 'Payment could not start. Please try again.' }) }
   }
   const user = await L.whoIs(e, req);
   if (!user) return L.send(res, 401, { error: 'Please sign in again.' });
@@ -85,6 +85,7 @@ module.exports = async (req, res) => {
       if (!plan || !outlet) return L.send(res, 400, { error: 'Pick a plan.' });
       const me = (await L.sbGet(e, `staff?user_id=eq.${encodeURIComponent(user.id)}&select=role,outlet_id`))[0];
       if (!me || !(me.role === 'hq' || (me.role === 'owner' && me.outlet_id === outlet))) return L.send(res, 403, { error: 'Only the business owner can buy a plan.' });
+      if (L.aal(req) !== 'aal2') return L.send(res, 403, { error: 'Two-step sign-in needed. Sign out and in again.' });
       const cfg = await L.config(e), rules = { monthlyOn: true, passesOn: true, yearlyOn: true, monthly: 99, yearly: 990, pass24: 29, pass48: 49, ...(cfg.planRules || {}) };
       if (!(cfg.outlets || []).some(x => x.id === outlet)) return L.send(res, 404, { error: 'Business not found.' });
       const subPlan = !!PLANS[plan].every;
@@ -112,6 +113,7 @@ module.exports = async (req, res) => {
       if (!/^[\w-]+$/.test(outlet)) return L.send(res, 400, { error: 'Pick a business.' });
       const me = (await L.sbGet(e, `staff?user_id=eq.${encodeURIComponent(user.id)}&select=role,outlet_id`))[0];
       if (!me || !(me.role === 'hq' || (me.role === 'owner' && me.outlet_id === outlet))) return L.send(res, 403, { error: 'Only the business owner can pay fees.' });
+      if (L.aal(req) !== 'aal2') return L.send(res, 403, { error: 'Two-step sign-in needed. Sign out and in again.' });
       const upto = new Date().toISOString();
       const rows = await L.sbGet(e, `orders?outlet=eq.${encodeURIComponent(outlet)}&created_at=lte.${encodeURIComponent(upto)}&data->>plan_fee_paid=eq.false&select=id,fee:data->plan_fee,items:data->items`);
       const amount = rows.reduce((a, r) => a + L.cents(r.fee), 0), pcs = rows.reduce((a, r) => a + (r.items || []).reduce((b, i) => b + (+i.qty || 0), 0), 0);
@@ -130,6 +132,7 @@ module.exports = async (req, res) => {
     }
     return L.send(res, 400, { error: 'Unknown checkout.' });
   } catch (err) {
-    return L.send(res, 502, { error: 'Payment could not start: ' + (err.message || 'try again') });
+    console.error('checkout', err && err.message);
+    return L.send(res, 502, { error: 'Payment could not start. Please try again.' });
   }
 };

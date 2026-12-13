@@ -90,7 +90,18 @@ module.exports = async (req, res) => {
         if (up.ok) dispatched.push(o.id);
       }
     }
-    return send(200, { checked: rows.length, purged: ids.length, ids, dispatchPhotosRemoved: dispatched.length });
+    // Photos uploaded for an order that was never placed (checkout abandoned, or junk uploads): removed after a day.
+    let orphans = 0;
+    const orr = await fetch(`${url}/rest/v1/rpc/orphan_order_photos`, { method: 'POST', headers: H, body: JSON.stringify({ p_limit: 500 }) });
+    if (orr.ok) {
+      const names = ((await orr.json()) || []).map(x => typeof x === 'string' ? x : x && x.orphan_order_photos).filter(n => typeof n === 'string' && n.startsWith('orders/'));
+      for (let i = 0; i < names.length; i += 100) {
+        const part = names.slice(i, i + 100);
+        const del = await fetch(`${url}/storage/v1/object/photos`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: part }) });
+        if (del.ok) orphans += part.length;
+      }
+    }
+    return send(200, { checked: rows.length, purged: ids.length, ids, dispatchPhotosRemoved: dispatched.length, orphanPhotosRemoved: orphans });
   } catch (e) {
     return send(500, { error: 'Clean-up failed. It will try again tonight.' });
   }

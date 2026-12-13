@@ -699,8 +699,8 @@ const ART_IMG={};
 function syncMachines(){S.machines=S.machines||{};S.machines.std=S.machines.std||{};S.machines.custom=S.machines.custom||[];
  Object.keys(SPECS).filter(k=>k.startsWith('c_')).forEach(k=>delete SPECS[k]);for(let i=PRODUCTS.length-1;i>=0;i--)if(PRODUCTS[i].custom)PRODUCTS.splice(i,1);
  S.machines.custom.forEach(c=>{const k='c_'+c.id,img=Math.max(10,+c.img||58),face=Math.min(img,+c.face||img),cut=Math.min(img,+c.cut||face);
-  SPECS[k]={name:c.name,shape:c.shape==='rsq'?'rsq':'circle',print:img,cut,face,safe:Math.min(face,+c.safe||Math.round(face*.9*10)/10),radius:+c.radius||4,wraps:face<img,per:gridFor({img,gap:+c.gap>=0?+c.gap:2.5,margin:8,page:'a4'}).slots.length,custom:true,artKey:c.art?k:null};
-  if(c.art&&(!ART_IMG[k]||ART_IMG[k].src!==c.art)){const im=new Image();im.onload=()=>{try{if(typeof edc!=='undefined'&&edc&&g&&g.img)draw()}catch(e){}};im.src=c.art;ART_IMG[k]=im}
+  SPECS[k]={name:c.name,shape:c.shape==='rsq'?'rsq':'circle',print:img,cut,face,safe:Math.min(face,+c.safe||Math.round(face*.9*10)/10),radius:+c.radius||4,wraps:face<img,per:gridFor({img,gap:+c.gap>=0?+c.gap:2.5,margin:8,page:'a4'}).slots.length,custom:true,artKey:safeArt(c.art)?k:null};
+  const art=safeArt(c.art);if(art&&(!ART_IMG[k]||ART_IMG[k].src!==art)){const im=new Image();im.onload=()=>{try{if(typeof edc!=='undefined'&&edc&&g&&g.img)draw()}catch(e){}};im.src=art;ART_IMG[k]=im}
   PRODUCTS.push({id:k,name:c.name,spec:k,price:Math.max(0,+c.price||0),sub:`${face} mm · custom`,custom:true,outlet:c.outlet})})}
 function drawArt(ctx,sp,cx,cy,s){const im=sp&&sp.artKey&&ART_IMG[sp.artKey];if(!im||!im.complete||!im.naturalWidth)return;const w=sp.print*s;ctx.save();ctx.beginPath();shapePath(ctx,sp,sp.print,cx,cy,s);ctx.clip();ctx.drawImage(im,cx-w/2,cy-w/2,w,w);ctx.restore()}
 // 7-day photo clean-up: counted from the end of the event (Singapore time), or from the order for walk-ins.
@@ -712,7 +712,7 @@ function purgeExpiredEvents(){if(CLOUD&&CLOUD.on)return 0;const now=Date.now();l
 let S={outlets:[{id:'hq',code:'HQ',name:'Custominations HQ',domain:'live.custominations.sg',royalty:0,staff:2,prices:{}},{id:'east',code:'EST',name:'Sample franchisee',domain:'east.yourbrand.sg',royalty:6,staff:1,prices:{key:9}}],
  events:[{id:'e2',outlet:'hq',code:'E02',type:'station',name:'Sample: ABC Bank Dinner & Dance',date:new Date().toLocaleDateString('en-CA'),start:'18:00',end:'20:00',venue:'Sample venue, Ballroom 2',details:'Sample event. Set up by 5 pm. Banner with client logo.',client:'ABC Bank HR (sample)',contact:'Sample contact',hours:2,comp:150,perGuest:0,capture:'both',mode:'comp',dmin:0,doff:0,guestDecor:true,banner:false,design:null},
  {id:'e1',outlet:'hq',code:'E01',type:'bazaar',venue:'Sample: Community Club atrium',start:'10:00',end:'16:00',details:'',name:'Sample: Community Family Day',date:new Date().toLocaleDateString('en-CA'),mode:'both',claim:'FAMILY26',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null}],
- orders:[],sheets:[],enquiries:[],bundles:defBundles(),shopRules:{cap:true,deliveryFee:8,freeOver:40,mailOn:true,mailFee:3,addonPiece:2.5,nfcFee:10,guests:true,gstRate:9,gstNo:'',seller:'Custominations Pte. Ltd.',whatsapp:'+65 8881 6821'},planRules:{monthlyOn:true,passesOn:true,yearlyOn:true,monthly:99,yearly:990,pass24:29,pass48:49,freeEvents:1,freeFee:0.4},plans:{hq:'pro',east:'free'},machines:{std:{},custom:[]},pin:'1234',retention:30,cur:'hq',ev:{hq:'auto'},v9:1};
+ orders:[],sheets:[],enquiries:[],bundles:defBundles(),shopRules:{cap:true,deliveryFee:8,freeOver:40,mailOn:true,mailFee:3,addonPiece:2.5,nfcFee:10,guests:true,gstRate:9,gstNo:'',seller:'Custominations Pte. Ltd.',whatsapp:'+65 8881 6821'},planRules:{monthlyOn:true,passesOn:true,yearlyOn:true,monthly:99,yearly:990,pass24:29,pass48:49,freeEvents:1,freeFee:0.4},plans:{hq:'pro',east:'free'},machines:{std:{},custom:[]},pin:'',retention:30,cur:'hq',ev:{hq:'auto'},v9:1};
 ensureWalkins();syncMachines();
 const DB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('clk',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
  async get(){const d=await this.open();return new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})},
@@ -723,7 +723,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'S$'+(+n).toFixed(2);const pad=(n,l=3)=>String(n).padStart(l,'0');
 const outlet=()=>S.outlets.find(o=>o.id===S.cur)||S.outlets[0];
 // The kiosk PIN belongs to the outlet (each vendor sets its own); S.pin is the fallback for a device that is not signed in.
-const curPin=()=>{const o=outlet();return (o&&o.pin)||S.pin||'1234'};
+// The outlet's own PIN. The old built-in '1234' (still saved on some devices) never counts.
+const curPin=()=>{const o=outlet();const p=String((o&&o.pin)||S.pin||'');return p==='1234'&&!(o&&o.pin==='1234')?'':p};
+// Template artwork must be an uploaded image (data: URL of a PNG, JPEG or WebP). Anything else is ignored, never put in the page.
+const safeArt=a=>typeof a==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a)?a:'';
 const evOf=id=>S.events.find(e=>e.id===id);
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
 function ensureWalkins(){S.outlets.forEach(o=>{if(!S.events.find(e=>e.outlet===o.id&&e.walkin))S.events.unshift({id:'w-'+o.id,outlet:o.id,code:'W',type:'bazaar',walkin:true,name:'Walk-in shop',date:'',start:'',end:'',venue:'',details:'Used automatically whenever no event is running.',mode:'booth',claim:'',quota:2,dmin:3,doff:10,guestDecor:true,banner:false,design:null,products:null})});
@@ -773,7 +776,9 @@ function renderCtx(){$('#outlet').innerHTML=S.outlets.map(o=>`<option value="${e
 $('#outlet').onchange=e=>{S.cur=e.target.value;if(!S.ev[S.cur])S.ev[S.cur]='auto';save();resetGuest();renderAll()};
 $('#event').onchange=e=>{S.ev[S.cur]=e.target.value;save();resetGuest();renderAll()};
 let view='guest';
-function go(v){if(v!=='guest'&&!CLOUD.staffOK()){CLOUD.showLogin();return}view=v;$$('.nav [data-v]').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+// Kiosk mode started from Settings stays on after a page refresh, until the staff PIN is entered.
+const KIOSK={get(){try{return sessionStorage.getItem('snv_kiosk')==='1'}catch(e){return false}},on(x){try{x?sessionStorage.setItem('snv_kiosk','1'):sessionStorage.removeItem('snv_kiosk')}catch(e){}}};
+function go(v){if(v!=='guest'&&KIOSK.get()&&!document.body.classList.contains('kioskpub')){document.body.classList.add('kiosk','guestmode');if(typeof g!=='undefined'&&g)g.staff=false;v='guest'}if(v!=='guest'&&!CLOUD.staffOK()){CLOUD.showLogin();return}view=v;$$('.nav [data-v]').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  ['guest','dash','booth','orders','events','users','hq'].forEach(k=>{const el=$('#v-'+k);el.hidden=k!==v;if(k===v){el.style.animation='none';el.offsetHeight;el.style.animation=''}});renderAll();window.scrollTo({top:0})}
 $$('.nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
@@ -1719,7 +1724,7 @@ setInterval(()=>{if(view==='hq'&&$('#planBody'))renderPlans();checkPlanExpiry()}
 function renderMachines(){const t=$('#mtt');if(!t)return;syncMachines();const pro=bizPlan(S.cur)==='pro',mine=S.machines.custom.filter(c=>c.outlet===S.cur);
  const keys=[...Object.keys(SPECS).filter(k=>!SPECS[k].custom),...mine.map(c=>'c_'+c.id)];
  t.innerHTML=keys.map(k=>{const sp=SPECS[k],mt=machineFor(k),c=sp.custom?mine.find(x=>'c_'+x.id===k):null,per=gridFor(mt).slots.length;
-  return `<tr data-mk="${k}"><td data-l="Template"><div class="row" style="flex-wrap:nowrap;gap:10px">${c&&c.art?`<img src="${c.art}" alt="" class="mtart">`:`<span style="flex:none">${shapeArt(sp,36)}</span>`}<span><b>${esc(sp.name)}</b>${sp.custom?' <span class="tierb pro">Custom</span>':''}<div class="mut" style="font-size:12px">${sp.shape==='circle'?'Circle':'Rounded square'} · front ${sp.face} mm${sp.wraps?' · wraps':''}</div></span></div></td>
+  return `<tr data-mk="${esc(k)}"><td data-l="Template"><div class="row" style="flex-wrap:nowrap;gap:10px">${c&&safeArt(c.art)?`<img src="${esc(safeArt(c.art))}" alt="" class="mtart">`:`<span style="flex:none">${shapeArt(sp,36)}</span>`}<span><b>${esc(sp.name)}</b>${sp.custom?' <span class="tierb pro">Custom</span>':''}<div class="mut" style="font-size:12px">${sp.shape==='circle'?'Circle':'Rounded square'} · front ${sp.face} mm${sp.wraps?' · wraps':''}</div></span></div></td>
   <td data-l="Image size" class="n"><input type="number" data-mf="img" min="10" max="150" step="0.1" value="${mt.img}" aria-label="Image size in mm" style="width:84px;min-width:84px"></td>
   <td data-l="Gap" class="n"><input type="number" data-mf="gap" min="0" max="10" step="0.5" value="${mt.gap}" aria-label="Gap in mm" style="width:74px;min-width:74px"></td>
   <td data-l="Paper"><select data-mf="page" aria-label="Paper size">${Object.entries(PAGES).map(([pk,v])=>`<option value="${pk}"${pk===mt.page?' selected':''}>${v[2]}</option>`).join('')}</select></td>
@@ -1966,14 +1971,22 @@ $('#addo').onsubmit=e=>{e.preventDefault();const n=$('#on').value.trim();if(!n)r
 $('#ret').onchange=e=>{S.retention=Math.max(1,+e.target.value||30);save();renderHQ()};
 $('#purge').onclick=()=>{const old=oldOrders();if(!old.length){toast('Nothing to delete.','check');return}old.forEach(o=>{o.items.forEach(i=>i.img=null);o.phone='';o.purged=true});save();renderAll();toast(`Deleted photos and mobiles from ${old.length} order${old.length>1?'s':''}.`,'trash')};
 $('#pin').onchange=e=>{if(/^\d{4,6}$/.test(e.target.value)){const o=outlet();if(o)o.pin=e.target.value;S.pin=e.target.value;save();toast('PIN updated for this outlet.','lock')}else toast('PIN must be 4 to 6 digits.','x')};
-$('#kiosk').onclick=()=>{document.body.classList.add('kiosk','guestmode');g.staff=false;resetGuest();go('guest')};
+$('#kiosk').onclick=()=>{if(!/^\d{4,6}$/.test(curPin())){toast('Set a staff PIN (4 to 6 digits) first, so guests cannot leave kiosk mode.','lock');const p=$('#pin');if(p){p.scrollIntoView({block:'center'});p.focus()}return}KIOSK.on(true);document.body.classList.add('kiosk','guestmode');g.staff=false;resetGuest();go('guest')};
 function guestMode(preview){document.body.classList.add('guestmode');document.body.classList.toggle('preview',!!preview);resetGuest();go('guest')}
 $('#prevBtn').onclick=()=>{g.staff=false;guestMode(true)};$('#exitPrev').onclick=()=>{document.body.classList.remove('guestmode','preview');g.staff=false;resetGuest();renderAll()};
 function staffCapture(){g.staff=true;guestMode(true);step('item')}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 $('#lock').onclick=()=>{$('#pinIn').value='';$('#pinMsg').textContent='';$('#pinpad').classList.add('on');$('#pinIn').focus()};
 $('#pinCancel').onclick=()=>$('#pinpad').classList.remove('on');
-$('#pinOk').onclick=()=>{if($('#pinIn').value===curPin()){document.body.classList.remove('kiosk','guestmode');$('#pinpad').classList.remove('on')}else $('#pinMsg').textContent='Wrong PIN.'};
+const PINL={get(){try{return JSON.parse(localStorage.getItem('snv_pinlock')||'{}')}catch(e){return {}}},set(v){try{localStorage.setItem('snv_pinlock',JSON.stringify(v))}catch(e){}}};
+$('#pinOk').onclick=()=>{const L=PINL.get(),now=Date.now(),msg=$('#pinMsg'),pin=curPin();
+ if((L.until||0)>now){msg.textContent=`Too many wrong tries. Try again in ${Math.ceil((L.until-now)/60000)} min.`;return}
+ const leave=()=>{PINL.set({});KIOSK.on(false);document.body.classList.remove('kiosk','guestmode');$('#pinpad').classList.remove('on')};
+ // No PIN can be known on a device that isn't signed in as staff; leaving kiosk there only shows the public site.
+ if(!pin){if(!(CLOUD&&CLOUD.me))return leave();msg.textContent='No staff PIN is set for this outlet. Set one in Settings.';return}
+ if($('#pinIn').value===pin)return leave();
+ const n=(L.fails||0)+1,lock=n>=5?60000*2**Math.min(n-5,5):0;PINL.set({fails:n,until:lock?now+lock:0});$('#pinIn').value='';
+ msg.textContent=lock?`Too many wrong tries. Try again in ${Math.round(lock/60000)} min.`:`Wrong PIN. ${5-n} tr${5-n===1?'y':'ies'} left before a pause.`};
 $('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
 
 // Stacked (mobile) tables show each cell's column name. Fill it in from the header wherever a cell has none.

@@ -571,6 +571,18 @@ var CLOUD = (() => {
     return j.purged || 0;
   };
 
+  // HQ: delete the photos (and mobile number) of chosen orders now. Returns how many orders were cleared.
+  C.deletePhotos = async ids => {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch('/api/cleanup', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session && session.access_token) }, body: JSON.stringify({ ids }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The delete service is not set up yet.');
+    const done = new Set(j.ids || []), now = Date.now();
+    S.orders.forEach(o => { if (done.has(o.id)) { o.purged = true; o.purgedAt = o.purgedAt || now; o.phone = ''; o.items.forEach(i => { i.img = null; i.imgPath = null }) } });
+    done.forEach(id => { const o = S.orders.find(x => x.id === id); if (o) snap.set(id, rsig(o)) }); // the server already saved these
+    return { purged: done.size, failed: j.failed || 0 };
+  };
+
   // ---------- start up (called once local data has loaded)
   C.boot = async () => {
     try {

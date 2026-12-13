@@ -4,6 +4,7 @@
 //
 // Runs every night from Vercel Cron (Authorization: Bearer CRON_SECRET), or on demand
 // by a signed-in HQ admin from Settings ("Run clean-up now").
+// POST {"ids": [...]} from an HQ admin deletes those orders' photos straight away ("Delete photos now").
 // Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Vercel (server only).
 const KEEP_DAYS = 7;
 const DISPATCH_DAYS = 90;
@@ -50,6 +51,40 @@ module.exports = async (req, res) => {
   }
   if (!allowed) return send(401, { error: 'Only HQ admins can run the clean-up.' });
 
+  // Deletes one order's photos (listed items plus anything else in its folder) and clears the mobile number.
+  async function purgeOrder(o, now) {
+    const d = o.data || {};
+    const folder = `orders/${o.outlet}/${o.id}`;
+    const paths = new Set((d.items || []).map(i => i && i.imgPath).filter(Boolean));
+    const ls = await fetch(`${url}/storage/v1/object/list/photos`, { method: 'POST', headers: H, body: JSON.stringify({ prefix: folder, limit: 100, offset: 0 }) });
+    if (ls.ok) (await ls.json()).forEach(f => { if (f && f.name) paths.add(`${folder}/${f.name}`) });
+    if (paths.size) {
+      const del = await fetch(`${url}/storage/v1/object/photos`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: [...paths] }) });
+      if (!del.ok) return false;
+    }
+    const data = { ...d, phone: '', purged: true, purgedAt: now, items: (d.items || []).map(({ imgPath, img, ...rest }) => rest) };
+    const up = await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(o.id)}`, { method: 'PATCH', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data }) });
+    return up.ok;
+  }
+
+  // Manual delete: an HQ admin picks orders in the dashboard and deletes their photos now, without waiting 7 days.
+  if (req.method === 'POST' && !(cron && token === cron)) {
+    let body = req.body;
+    if (typeof body === 'string') { try { body = JSON.parse(body) } catch { body = null } }
+    const want = body && Array.isArray(body.ids) ? [...new Set(body.ids.filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x)))] : null;
+    if (want) {
+      if (!want.length) return send(400, { error: 'Pick at least one order.' });
+      if (want.length > 200) return send(400, { error: 'Delete at most 200 orders at a time.' });
+      try {
+        const r = await fetch(`${url}/rest/v1/orders?select=id,outlet,data&id=in.(${want.map(encodeURIComponent).join(',')})`, { headers: H });
+        if (!r.ok) return send(500, { error: 'Could not read orders.' });
+        const now = Date.now(), ids = [];
+        for (const o of await r.json()) { if (o.data && o.data.purged) { ids.push(o.id); continue } if (await purgeOrder(o, now)) ids.push(o.id) }
+        return send(200, { purged: ids.length, ids, failed: want.length - ids.length });
+      } catch (e) { return send(500, { error: 'Delete failed. Try again.' }) }
+    }
+  }
+
   try {
     const cfg = await (await fetch(`${url}/rest/v1/app_config?id=eq.main&select=data`, { headers: H })).json();
     const events = (cfg && cfg[0] && cfg[0].data && cfg[0].data.events) || [];
@@ -60,20 +95,7 @@ module.exports = async (req, res) => {
     const due = rows.filter(o => { const x = expiry(o, events); return x !== null && x <= now }).slice(0, 300);
 
     const ids = [];
-    for (const o of due) {
-      const d = o.data || {};
-      const folder = `orders/${o.outlet}/${o.id}`;
-      const paths = new Set((d.items || []).map(i => i && i.imgPath).filter(Boolean));
-      const ls = await fetch(`${url}/storage/v1/object/list/photos`, { method: 'POST', headers: H, body: JSON.stringify({ prefix: folder, limit: 100, offset: 0 }) });
-      if (ls.ok) (await ls.json()).forEach(f => { if (f && f.name) paths.add(`${folder}/${f.name}`) });
-      if (paths.size) {
-        const del = await fetch(`${url}/storage/v1/object/photos`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: [...paths] }) });
-        if (!del.ok) continue; // try again next night
-      }
-      const data = { ...d, phone: '', purged: true, purgedAt: now, items: (d.items || []).map(({ imgPath, img, ...rest }) => rest) };
-      const up = await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(o.id)}`, { method: 'PATCH', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data }) });
-      if (up.ok) ids.push(o.id);
-    }
+    for (const o of due) { if (await purgeOrder(o, now)) ids.push(o.id) } // a failed one is tried again next night
     // Dispatch photos of shipped Shop orders: removed 90 days after shipping. The tracking details stay.
     const dispatched = [];
     const dr = await fetch(`${url}/rest/v1/orders?select=id,outlet,data&data->ship->>photo=not.is.null&data->ship->>photoPurged=is.null&order=created_at.asc&limit=500`, { headers: H });

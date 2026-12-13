@@ -6,6 +6,7 @@ module.exports = (req, res) => {
   const ts = /^[0-9A-Za-z_-]{10,100}$/.test(process.env.TURNSTILE_SITE_KEY || '') ? process.env.TURNSTILE_SITE_KEY : '';
   const cfg = url && key ? { supabaseUrl: url, supabaseAnonKey: key, ...(ts ? { turnstileSiteKey: ts } : {}) } : {};
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+  // Changes only when settings change, which needs a redeploy (and a redeploy clears this cache).
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800');
   res.end(`window.MZ_CONFIG=${JSON.stringify(cfg)};`);
 };

@@ -77,7 +77,19 @@ wr(join(out, logoUrl), logoBuf); wr(join(out, markUrl), markBuf);
 // Emoji artwork: its own cached file, loaded on demand.
 const emoji = r('src/emoji.js'), emojiUrl = `emoji.${hash(emoji)}.js`;
 wr(join(out, emojiUrl), emoji);
-s = s.replace('%%FONTS%%', r('src/fonts.url').trim());
+// Brand fonts (Figtree, Bricolage Grotesque; SIL Open Font License) served from our own domain:
+// no request to Google before the first paint, cached for a year, the two most-used files preloaded.
+const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const FONT_FILES = [['Figtree', 400, 'figtree-latin-400-normal', true], ['Figtree', 600, 'figtree-latin-600-normal'], ['Figtree', 800, 'figtree-latin-800-normal'], ['Bricolage Grotesque', '500 800', 'bricolage-grotesque-latin-opsz-normal', true]];
+let fontCss = '', fontPre = '';
+for (const [fam, w, f, pre] of FONT_FILES) {
+  const buf = rd(join(root, `assets/fonts/${f}.woff2`)), url = `${BASE}assets/${f}.${hash(buf)}.woff2`;
+  wr(join(out, `assets/${f}.${hash(buf)}.woff2`), buf);
+  fontCss += `@font-face{font-family:"${fam}";font-style:normal;font-weight:${w};font-display:swap;src:url(${url}) format("woff2");unicode-range:${LATIN}}`;
+  if (pre) fontPre += `<link rel="preload" href="${url}" as="font" type="font/woff2" crossorigin>`;
+}
+const FONTHEAD = `${fontPre}<style>${fontCss}</style>`;
+s = s.replace('%%FONTHEAD%%', () => FONTHEAD);
 // Public pages: title, description and address per page (src/pages.json), shared with the app.
 const PAGES = JSON.parse(r('src/pages.json')), ORIGIN = 'https://www.snavvo.com';
 s = s.replace('%%PAGES%%', () => JSON.stringify(PAGES));
@@ -126,7 +138,7 @@ const onlyPage = (html, own) => html.replace(/<main class="spage" id="sp-(\w+)"(
   id === own ? blk.replace(/^<main class="spage" id="sp-(\w+)" hidden>/, '<main class="spage" id="sp-$1">') : `<template data-sp="${id}">${blk.replace(/^(<main class="spage" id="sp-\w+")>/, '$1 hidden>')}</template>`);
 for (const [k, m] of Object.entries(PAGES)) wr(join(out, k === 'home' ? 'index.html' : m.path.slice(1) + '.html'), onlyPage(s, SECTION[k] || 'home').replace('<!--PAGEHEAD-->', () => head(m)));
 // Branded 404, robots.txt and sitemap.
-wr(join(out, '404.html'), r('src/404.html').replace('%%FONTS%%', r('src/fonts.url').trim()).replace('%%LOGO%%', BASE + logoUrl));
+wr(join(out, '404.html'), r('src/404.html').replace('%%FONTHEAD%%', () => FONTHEAD).replace('%%LOGO%%', BASE + logoUrl));
 wr(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 const today = new Date().toISOString().slice(0, 10);
 wr(join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

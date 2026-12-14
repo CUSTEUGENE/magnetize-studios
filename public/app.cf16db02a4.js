@@ -3306,7 +3306,7 @@ function kioskSheet(e){if(!e)return;const old=$('#planModal');if(old)old.remove(
  document.body.appendChild(d);$('#kClose').onclick=()=>d.remove();d.onclick=x=>{if(x.target===d)d.remove()};
  $('#kCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kioskUrl(e));toast('Kiosk link copied.','copy')}catch(x){toast('Copy failed. Select the link and copy it.','x')}};
  $('#kOpen').onclick=()=>{d.remove();location.hash='kiosk-'+e.id};$('#kTv').onclick=()=>window.open(tvUrl(e),'_blank','noopener')}
-function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');
+function renderGuest(){const o=outlet(),ev=curEv(),ph=$('#phone');if(CLOUD&&CLOUD.on&&CLOUD.boothCheckStart&&ev&&!isOnline(ev)&&!CLOUD.me)CLOUD.boothCheckStart();
  {const st=ev&&guestGate()&&!isOnline(ev)?evOpenState(ev):{open:true};renderGuest.closed=!st.open;
   if(!st.open&&ph&&!(g.step==='done'&&g.done)&&!['photo','review','mine'].includes(g.step)){ph.innerHTML=closedScreen(ev,st);return}
   if(ev&&!isOnline(ev)&&guestGate()&&!isPubKiosk()&&['welcome','item'].includes(g.step)){const open=openOrderHere(ev);if(open){g.done=open.id;g.step='done';return renderDone()}}}
@@ -3640,7 +3640,7 @@ function renderBooth(){const act=activeOrders().sort((a,b)=>a.no-b.no),col=S.ord
  $('#bk').innerHTML=kpi('cart','Received',act.filter(o=>o.status==='new').length)+kpi('printer','Printing',act.filter(o=>o.status==='printing').length)+kpi('check','Ready to collect',act.filter(o=>o.status==='ready').length)+kpi('money','To collect at booth',money(due));
  const colDef=[['new','Received','cart'],['printing','Printing','printer'],['ready','Ready for pickup','check']];
  $('#board').innerHTML=colDef.map(([k,l,ic])=>{const list=act.filter(o=>o.status===k);return `<div class="col"><h3>${I(ic)}${l}<span class="chip">${list.length}</span></h3>${list.length?list.map(o=>`<div class="oc"><div class="top"><span class="thumbs">${o.items.slice(0,3).map(i=>`<img src="${i.img||BLANK}" alt="">`).join('')}</span><span class="qn">#${pad(o.no)}</span><span style="flex:1;font-weight:700">${esc(o.name)}</span></div>
-  <div class="meta">${o.items.map(i=>`${i.qty}× ${esc(i.pname)}`).join(' · ')}<br>${o.pay!=='booth'?`<span class="chip">${PAYL[o.pay]}</span>`:o.paid?`<span class="chip st-ready">Paid ${money(o.total)}</span>`:`<span class="chip st-new">To collect ${money(o.total)}</span>`}</div>
+  <div class="meta">${o.items.map(i=>`${i.qty}× ${esc(i.pname)}`).join(' · ')}<br>${o.verified===false?'<span class="chip unv" title="The automatic bot check did not run for this order (often weak Wi-Fi). Check the guest is at the booth.">Unverified</span>':''}${o.pay!=='booth'?`<span class="chip">${PAYL[o.pay]}</span>`:o.paid?`<span class="chip st-ready">Paid ${money(o.total)}</span>`:`<span class="chip st-new">To collect ${money(o.total)}</span>`}</div>
   <div class="acts">${o.pay==='booth'&&!o.paid?`<button class="btn sm" data-a="paid" data-id="${o.id}">${I('money')}Paid</button>`:''}${k!=='ready'?`<button class="btn sm" data-a="ready" data-id="${o.id}">${I('check')}Ready</button>`:`<button class="btn sm p" data-a="collected" data-id="${o.id}">${I('heart')}Collected</button>`}<button class="btn sm ghost" data-a="open" data-id="${o.id}">Details</button></div></div>`).join(''):`<div class="empty" style="padding:22px 10px">${I(ic)}<span>Nothing here</span></div>`}</div>`}).join('');
  $$('#board [data-a]').forEach(b=>b.onclick=()=>act1(b.dataset.a,b.dataset.id));
  const pend=pendingPieces();
@@ -4497,10 +4497,10 @@ var CLOUD = (() => {
   // Supabase → Authentication → Attack Protection with the matching secret key. Every sign-in call below carries a token.
   const TS_KEY = cfg.turnstileSiteKey || '';
   let tsLoad = null;
+  const loadTs = () => (tsLoad = tsLoad || new Promise((ok, no) => { if (window.turnstile) return ok(); const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = ok; sc.onerror = () => { tsLoad = null; no(new Error('Bot check could not load. Check your connection.')) }; document.head.appendChild(sc) }));
   const captcha = async () => {
     if (!TS_KEY) return undefined;
-    tsLoad = tsLoad || new Promise((ok, no) => { if (window.turnstile) return ok(); const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = ok; sc.onerror = () => { tsLoad = null; no(new Error('Bot check could not load. Check your connection.')) }; document.head.appendChild(sc) });
-    await tsLoad;
+    await loadTs();
     let box = document.getElementById('tsBox');
     if (!box) { box = document.createElement('div'); box.id = 'tsBox'; box.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:300'; document.body.appendChild(box) }
     return new Promise((ok, no) => {
@@ -4508,6 +4508,29 @@ var CLOUD = (() => {
     });
   };
   const withCaptcha = async (opts = {}) => { const t = await captcha(); return t ? { ...opts, captchaToken: t } : opts };
+
+  // Invisible bot check for booth orders. Guests order without logging in, so the check runs quietly in the background
+  // from the moment the order page opens; by the time they tap Place order a pass is usually ready. If not (weak Wi-Fi),
+  // the order still goes through and the booth sees it marked Unverified. Only shows a tick box to suspicious traffic.
+  const bp = { id: null, token: null, at: 0, waiting: [] };
+  C.boothCheckStart = async () => {
+    if (!TS_KEY || bp.id !== null) return;
+    bp.id = 'starting';
+    try {
+      await loadTs();
+      let box = document.getElementById('tsBooth');
+      if (!box) { box = document.createElement('div'); box.id = 'tsBooth'; box.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:300'; document.body.appendChild(box) }
+      const done = t => { bp.token = t; bp.at = Date.now(); bp.waiting.splice(0).forEach(f => f(t)) };
+      bp.id = window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', 'refresh-expired': 'auto', callback: done,
+        'expired-callback': () => { bp.token = null }, 'error-callback': () => { done(null); return true } });
+    } catch (e) { bp.id = null }
+  };
+  const boothToken = () => new Promise(ok => {
+    if (bp.token && Date.now() - bp.at < 280e3) return ok(bp.token);
+    if (bp.id === null) return ok(null);
+    bp.waiting.push(ok); setTimeout(() => ok(null), 4000);
+  });
+  const boothTokenUsed = () => { bp.token = null; try { if (bp.id && bp.id !== 'starting') window.turnstile.reset(bp.id) } catch (e) {} };
 
   // ---------- local identity for guests (lets a phone see only its own orders)
   // Kiosk iPads: each guest gets a fresh token, so one guest never sees another's order.
@@ -4639,6 +4662,15 @@ var CLOUD = (() => {
       if (error && !/exists|duplicate/i.test(error.message || '')) throw new Error('UPLOAD:' + error.message);
       it.imgPath = path; C.img[path] = it.img;
     }
+    const ev = (S.events || []).find(x => x.id === od.event);
+    if (TS_KEY && !C.me && ev && ev.type !== 'online') {
+      // Booth guest: hand the background check to the server, which records a one-time pass for this order.
+      const t = await boothToken();
+      if (t) { try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000);
+        await fetch('/api/booth-pass', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: t, orderId: od.id }), signal: ctl.signal });
+        clearTimeout(tm) } catch (e) { } }
+      boothTokenUsed();
+    }
     const { data, error } = await sb.rpc('place_order', { p_order: { ...stripItems(od), refPrefix, claim: claim || '' }, p_token: C.token() });
     if (error) throw new Error(error.message || 'ORDER_FAILED');
     Object.assign(od, { no: data.no, ref: data.ref, pay: data.pay, paid: data.pay === 'prepaid' || data.pay === 'comp', printed: {} });
@@ -4660,6 +4692,7 @@ var CLOUD = (() => {
     if (m.includes('BUNDLE_SIZE')) { const n = +(m.split('BUNDLE_SIZE:')[1] || 0) || 0; return `This bundle needs ${n || 'more'} photos. Please fill every slot.` }
     if (m.includes('BUNDLE_ITEM')) return 'One of your keepsakes is not part of this bundle. Please remove it and try again.';
     if (m.includes('LOGIN_REQUIRED')) return 'Please sign in to place your order.';
+    if (m.includes('VERIFY_FAILED')) return "We couldn't confirm this order automatically. Please ask the booth staff to place it for you.";
     { const k = (m.match(/(CODE_INVALID|COUPON_[A-Z_]+(?::[\d.]+)?|REF_[A-Z_]+(?::[\d.]+)?)/) || [])[1]; if (k && typeof RW_ERR === 'function' && RW_ERR(k)) return RW_ERR(k) + ' Remove or change the code to continue.' }
     if (m.includes('BAD_OUTLET') || m.includes('BAD_EVENT')) return 'This shop is not set up yet. Please ask our staff.';
     return 'Your order could not be sent. Check your connection and try again.';

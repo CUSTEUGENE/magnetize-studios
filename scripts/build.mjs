@@ -115,7 +115,10 @@ wr(join(out, appUrl), app);
 // Public Supabase settings (URL and anon key only) are written into the page at build time when Vercel provides them,
 // saving a blocking request. Without them (local builds) the page asks /api/config.js as before.
 const SBU = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '', SBK = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const cfgTag = SBU && SBK ? `<script>window.MZ_CONFIG=${JSON.stringify({supabaseUrl: SBU, supabaseAnonKey: SBK}).replace(/</g, '\\u003c')};</script>` : '<script src="/api/config.js"></script>';
+// The Turnstile site key (public) must travel with them: without it the page never runs the bot check, so sign-in
+// (which Supabase now requires it for) and the booth check both fail. Same rule as api/config.js.
+const TSK = /^[0-9A-Za-z_-]{10,100}$/.test(process.env.TURNSTILE_SITE_KEY || '') ? process.env.TURNSTILE_SITE_KEY : '';
+const cfgTag = SBU && SBK ? `<script>window.MZ_CONFIG=${JSON.stringify({supabaseUrl: SBU, supabaseAnonKey: SBK, ...(TSK ? {turnstileSiteKey: TSK} : {})}).replace(/</g, '\\u003c')};</script>` : '<script src="/api/config.js"></script>';
 const LIBS_OLD = /<script src="\/api\/config\.js"><\/script>\s*<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\/dist\/umd\/supabase\.min\.js"><\/script>\s*<script src="[^"]*jspdf[^"]*"><\/script>\s*<script src="[^"]*qrcode[^"]*"><\/script>\s*<script src="[^"]*jszip[^"]*"><\/script>\s*/;
 if (!LIBS_OLD.test(s)) throw new Error('Library script tags not found');
 s = s.slice(0, mi) + `<script defer src="${BASE}${appUrl}"></script>` + s.slice(me + '</script>'.length);

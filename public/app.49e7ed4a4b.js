@@ -4448,7 +4448,7 @@ var CLOUD = (() => {
   // Without Supabase the staff area only opens on this computer during development (localhost).
   const devHost = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   C.staffOK = () => C.on ? !!C.me : devHost;
-  C.lockUI = () => document.body.classList.toggle('locked', !C.staffOK());
+  C.lockUI = () => { document.body.classList.toggle('locked', !C.staffOK()); document.body.classList.toggle('basicstaff', !!(C.me && C.me.role === 'staff')) };
 
   // ---------- staff sign-in screen (also shown, locked, when Supabase is not set up)
   function card(mode, note) {
@@ -4691,8 +4691,9 @@ var CLOUD = (() => {
     pushing = true; clearTimeout(retry);
     try {
       const { pub, opriv, hq } = split(), ps = JSON.stringify(pub), hs = JSON.stringify(hq);
-      if (ps !== sig.pub) { const { error } = await sb.from('app_config').upsert({ id: 'main', data: pub }); if (error) throw error; sig.pub = ps }
-      for (const id of myOutlets()) {
+      const basic = C.me.role === 'staff';   // basic staff run the booth; event setup is for owners and HQ
+      if (ps !== sig.pub && !basic) { const { error } = await sb.from('app_config').upsert({ id: 'main', data: pub }); if (error) throw error; sig.pub = ps }
+      if (!basic) for (const id of myOutlets()) {
         const row = opriv[id]; if (!row || !(id in sig.op)) continue;   // only rows we have loaded, so we never overwrite blindly
         const s = JSON.stringify(row); if (s === sig.op[id]) continue;
         const { error } = await sb.from('outlet_private').upsert({ outlet_id: id, data: row, updated_at: new Date().toISOString() }); if (error) throw error; sig.op[id] = s;
@@ -5000,21 +5001,32 @@ var CLOUD = (() => {
     $('#soBtn').onclick = C.signOut;
   }
 
-  // ---------- team logins (HQ only)
+  // ---------- team logins (HQ: everyone; outlet owners: their own helpers)
   C.renderTeam = async () => {
     const p = $('#teamPanel'); if (!p) return;
-    p.hidden = !(C.me && C.me.role === 'hq'); if (p.hidden) return;
-    $('#tmOutlet').innerHTML = S.outlets.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+    const hq = !!(C.me && C.me.role === 'hq'), owner = !!(C.me && C.me.role === 'owner' && C.me.outlet_id);
+    p.hidden = !(hq || owner); if (p.hidden) return;
+    $('#tmTitle').textContent = hq ? 'Team logins' : 'Your helpers';
+    $('#tmIntro').textContent = hq
+      ? "Enter someone's email, outlet and role. They get an email invite to set a password, then sign in at /admin. HQ admins see every outlet. Outlet owners and staff see only their own outlet's orders and photos."
+      : "Add the people who help at your events. They get an email invite, then sign in at /admin. Helpers can take, print and hand out orders at your booth. They can't change your prices, events or settings. Up to 25 helpers.";
+    $('#tmOutletL').hidden = !hq; $('#tmRoleL').hidden = !hq;
+    if (hq) $('#tmOutlet').innerHTML = S.outlets.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+    else { $('#tmOutlet').innerHTML = `<option value="${esc(C.me.outlet_id)}"></option>`; $('#tmRole').value = 'staff' }
     const { data, error } = await sb.rpc('list_staff');
     if (error) { $('#teamt').innerHTML = `<tr><td colspan="4">${esc(error.message)}</td></tr>`; return }
     const oname = id => (S.outlets.find(o => o.id === id) || {}).name || (id ? id : 'All outlets');
     $('#teamt').innerHTML = data.map(s => `<tr><td>${esc(s.email)}</td><td>${esc(s.role === 'hq' ? 'All outlets' : oname(s.outlet_id))}</td><td>${esc({ hq: 'HQ admin', owner: 'Outlet owner', staff: 'Staff' }[s.role])}</td>
-      <td class="n">${s.user_id === C.user.id ? '<span class="mut">You</span>' : `<button class="btn sm" data-rm="${esc(s.user_id)}">Remove</button>`}</td></tr>`).join('');
+      <td class="n">${s.user_id === C.user.id ? '<span class="mut">You</span>' : (hq || s.role === 'staff') ? `<button class="btn sm" data-rm="${esc(s.user_id)}" data-rme="${esc(s.email)}">Remove</button>` : ''}</td></tr>`).join('');
     if (typeof labelStacks === 'function') labelStacks();
-    $$('[data-rm]').forEach(b => b.onclick = async () => { const { error } = await sb.rpc('remove_staff', { p_user: b.dataset.rm }); if (error) toast(error.message, 'x'); C.renderTeam() });
+    $$('[data-rm]').forEach(b => b.onclick = async () => {
+      if (!confirm(`Remove ${b.dataset.rme || 'this person'} from the team? They can no longer sign in to your dashboard.`)) return;
+      const { error } = await sb.rpc('remove_staff', { p_user: b.dataset.rm });
+      if (error) toast(/NOT_YOUR_HELPER|NOT_ALLOWED/.test(error.message) ? 'You can remove only your own helpers.' : error.message, 'x'); else toast('Removed from the team.', 'check');
+      C.renderTeam() });
     $('#teamAdd').onsubmit = async e => {
       e.preventDefault();
-      const email = $('#tmEmail').value.trim(), outlet = $('#tmOutlet').value, role = $('#tmRole').value;
+      const email = $('#tmEmail').value.trim(), outlet = hq ? $('#tmOutlet').value : C.me.outlet_id, role = hq ? $('#tmRole').value : 'staff';
       const btn = e.target.querySelector('button'); btn.disabled = true;
       try {
         const { data: { session } } = await sb.auth.getSession();
@@ -5022,7 +5034,9 @@ var CLOUD = (() => {
         if (r.ok) { const j = await r.json(); toast(j.invited ? `Invite sent to ${email}.` : `${email} now has access.`, 'check') }
         else if (r.status === 501 || r.status === 404) {
           const { error } = await sb.rpc('add_staff', { p_email: email, p_outlet: outlet, p_role: role });
-          if (error) throw new Error(error.message.includes('NO_SUCH_USER') ? 'Email invites are not set up yet. Create this person in Supabase (Authentication → Users → Add user) first, then add them here.' : error.message);
+          if (error) throw new Error(error.message.includes('NO_SUCH_USER') ? (hq ? 'Email invites are not set up yet. Create this person in Supabase (Authentication → Users → Add user) first, then add them here.' : 'Email invites are not set up yet. Ask Snavvo HQ to add this helper.')
+            : error.message.includes('ALREADY_ON_A_TEAM') ? "This person is already on another team, so they can't be added here. Use a different email."
+            : error.message.includes('HELPER_LIMIT') ? 'You already have 25 helpers. Remove one first.' : error.message);
           toast(`${email} now has access.`, 'check');
         } else { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Could not add this person.') }
         e.target.reset(); C.renderTeam();
